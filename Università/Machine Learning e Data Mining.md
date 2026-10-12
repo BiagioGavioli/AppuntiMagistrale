@@ -842,3 +842,100 @@ L'**Active Learning** è un caso speciale di apprendimento supervisionato in cui
 | **Batch Learning**  | Tutti i dati contemporaneamente                 | Richiede dataset pre-etichettato completo    | Dataset di dimensioni contenute/medie, aggiornamenti periodici         |
 | **Online Learning** | Sequenziale (istanza per istanza o mini-batch)  | Riceve feedback continuo o etichette al volo | Flussi di dati in tempo reale, memoria RAM limitata, dati enormi       |
 | **Active Learning** | Iterativo e strategico dai dati non etichettati | Minimizza lo sforzo di etichettatura umana   | Grandi moli di dati grezzi non etichettati e annotazione umana costosa |
+### Apprendimento Induttivo e Bias Induttivo
+
+#### I Tre Modi del Ragionamento Inferenziale
+
+Nella logica e nell'Intelligenza Artificiale, la conoscenza viene derivata attraverso tre modalità principali di inferenza: **Deduzione**, **Induzione** e **Abduzione**.
+
+##### Deduzione (Deduction)
+
+- **Struttura:** Deriva una conclusione logicamente valida e necessaria a partire da presupposti generali (regole) e da un caso noto (_Top-Down_).
+- **Schema Logico:** $\text{Regola} + \text{Caso} \implies \text{Conclusione}$ ($A \to B$, osservazione $A \implies B$)1.
+- **Proprietà:** È **monotona** (l'aggiunta di nuove premesse non può invalidare conclusioni già dedotte) e garantisce la validità logica assoluta.
+- **Esempio & Ruolo nell'IA:** _"Tutti gli uccelli hanno le ali. Tweety è un uccello_ $\implies$ _Tweety ha le ali."_ È impiegata nel ragionamento simbolico, nei sistemi esperti e nella dimostrazione automatica di teoremi.
+
+##### Induzione (Induction)
+
+- **Struttura:** Osserva casi particolari di causa-effetto per derivare generalizzazioni o regole ampie (_Bottom-Up_).
+- **Schema Logico:** $\text{Casi Osservati} \implies \text{Regola Generale}$ ($A_1 \to B, A_2 \to B, A_3 \to B \implies A \to B$).
+- **Proprietà:** È **non monotona** (nuove osservazioni possono smentire la regola) e la conclusione è **probabile o plausibile**, ma non matematicamente certa.
+- **Esempio & Ruolo nell'IA:** _"Tweety ha le ali, Polly ha le ali, altri uccelli osservati hanno le ali_ $\implies$ _In generale gli uccelli hanno le ali."_ Costituisce la base fondamentale del **Machine Learning** (apprendimento da esempi).
+
+##### Abduzione (Abduction)
+
+- **Struttura:** Ricerca la migliore causa o spiegazione plausibile a partire dai dati osservati e da una teoria di background.
+- **Schema Logico:** $\text{Regola} + \text{Effetto/Osservazione} \implies \text{Spiegazione Plausibile}$ ($C \to D$, osservazione $D \implies C$)3. Formulazione: $T \cup A \models B$ mantenendo la consistenza di $T \cup A$.
+- **Proprietà:** È **non monotona** (nuove prove possono invalidare una spiegazione accettata). La conclusione è un'ipotesi esplicativa, non una conseguenza necessaria.
+- **Esempio & Ruolo nell'IA:** _"Se un animale è un uccello di solito ha le ali. Tweety ha le ali_ $\implies$ _Forse Tweety è un uccello."_ Trova applicazione nella diagnosi medica, nella generazione di ipotesi e nella _Explainable AI_ (XAI) per comprendere le decisioni dei modelli.
+
+---
+
+#### Apprendimento di Concetti (Concept Learning)
+
+L'**Apprendimento di Concetti** consiste nell'acquisire automaticamente la definizione generale di una classe o concetto target $c$ a partire da un insieme di esempi di addestramento etichettati come positivi (membri del concetto) o negativi (non membri).
+
+##### Formulazione del Task
+
+- **Scopo:** Inferire una funzione booleana $c: \mathcal{X} \to \{0, 1\}$ dai dati di training4.
+- **Esempio** **EnjoySport****:** Apprendere il concetto target _"giornate in cui ad Aldo piace fare sport"_ analizzando attributi meteorologici (Sky, AirTemp, Humidity, Wind, Water, Forecast).
+
+##### Terminologia e Definizioni Chiave
+
+- **Copertura di un'istanza:** Un'ipotesi $h$ _copre_ l'istanza $x$ se $h(x) = 1$.
+- **Ipotesi Completa:** Copre tutti gli esempi positivi ($c(x) = 1 \implies \text{copre}(h, x)$).
+- **Ipotesi Consistente:** Non copre alcun esempio negativo ($c(x) = 0 \implies \neg \text{copre}(h, x)$).
+- **Ipotesi Coerente (Consistent with D):** Un'ipotesi $h$ è coerente con un training set $D$ se è sia completa che consistente ($h(x) = c(x), \forall x \in D$).
+- **Concept Learning come Ricerca:** L'apprendimento equivale ad effettuare una ricerca, all'interno dello spazio delle ipotesi $H$, dell'ipotesi che meglio si adatta ai dati. Lo spazio $H$ è definito implicitamente dalla rappresentazione scelta dal progettista dell'algoritmo.
+
+##### Assunzione dell'Apprendimento Induttivo (Inductive Learning Hypothesis)
+
+_"Ogni ipotesi trovata che approssima la funzione target_ $c$ _correttamente su un insieme di esempi sufficientemente grande approssimerà bene la funzione target anche sugli esempi non osservati."
+
+---
+#### Il Bias Induttivo (Inductive Bias)
+
+Per un insieme finito di punti dati esistono **infinite ipotesi** teoricamente capaci di interpolarli (ad esempio, tra due punti nel piano cartesiano passano infinite curve). Senza ulteriori assunzioni, i soli dati di addestramento non sono sufficienti a giustificare le predizioni dell'algoritmo su nuove istanze.
+
+![[Pasted image 20261012154159.png]]
+##### Definizione Informale e Formale
+- **Definizione Informale:** Il **bias induttivo** è l'insieme delle assunzioni a priori che un algoritmo di apprendimento utilizza per fare previsioni oltre i dati su cui è stato addestrato, riducendo lo spazio di ricerca e prioritizzando alcune ipotesi.
+- **Definizione Formale:** Sia $L$ un algoritmo di apprendimento, $\mathcal{X}$ l'insieme delle istanze, $c$ il concetto target e $D_c = \{\langle x, c(x) \rangle\}$ il training set. Sia $L(x_i, D_c)$ la classificazione assegnata ad una nuova istanza $x_i$ da $L$.
+
+L'inferenza induttiva si esprime come $(D_c \land x_i) \succ L(x_i, D_c)$. Il **bias induttivo** di $L$ è l'insieme minimo di asserzioni $B$ tale che valga la **deduzione logica**: $$(B \land D_c \land x_i) \vdash L(x_i, D_c)$$ Il bias $B$ costituisce l'insieme di premesse aggiuntive necessarie a trasformare l'inferenza induttiva in una dimostrazione deduttiva rigorosa.
+
+##### Salto Induttivo (Inductive Leap) e Teorema No-Free-Lunch
+
+- **Salto Induttivo:** È il passaggio generalizzante attraverso cui il modello, grazie alle proprie assunzioni a priori (bias), classifica istanze non viste.
+- **Teorema No-Free-Lunch (1997):** Dimostra che **non esiste un bias induttivo universalmente ottimale** capace di generalizzare per qualsiasi compito. Assunzioni ottimali per un problema possono rivelarsi inadeguate per un altro. Questo spiega la necessità di adottare architetture e algoritmi specifici in base alla natura dei dati (es. CNN per immagini, RNN/Transformer per sequenze).
+
+---
+
+#### Categorie di Bias Induttivo
+
+I bias induttivi applicati dai modelli di Machine Learning si dividono in due macro-categorie:
+
+| Categoria                                    | Descrizione                                                                          | Meccanismo di Azione                                                             | Esempi di Algoritmi                                                                                                                                                                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Restriction Bias** _(Bias di Restrizione)_ | Limita lo spazio delle ipotesi $H$ considerate dall'algoritmo.                       | Esclude a priori intere classi di funzioni prima dell'osservazione dei dati.     | **Regressione Lineare:** limita le ipotesi alle sole relazioni lineari.<br>**Alberi Decisionali:** assumono decisioni tramite sequenze di domande binarie.<br>**k-NN:** assume che istanze vicine nello spazio delle feature abbiano output simili. |
+| **Preference Bias** _(Bias di Preferenza)_   | Non limita lo spazio $H$, ma esprime una preferenza o un ordinamento tra le ipotesi. | Preferisce alcune ipotesi rispetto ad altre (es. applicando il Rasoio di Occam). | **Algoritmo ID3:** esprime una preferenza per alberi di decisione più corti e semplici rispetto ad alberi complessi.                                                                                                                                |
+
+Esempio di Regressione Lineare:
+![[Pasted image 20261012154255.png]]
+---
+
+#### Vantaggi e Sfide del Bias Induttivo
+
+Il bilanciamento della forza del bias induttivo determina le capacità di generalizzazione e la stabilità del modello.
+
+##### Vantaggi
+
+1. **Apprendimento da dataset limitati:** Permette di classificare istanze noniste anche con pochi esempi di addestramento.
+2. **Guida nella ricerca:** Aiuta l'algoritmo a selezionare un'ipotesi plausibile tra le innumerevoli coerenti con i dati.
+3. **Prevenzione dell'Overfitting:** Impedisce al modello di modellare il rumore nei dati facendo preferire soluzioni più semplici.
+
+##### Sfide e Compromesso Bias-Varianza
+
+- **Bias Troppo Debole:** Il modello si adatta eccessivamente ai dati di training (_overfitting_), memorizzando il rumore e perdendo capacità di generalizzazione.
+- **Bias Troppo Forte:** Il modello impone vincoli rigidi e non realistici, risultando incapace di catturare i pattern fondamentali dei dati (_underfitting_).
+- **Relazione con la Quantità di Dati:** In presenza di pochi dati è necessario un bias induttivo forte; al contrario, con dataset di grandi dimensioni, un bias troppo rigido rischia di compromettere le prestazioni.
