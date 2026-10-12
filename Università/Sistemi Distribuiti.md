@@ -343,10 +343,10 @@ Può essere molto conveniente analizzare e lavorare i dati già in periferia (**
 
 Nei sistemi pervasivi, le scelte di progettazione cambiano rispetto ai sistemi classici2:
 
-- **Capacità di adattamento al contesto (Context Adaptation):** I dispositivi e le applicazioni devono saper reagire autonomamente ai cambiamenti ambientali e di rete (come la perdita della connessione)2.
-- **Composizione ad hoc:** Facilità di configurazione per consentire l'uso dinamico di dispositivi e sensori da parte di utenti e contesti applicativi differenti2.
-- **Condivisione come default:** I dati rilevati da sensori e dispositivi periferici sono pensati per essere condivisi nativamente tra più componenti2.
-- **Trasparenza vs Context Awareness:** La trasparenza totale (nascondere la localizzazione o la distribuzione) non è sempre un obiettivo desiderabile; al contrario, il sistema deve essere consapevole del contesto (_context-aware_) per operare al meglio23.
+- **Capacità di adattamento al contesto (Context Adaptation):** I dispositivi e le applicazioni devono saper reagire autonomamente ai cambiamenti ambientali e di rete (come la perdita della connessione).
+- **Composizione ad hoc:** Facilità di configurazione per consentire l'uso dinamico di dispositivi e sensori da parte di utenti e contesti applicativi differenti.
+- **Condivisione come default:** I dati rilevati da sensori e dispositivi periferici sono pensati per essere condivisi nativamente tra più componenti.
+- **Trasparenza vs Context Awareness:** La trasparenza totale (nascondere la localizzazione o la distribuzione) non è sempre un obiettivo desiderabile; al contrario, il sistema deve essere consapevole del contesto (_context-aware_) per operare al meglio.
 
 ---
 
@@ -354,134 +354,134 @@ Nei sistemi pervasivi, le scelte di progettazione cambiano rispetto ai sistemi c
 
 1. Ubiquitous Computing Systems
 
-Sistemi in cui l'utente è costantemente immerso nell'infrastruttura e interagisce in modo continuo e trasparente con l'ambiente circostante3.
+Sistemi in cui l'utente è costantemente immerso nell'infrastruttura e interagisce in modo continuo e trasparente con l'ambiente circostante.
 
-- **Distribuzione:** Presenza di un'ampia rete di nodi, sensori ed attuatori (anche remoti)3.
-- **Interazione:** Modalità di interazione naturale e semplificata con i dispositivi3.
-- **Context Awareness:** Il sistema conosce e sfrutta il contesto per ottimizzare le interazioni3. Il contesto si declina in:
-    - **Location** (posizione geografica/spaziale)3
-    - **Identity** (identità dell'utente o del dispositivo)3
-    - **Time** (dimensione temporale)3
-    - **Activity** (azione o compito in corso)3
-- **Autonomia (Self-management):** I dispositivi si auto-gestiscono in modo indipendente dall'intervento umano continuo3.
-- **Intelligenza:** Gestione coordinata di una moltitudine di eventi e interazioni3.
+- **Distribuzione:** Presenza di un'ampia rete di nodi, sensori ed attuatori (anche remoti).
+- **Interazione:** Modalità di interazione naturale e semplificata con i dispositivi.
+- **Context Awareness:** Il sistema conosce e sfrutta il contesto per ottimizzare le interazioni. Il contesto si declina in:
+    - **Location** (posizione geografica/spaziale)
+    - **Identity** (identità dell'utente o del dispositivo)
+    - **Time** (dimensione temporale)
+    - **Activity** (azione o compito in corso)
+- **Autonomia (Self-management):** I dispositivi si auto-gestiscono in modo indipendente dall'intervento umano continuo.
+- **Intelligenza:** Gestione coordinata di una moltitudine di eventi e interazioni.
 
 2. Mobile Computing Systems
 
-Sistemi focalizzati sulla mobilità fisica dei nodi4. Introducono sfide architetturali specifiche:
+Sistemi focalizzati sulla mobilità fisica dei nodi. Introducono sfide architetturali specifiche:
 
-- **Comunicazione Wireless:** Utilizzo di canali trasmissivi senza fili, intrinsecamente soggetti a variabilità di segnale4.
-- **Location Changes:** I nodi si muovono ed entrano o escono continuamente dalla portata del sistema4.
-- **Service Discovery:** Meccanismi dinamici per consentire ai nodi mobili di individuare le risorse e i servizi erogati nel dominio in cui si trovano4.
-- **Routing dei messaggi:** Algoritmi capaci di garantire la consegna dei dati con una topologia di rete in continuo mutamento4.
+- **Comunicazione Wireless:** Utilizzo di canali trasmissivi senza fili, intrinsecamente soggetti a variabilità di segnale.
+- **Location Changes:** I nodi si muovono ed entrano o escono continuamente dalla portata del sistema.
+- **Service Discovery:** Meccanismi dinamici per consentire ai nodi mobili di individuare le risorse e i servizi erogati nel dominio in cui si trovano.
+- **Routing dei messaggi:** Algoritmi capaci di garantire la consegna dei dati con una topologia di rete in continuo mutamento.
 
 3. Sensor Networks (WSN)
 
-Reti composte da decine di migliaia di nodi (sensori ed eventualmente attuatori) nate grazie alla miniaturizzazione dei componenti5.
+Reti composte da decine di migliaia di nodi (sensori ed eventualmente attuatori) nate grazie alla miniaturizzazione dei componenti.
 
->[!warning] Vincoli dei Nodi (Constrained Devices) I nodi delle Sensor Network sono fortemente limitati (_constrained_) in termini di **potenza di calcolo**, **capacità di comunicazione** e **autonomia energetica** (spesso alimentati a batteria)5. Questo richiede middleware e protocolli progettati ad hoc per massimizzare l'efficienza5.
+>[!warning] Vincoli dei Nodi (Constrained Devices) I nodi delle Sensor Network sono fortemente limitati (_constrained_) in termini di **potenza di calcolo**, **capacità di comunicazione** e **autonomia energetica** (spesso alimentati a batteria). Questo richiede middleware e protocolli progettati ad hoc per massimizzare l'efficienza.
 
 4. Internet of Things (IoT) e Continuum Cloud–Edge
 
->[!quote] Prima Definizione di IoT (MIT, 1999 - Kevin Ashton) _"Se avessimo computer che sapessero tutto sulle cose — usando dati raccolti in autonomia senza il nostro aiuto — saremmo in grado di tracciare e misurare ogni cosa, riducendo sprechi e costi. Sapremmo quando le cose necessitano di riparazione o sostituzione..."_6
+>[!quote] Prima Definizione di IoT (MIT, 1999 - Kevin Ashton) _"Se avessimo computer che sapessero tutto sulle cose — usando dati raccolti in autonomia senza il nostro aiuto — saremmo in grado di tracciare e misurare ogni cosa, riducendo sprechi e costi. Sapremmo quando le cose necessitano di riparazione o sostituzione..."_
 
-Negli ecosistemi IoT, l'uso di **RFID** e **smart tag** permette di collegare univocamente un oggetto fisico alla sua descrizione informatica7.
+Negli ecosistemi IoT, l'uso di **RFID** e **smart tag** permette di collegare univocamente un oggetto fisico alla sua descrizione informatica.
 
 ### Architettura a Catena (Continuum Cloud–Edge–Dispositivo)
 
-I dati di rete mostrano che il **56% delle connessioni** avviene a corto raggio (Wi-Fi 32%, Bluetooth 24%, LPWAN/altre 22%)7. Più della metà dei dispositivi non parla direttamente con il Cloud, ma si collega a un hub/gateway locale, formando una vera e propria **catena di elaborazione**78:
+I dati di rete mostrano che il **56% delle connessioni** avviene a corto raggio (Wi-Fi 32%, Bluetooth 24%, LPWAN/altre 22%). Più della metà dei dispositivi non parla direttamente con il Cloud, ma si collega a un hub/gateway locale, formando una vera e propria **catena di elaborazione**:
 
-|Livello|Ruolo Architetturale|Requisito / Tempi di Risposta|
-|---|---|---|
-|**Dispositivo**|Sensori e attuatori|Vincolo energetico stringente (batteria)8|
-|**Gateway**|Aggregazione e traduzione protocolli locali $\rightarrow$ IP|Interfaccia e conversione locale8|
-|**Edge**|Filtraggio dati e decisioni in tempo reale|Tempi di risposta nell'ordine dei **millisecondi**8|
-|**Cloud**|Archiviazione storica e addestramento modelli|Tempi di risposta nell'ordine delle **centinaia di ms**8|
+| Livello         | Ruolo Architetturale                                         | Requisito / Tempi di Risposta                           |
+| --------------- | ------------------------------------------------------------ | ------------------------------------------------------- |
+| **Dispositivo** | Sensori e attuatori                                          | Vincolo energetico stringente (batteria)                |
+| **Gateway**     | Aggregazione e traduzione protocolli locali $\rightarrow$ IP | Interfaccia e conversione locale                        |
+| **Edge**        | Filtraggio dati e decisioni in tempo reale                   | Tempi di risposta nell'ordine dei **millisecondi**      |
+| **Cloud**       | Archiviazione storica e addestramento modelli                | Tempi di risposta nell'ordine delle **centinaia di ms** |
 
 >[!tip] Principi Progettuali dell'IoT Industriale
->1. **Riduzione progressiva del dato:** Il volume dei dati viene contratto a ogni livello (es. un sensore di vibrazione campiona migliaia di dati al secondo, ma al Cloud invia soltanto un indicatore sintetico al minuto) per non saturare la banda8.
->2. **Gestione dei Guasti e Sleep Mode:** Un dispositivo silenzioso non è guasto, ma è in stato di _sleep_ per conservare la batteria8. La disconnessione temporanea è lo stato normale di funzionamento, non l'eccezione8.
+>1. **Riduzione progressiva del dato:** Il volume dei dati viene contratto a ogni livello (es. un sensore di vibrazione campiona migliaia di dati al secondo, ma al Cloud invia soltanto un indicatore sintetico al minuto) per non saturare la banda.
+>2. **Gestione dei Guasti e Sleep Mode:** Un dispositivo silenzioso non è guasto, ma è in stato di _sleep_ per conservare la batteria. La disconnessione temporanea è lo stato normale di funzionamento, non l'eccezione.
 
 ---
 
 ### Sistemi Informativi Distribuiti ed EAI
 
-I sistemi informativi distribuiti coordinano l'accesso concorrente di più applicazioni e processi a risorse condivise, evitando interferenze reciproche9.
+I sistemi informativi distribuiti coordinano l'accesso concorrente di più applicazioni e processi a risorse condivise, evitando interferenze reciproche.
 
 Dal Lock alla Transazione Distribuita
 
-- **Mutua Esclusione (Lock):** Risolve la concorrenza su un singolo oggetto locale (es. `synchronized` in Java)9.
-- **Transazione Distribuita:** Necessaria quando un'operazione coinvolge più oggetti o nodi distinti (es. spostamento di denaro da CC1 a CC2)9. Garantisce l'atomicità ed evita stati intermedi non validi (come l'addebito su CC1 senza il contestuale accredito su CC2)9.
+- **Mutua Esclusione (Lock):** Risolve la concorrenza su un singolo oggetto locale (es. `synchronized` in Java).
+- **Transazione Distribuita:** Necessaria quando un'operazione coinvolge più oggetti o nodi distinti (es. spostamento di denaro da CC1 a CC2). Garantisce l'atomicità ed evita stati intermedi non validi (come l'addebito su CC1 senza il contestuale accredito su CC2).
 
 ### Integrazione Applicativa Enterprise (EAI)
 
-Far interagire applicazioni aziendali nate separatamente comporta la scelta del grado di **accoppiamento** (_coupling_)10:
+Far interagire applicazioni aziendali nate separatamente comporta la scelta del grado di **accoppiamento** (_coupling_):
 
-|Modalità di Integrazione|Grado di Accoppiamento|Caratteristiche e Limiti|
-|---|---|---|
-|**Trasferimento File**|Debole nel tempo, rigido nel formato|Semplice, ma introduce latenza ed elevata rigidità10.|
-|**Database Condiviso**|Fortissimo|Rischioso: lo schema del DB diventa un'interfaccia pubblica immutabile10.|
-|**RPC / RMI**|Forte e sincrono|Il chiamante dipende direttamente dalla disponibilità del chiamato10.|
-|**Messaging (MOM)**|Debole nello spazio e nel tempo|Disaccoppia mittente e destinatario; il flusso globale è però più complesso da tracciare e debuggare10.|
+| Modalità di Integrazione | Grado di Accoppiamento               | Caratteristiche e Limiti                                                                              |
+| ------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| **Trasferimento File**   | Debole nel tempo, rigido nel formato | Semplice, ma introduce latenza ed elevata rigidità.                                                   |
+| **Database Condiviso**   | Fortissimo                           | Rischioso: lo schema del DB diventa un'interfaccia pubblica immutabile.                               |
+| **RPC / RMI**            | Forte e sincrono                     | Il chiamante dipende direttamente dalla disponibilità del chiamato.                                   |
+| **Messaging (MOM)**      | Debole nello spazio e nel tempo      | Disaccoppia mittente e destinatario; il flusso globale è però più complesso da tracciare e debuggare. |
 
 ### Evoluzione delle Architetture di Integrazione
 
-1. **Punto a Punto:** Collegamento diretto tra ogni coppia di applicazioni10. Con $N$ applicazioni si generano $\frac{N(N-1)}{2}$ connessioni ("architettura a spaghetti", ingestibile su larga scala)10.
-2. **ESB (Enterprise Service Bus):** Hub centrale che traduce e instrada i messaggi tra tutte le applicazioni1011. Risolve l'intreccio dei cavi ma introduce un punto singolo di centralizzazione1011.
-3. **Approccio Moderno:** **API Gateway** per le interazioni sincrone ed **Event Streaming** (es. Apache Kafka) con log persistente per la gestione asincrona degli eventi11.
+1. **Punto a Punto:** Collegamento diretto tra ogni coppia di applicazioni. Con $N$ applicazioni si generano $\frac{N(N-1)}{2}$ connessioni ("architettura a spaghetti", ingestibile su larga scala).
+2. **ESB (Enterprise Service Bus):** Hub centrale che traduce e instrada i messaggi tra tutte le applicazioni. Risolve l'intreccio dei cavi ma introduce un punto singolo di centralizzazione.
+3. **Approccio Moderno:** **API Gateway** per le interazioni sincrone ed **Event Streaming** (es. Apache Kafka) con log persistente per la gestione asincrona degli eventi.
 
 ---
 
 ### Classificazione su Spazio Multidimensionale (Assi)
 
-Le classificazioni rigide a categorie ("scatole chiuse") sono obsolete perché i sistemi reali (es. Industria 4.0) integrano contemporaneamente aspetti Cloud, Edge, Pervasivi e Informativi1213. È quindi preferibile valutare un sistema distribuito posizionandolo su **6 Assi Multidimensionali**1314:
+Le classificazioni rigide a categorie ("scatole chiuse") sono obsolete perché i sistemi reali (es. Industria 4.0) integrano contemporaneamente aspetti Cloud, Edge, Pervasivi e Informativi. È quindi preferibile valutare un sistema distribuito posizionandolo su **6 Assi Multidimensionali**:
 
-1. **Scala Geografica:** Dal singolo rack / sala macchine $\rightarrow$ Data Center $\rightarrow$ Scala Globale13.
-2. **Amministrazione:** Da $1$ dominio aziendale $\rightarrow$ Federazione di domini $\rightarrow$ Multi-tenant $\rightarrow$ Nessuna amministrazione (P2P)1315.
-3. **Eterogeneità dei Nodi:** Da nodi identici $\rightarrow$ Nodi estremamente vari13.
-4. **Dinamicità (Churn):** Da un insieme statico di nodi $\rightarrow$ Entrate e uscite continue13.
-5. **Accoppiamento:** Da sincronizzazione fortissima ad ogni passo $\rightarrow$ Disaccoppiamento nullo13.
-6. **Vincoli di Risorse:** Da memoria/energia illimitate $\rightarrow$ Dispositivi a batteria con pochi kB1314.
+1. **Scala Geografica:** Dal singolo rack / sala macchine $\rightarrow$ Data Center $\rightarrow$ Scala Globale.
+2. **Amministrazione:** Da $1$ dominio aziendale $\rightarrow$ Federazione di domini $\rightarrow$ Multi-tenant $\rightarrow$ Nessuna amministrazione (P2P).
+3. **Eterogeneità dei Nodi:** Da nodi identici $\rightarrow$ Nodi estremamente vari.
+4. **Dinamicità (Churn):** Da un insieme statico di nodi $\rightarrow$ Entrate e uscite continue.
+5. **Accoppiamento:** Da sincronizzazione fortissima ad ogni passo $\rightarrow$ Disaccoppiamento nullo.
+6. **Vincoli di Risorse:** Da memoria/energia illimitate $\rightarrow$ Dispositivi a batteria con pochi kB.
 
->[!note] Il Requisito Dominante Collocare un sistema sugli assi permette di estrarne il **requisito dominante** (throughput, latenza, consistenza, disponibilità, autonomia energetica), che guida la scelta del middleware adeguato14.
+>[!note] Il Requisito Dominante Collocare un sistema sugli assi permette di estrarne il **requisito dominante** (throughput, latenza, consistenza, disponibilità, autonomia energetica), che guida la scelta del middleware adeguato.
 
 Matrice Comparativa dei Sistemi Distribuiti
 
-|Tipologia Sistema|Scala Geografica|Dominio Amministrativo|Eterogeneità Nodi|Dinamicità (Churn)|Accoppiamento|Requisito Dominante|
-|---|---|---|---|---|---|---|
-|**Cluster HPC**|Sala macchine|1 dominio|Minima|Statica|Fortissimo|Throughput1516|
-|**Grid Computing**|Globale|Molte organizzazioni|Alta|Media|Debole|Throughput e condivisione1516|
-|**Cloud Computing**|Globale|1 provider, multi-tenant|Media|Elastica|Variabile|Elasticità e costo1516|
-|**AI Factory**|Data Center|1 dominio|Minima|Statica|Fortissimo|Throughput ed energia1516|
-|**Sistemi Informativi**|Aziendale|Pochi domini|Alta (legacy)|Bassa|Forte (transazioni)|Consistenza1516|
-|**Edge / IoT**|Capillare|Molti domini frammentati|Estrema|Alta|Debole|Autonomia e latenza1516|
-|**Peer-to-Peer (P2P)**|Globale|Nessun dominio|Alta|Altissima|Nullo|
+| Tipologia Sistema       | Scala Geografica | Dominio Amministrativo   | Eterogeneità Nodi | Dinamicità (Churn) | Accoppiamento       | Requisito Dominante       |
+| ----------------------- | ---------------- | ------------------------ | ----------------- | ------------------ | ------------------- | ------------------------- |
+| **Cluster HPC**         | Sala macchine    | 1 dominio                | Minima            | Statica            | Fortissimo          | Throughput                |
+| **Grid Computing**      | Globale          | Molte organizzazioni     | Alta              | Media              | Debole              | Throughput e condivisione |
+| **Cloud Computing**     | Globale          | 1 provider, multi-tenant | Media             | Elastica           | Variabile           | Elasticità e costo        |
+| **AI Factory**          | Data Center      | 1 dominio                | Minima            | Statica            | Fortissimo          | Throughput ed energia     |
+| **Sistemi Informativi** | Aziendale        | Pochi domini             | Alta (legacy)     | Bassa              | Forte (transazioni) | Consistenza               |
+| **Edge / IoT**          | Capillare        | Molti domini frammentati | Estrema           | Alta               | Debole              | Autonomia e latenza       |
+| **Peer-to-Peer (P2P)**  | Globale          | Nessun dominio           | Alta              | Altissima          | Nullo               |                           |
 ### **Concetti Fondamentali e Middleware**
 
-I sistemi distribuiti moderni sono composti da nodi di elaborazione fisici (server, PC, smartphone, sensori) interconnessi da reti cablate o wireless[1]. Questa infrastruttura costituisce il livello della **piattaforma fisica** (_physical platform_)[1].
+I sistemi distribuiti moderni sono composti da nodi di elaborazione fisici (server, PC, smartphone, sensori) interconnessi da reti cablate o wireless. Questa infrastruttura costituisce il livello della **piattaforma fisica** (_physical platform_).
 
-Per gestire la complessità e l'eterogeneità dell'hardware fisicamente distribuito, si introduce il **Middleware**: una piattaforma software unica di esecuzione situata al di sopra dell'hardware e al di sotto delle applicazioni[2]. La progettazione del middleware richiede di operare per **livelli di astrazione** e **architetture logiche**[2].
+Per gestire la complessità e l'eterogeneità dell'hardware fisicamente distribuito, si introduce il **Middleware**: una piattaforma software unica di esecuzione situata al di sopra dell'hardware e al di sotto delle applicazioni. La progettazione del middleware richiede di operare per **livelli di astrazione** e **architetture logiche**.
 
 #### **Entità Computazionali e Connettori**
 
-Un'architettura definisce logicamente come le **entità computazionali** interagiscono tra loro mediante **connettori** (astrazioni che mediano comunicazione, coordinamento e cooperazione)[3].
+Un'architettura definisce logicamente come le **entità computazionali** interagiscono tra loro mediante **connettori** (astrazioni che mediano comunicazione, coordinamento e cooperazione).
 
-- **Entità orientate al sistema (basso livello):** Processi e thread[4].
-- **Entità orientate al problema (alto livello):** Oggetti distribuiti, Componenti modulari (con dipendenze esplicite) e Web Services[4][5].
-- **Paradigmi di Comunicazione:** Meccanismi IPC di basso livello (Socket), Invocazione Remota (RPC, RMI) e Comunicazione Indiretta (Publish-Subscribe, Code di messaggi, Spazi di tuple)[6].
+- **Entità orientate al sistema (basso livello):** Processi e thread.
+- **Entità orientate al problema (alto livello):** Oggetti distribuiti, Componenti modulari (con dipendenze esplicite) e Web Services.
+- **Paradigmi di Comunicazione:** Meccanismi IPC di basso livello (Socket), Invocazione Remota (RPC, RMI) e Comunicazione Indiretta (Publish-Subscribe, Code di messaggi, Spazi di tuple).
 
 ---
 
 ### **Architettura Software vs Architettura di Sistema**
 
-La progettazione si articola su due scelte fondamentali e **indipendenti** tra loro[7][8]:
+La progettazione si articola su due scelte fondamentali e **indipendenti** tra loro:
 
-|Dimensione|Domanda Guida|Focus e Scopo|Esempi / Stili|
-|---|---|---|---|
-|**Architettura Software**|_Come è organizzato il software?_|Definisce quali sono le entità e come interagiscono. Scelta per **integrazione, manutenzione ed evoluzione**[7][8].|Layered, Object-based, ReST, Publish-Subscribe[7].|
-|**Architettura di Sistema**|_Dove lo collochiamo e con quali ruoli?_|Definisce i ruoli dei processi e il loro posizionamento (_placement_) sui nodi fisici. Scelta per **prestazioni, affidabilità, scalabilità e sicurezza**[7][8].|Client/Server (2-tier, 3-tier, Thin/Fat), Peer-to-Peer[7].|
+| Dimensione                  | Domanda Guida                            | Focus e Scopo                                                                                                                                             | Esempi / Stili                                          |
+| --------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Architettura Software**   | _Come è organizzato il software?_        | Definisce quali sono le entità e come interagiscono. Scelta per **integrazione, manutenzione ed evoluzione**.                                             | Layered, Object-based, ReST, Publish-Subscribe.         |
+| **Architettura di Sistema** | _Dove lo collochiamo e con quali ruoli?_ | Definisce i ruoli dei processi e il loro posizionamento (_placement_) sui nodi fisici. Scelta per **prestazioni, affidabilità, scalabilità e sicurezza**. | Client/Server (2-tier, 3-tier, Thin/Fat), Peer-to-Peer. |
 
-> [!note] Indipendenza delle Scelte Si sceglie _una_ architettura software e *un'*architettura di sistema; non si tratta di un'alternativa mutualmente esclusiva[8]. La scelta dell'architettura di sistema comporta compensazioni (_trade-off_) in termini di latenza di rete, consumo di banda e tolleranza ai guasti[8].
+> [!note] Indipendenza delle Scelte Si sceglie _una_ architettura software e *un'*architettura di sistema; non si tratta di un'alternativa mutualmente esclusiva. La scelta dell'architettura di sistema comporta compensazioni (_trade-off_) in termini di latenza di rete, consumo di banda e tolleranza ai guasti.
 
 ---
 
@@ -489,129 +489,128 @@ La progettazione si articola su due scelte fondamentali e **indipendenti** tra l
 
 #### **1. Architetture a Livelli (Layered Architecture)**
 
-I componenti sono organizzati in livelli sovrapposti. Ogni livello fornisce un servizio al livello superiore e richiede servizi esclusivamente al livello immediatamente sottostante[9][10]. Il flusso di controllo e dati è strettamente _top-down_ e _bottom-up_[10].
+I componenti sono organizzati in livelli sovrapposti. Ogni livello fornisce un servizio al livello superiore e richiede servizi esclusivamente al livello immediatamente sottostante. Il flusso di controllo e dati è strettamente _top-down_ e _bottom-up_.
 
 - **Application Layering (Pattern a 3 livelli logici):**
-    1. **User Interface / Presentation Level:** Gestisce l'interazione con l'utente o con sistemi esterni[10][11].
-    2. **Processing / Business Logic Level:** Esegue i calcoli e la logica applicativa[10][11].
-    3. **Data Level:** Gestisce la persistenza e l'accesso al database[10][11].
+    1. **User Interface / Presentation Level:** Gestisce l'interazione con l'utente o con sistemi esterni.
+    2. **Processing / Business Logic Level:** Esegue i calcoli e la logica applicativa.
+    3. **Data Level:** Gestisce la persistenza e l'accesso al database.
 
 #### **2. Service Oriented Architecture (SOA) e Oggetti Distribuiti**
 
-Con l'aumentare della complessità, il vincolo rigido delle architetture a livelli crea forte dipendenza[11]. Le architetture orientate ai servizi forniscono una struttura più lasca[11]:
+Con l'aumentare della complessità, il vincolo rigido delle architetture a livelli crea forte dipendenza. Le architetture orientate ai servizi forniscono una struttura più lasca:
 
-- **Architetture a Oggetti Distribuiti:** L'interazione avviene tramite chiamata a metodo remoto (simile a RPC) usando **Proxy** sul client e **Skeleton** sul server, proteggendo lo stato tramite _encapsulation_[12][13].
-- **SOA e Microservizi:** Entità indipendenti che incapsulano un servizio e comunicano tramite interfacce ben definite[11][13].
+- **Architetture a Oggetti Distribuiti:** L'interazione avviene tramite chiamata a metodo remoto (simile a RPC) usando **Proxy** sul client e **Skeleton** sul server, proteggendo lo stato tramite _encapsulation_.
+- **SOA e Microservizi:** Entità indipendenti che incapsulano un servizio e comunicano tramite interfacce ben definite.
 
 #### **3. Architetture Basate sui Dati (ReST)**
 
-Nate per superare le complessità di SOA nel Web, le architetture **Representational State Transfer (ReST)** considerano il sistema distribuito come una collezione di **risorse** gestite individualmente[13][14].
+Nate per superare le complessità di SOA nel Web, le architetture **Representational State Transfer (ReST)** considerano il sistema distribuito come una collezione di **risorse** gestite individualmente.
 
 > [!tip] Principi Fondamentali di ReST
+>1. **Schema di Naming Unico:** Le risorse sono identificate univocamente (es. tramite URI).
+>2. **Interfaccia Uniforme:** Tutti i servizi espongono soltanto 4 operazioni base (`GET`, `PUT`, `POST`, `DELETE`).
+>3. **Messaggi Self-described:** Ogni messaggio contiene tutte le informazioni necessarie per la sua interpretazione.
+>4. **Esecuzione Stateless:** Ogni richiesta è del tutto indipendente dalle precedenti.
 
-1. **Schema di Naming Unico:** Le risorse sono identificate univocamente (es. tramite URI)[15].
-2. **Interfaccia Uniforme:** Tutti i servizi espongono soltanto 4 operazioni base (`GET`, `PUT`, `POST`, `DELETE`)[15].
-3. **Messaggi Self-described:** Ogni messaggio contiene tutte le informazioni necessarie per la sua interpretazione[15].
-4. **Esecuzione Stateless:** Ogni richiesta è del tutto indipendente dalle precedenti[15].
-
-_Esempio (Amazon S3):_ Gli oggetti/file sono organizzati in _bucket_ e identificati da URI (es. `http://s3.amazonaws.com/BucketName/ObjectName`) e gestiti con la semantica HTTP/REST standard[15][16].
+_Esempio (Amazon S3):_ Gli oggetti/file sono organizzati in _bucket_ e identificati da URI (es. `http://s3.amazonaws.com/BucketName/ObjectName`) e gestiti con la semantica HTTP/REST standard.
 
 #### **4. Architetture Loosely Coupled (Disaccoppiate)**
 
-Progettate per contesti in cui molti processi entrano ed escono dinamicamente dal sistema[16]. Il disaccoppiamento si valuta su due dimensioni[17]:
+Progettate per contesti in cui molti processi entrano ed escono dinamicamente dal sistema. Il disaccoppiamento si valuta su due dimensioni:
 
-- **Disaccoppiamento Spaziale (Referenziale):** Mittente e destinatario comunicano senza conoscere l'indirizzo reciproco[17].
-- **Disaccoppiamento Temporale:** Mittente e destinatario possono comunicare senza dover essere attivi contemporaneamente[17].
+- **Disaccoppiamento Spaziale (Referenziale):** Mittente e destinatario comunicano senza conoscere l'indirizzo reciproco.
+- **Disaccoppiamento Temporale:** Mittente e destinatario possono comunicare senza dover essere attivi contemporaneamente.
 
-|Modello|Disaccoppiamento Spaziale|Disaccoppiamento Temporale|Meccanismo di Funzionamento|
-|---|---|---|---|
-|**Mailbox**|**No** (serve l'indirizzo della mailbox)[18]|**Sì** (richiede persistenza)[18]|Il messaggio attende nella mailbox che il ricevente lo prelevi[18].|
-|**Event Bus (Pub/Sub)**|**Sì** (orientato ad eventi)[19]|**Di norma No** (richiede subscriber attivo)[19]|I publisher inviano eventi al bus; i subscriber li ricevono se attivi[19].|
-|**Shared Data Space**|**Sì**[20]|**Sì** (richiede repository persistente)[20]|Spazio dati condiviso in cui inserire, leggere ed estrarre messaggi/tuple[20].|
+| Modello                 | Disaccoppiamento Spaziale                | Disaccoppiamento Temporale                   | Meccanismo di Funzionamento                                                |
+| ----------------------- | ---------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------- |
+| **Mailbox**             | **No** (serve l'indirizzo della mailbox) | **Sì** (richiede persistenza)                | Il messaggio attende nella mailbox che il ricevente lo prelevi.            |
+| **Event Bus (Pub/Sub)** | **Sì** (orientato ad eventi)             | **Di norma No** (richiede subscriber attivo) | I publisher inviano eventi al bus; i subscriber li ricevono se attivi.     |
+| **Shared Data Space**   | **Sì**                                   | **Sì** (richiede repository persistente)     | Spazio dati condiviso in cui inserire, leggere ed estrarre messaggi/tuple. |
 
 ---
 
 ### **Architetture di Sistema: Il Modello Client/Server**
 
-Il modello **Client/Server** è un'architettura asimmetrica (molti-a-1) in cui il Server è un processo perennemente in attesa di richieste per risolvere il problema del _rendez-vous_ di sincronizzazione[8][21].
+Il modello **Client/Server** è un'architettura asimmetrica (molti-a-1) in cui il Server è un processo perennemente in attesa di richieste per risolvere il problema del _rendez-vous_ di sincronizzazione.
 
 #### **Gestione dello Stato**
 
-- **Stateful Server:** Mantiene lo stato delle interazioni in corso[22]. Garantisce messaggi più compatti e risposte rapide, ma penalizza l'affidabilità[22].
-- **Stateless Server:** Non memorizza lo stato tra le richieste[22]. Garantisce alta tolleranza ai guasti grazie a operazioni **idempotenti** (es. il file system NFS di Sun)[22].
+- **Stateful Server:** Mantiene lo stato delle interazioni in corso. Garantisce messaggi più compatti e risposte rapide, ma penalizza l'affidabilità.
+- **Stateless Server:** Non memorizza lo stato tra le richieste. Garantisce alta tolleranza ai guasti grazie a operazioni **idempotenti** (es. il file system NFS di Sun).
 #### **Partizionamento dei Livelli e Placement (Thin vs Fat Client)**
 
-A seconda di dove risiede la logica applicativa si distinguono[23][24]:
+A seconda di dove risiede la logica applicativa si distinguono:
 
-- **Thin Client:** La macchina client esegue unicamente l'interfaccia utente, lasciando logica ed elborazione dati al server[23][24].
-- **Fat Client:** Il client si fa carico anche della logica applicativa e di parte dell'elaborazione[23][24]. Le _Rich Internet Applications (RIA)_ usano il modello Fat Client per migliorare l'interattività e mascherare la latenza di rete[24].
+- **Thin Client:** La macchina client esegue unicamente l'interfaccia utente, lasciando logica ed elborazione dati al server.
+- **Fat Client:** Il client si fa carico anche della logica applicativa e di parte dell'elaborazione. Le _Rich Internet Applications (RIA)_ usano il modello Fat Client per migliorare l'interattività e mascherare la latenza di rete.
 ![[Pasted image 20261009142312.png]]
 #### **Decomposizione a Tier e Distribuzione**
-L'architettura **2-tier** è la forma classica di partizionamento Client/Server in cui il sistema è distribuito su **due sole macchine fisiche**2:
+L'architettura **2-tier** è la forma classica di partizionamento Client/Server in cui il sistema è distribuito su **due sole macchine fisiche**:
 
-- **Client:** Esegue l'interfaccia utente (e facoltativamente parte della logica applicativa)23.
-- **Server:** Esegue la gestione dei dati ed eventualmente la logica applicativa residua23.
+- **Client:** Esegue l'interfaccia utente (e facoltativamente parte della logica applicativa).
+- **Server:** Esegue la gestione dei dati ed eventualmente la logica applicativa residua.
 
->[!info] Varianti di 2-Tier Un'architettura 2-tier può variare lungo tutto lo spettro da Thin a Fat Client a seconda di dove viene tracciata la linea di separazione23:
+>[!info] Varianti di 2-Tier Un'architettura 2-tier può variare lungo tutto lo spettro da Thin a Fat Client a seconda di dove viene tracciata la linea di separazione:
 
-- _2-tier Thin:_ Client (GUI) $\leftrightarrow$ Server (App + DB)23.
+- _2-tier Thin:_ Client (GUI) $\leftrightarrow$ Server (App + DB).
 - _2-tier Fat:_ Client (GUI + App Logic) $\leftrightarrow$ Server (DB Management)
 ![[Pasted image 20261009143056.png]]
 
 All'aumentare degli utenti e della complessità, il Server unico in un'architettura 2-tier diventa il collo di bottiglia del sistema. L'architettura **3-tier** decompone e distribuisce il carico di lavoro del Server su **tre macchine/nodi fisici distinti**:
-1. Il **Client** invia una richiesta di operazione all'**Application Server**[2].
-2. L'**Application Server** elabora la richiesta, sospende la risposta in attesa dei dati e richiede i dati al **Database Server**[2].
-3. Il **Database Server** esegue la query SQL sui dati e restituisce i risultati all'App Server[2].
-4. L'**Application Server** completa la logica di business e invia la risposta finale al Client[2].
+1. Il **Client** invia una richiesta di operazione all'**Application Server**.
+2. L'**Application Server** elabora la richiesta, sospende la risposta in attesa dei dati e richiede i dati al **Database Server**.
+3. Il **Database Server** esegue la query SQL sui dati e restituisce i risultati all'App Server.
+4. L'**Application Server** completa la logica di business e invia la risposta finale al Client.
 ![[Pasted image 20261009143119.png]]
 
 ![[Pasted image 20261009143235.png]]
 
-- **Distribuzione Verticale:** Spezza il sistema posizionando **componenti/livelli diversi** su macchine distinte (es. Client $\rightarrow$ App Server $\rightarrow$ DB Server)2526. Se un nodo cade, quella funzionalità sparisce26.
+- **Distribuzione Verticale:** Spezza il sistema posizionando **componenti/livelli diversi** su macchine distinte (es. Client $\rightarrow$ App Server $\rightarrow$ DB Server). Se un nodo cade, quella funzionalità sparisce.
 - **Distribuzione Orizzontale:** Replica lo **stesso componente** su più macchine dietro un bilanciatore di carico per incrementare le prestazioni e tollerare i guasti.
 
 ### **Mobilità del Codice e Modelli di Programmazione**
 
 Il movimento di codice e dati sulla rete dipende da un solo criterio: **chi possiede il know-how (codice)** e **chi possiede la risorsa (dati)**
 ![[Pasted image 20261009143306.png]]
-- **Remote Evaluation (REV):** Si sposta il codice verso i dati perché muovere il codice (pochi KB) costa molto meno che trasferire grandi moli di dati (terabyte)[28]. _Esempi:_ Stored Procedure nei DB, Federated Learning / Gboard[28].
-- **Code on Demand (COD):** Il client scarica ed esegue il codice locale per adattarsi a funzionalità dinamiche[28]. _Esempi:_ JavaScript, WebAssembly[28].
+- **Remote Evaluation (REV):** Si sposta il codice verso i dati perché muovere il codice (pochi KB) costa molto meno che trasferire grandi moli di dati (terabyte). _Esempi:_ Stored Procedure nei DB, Federated Learning / Gboard.
+- **Code on Demand (COD):** Il client scarica ed esegue il codice locale per adattarsi a funzionalità dinamiche. _Esempi:_ JavaScript, WebAssembly.
 - **Il prezzo, in entrambi i casi (COD e REV):** bisogna eseguire codice altrui. Da qui la sandbox
 del browser, e i privilegi e i limiti che un DBMS impone al codice che ospita.
 #### **Agenti Mobili (Mobile Agents)**
 
-Entità computazionali autonome che operano per conto di un utente e possono decidere a runtime di migrare su un altro nodo portando con sé **codice**, **dati** e lo **stato di esecuzione (Execution Unit)** per riprendere la computazione senza ripartire dall'inizio[29][30].
+Entità computazionali autonome che operano per conto di un utente e possono decidere a runtime di migrare su un altro nodo portando con sé **codice**, **dati** e lo **stato di esecuzione (Execution Unit)** per riprendere la computazione senza ripartire dall'inizio.
 
-|Paradigma|Posizione Iniziale Know-How (Codice)|Posizione Iniziale Risorsa (Dati)|Luogo di Esecuzione|Stato di Esecuzione Trasferito?|
-|---|---|---|---|---|
-|**Client/Server**|Server (B)[30]|Server (B)[30]|Server (B)[28]|No[30]|
-|**Remote Evaluation (REV)**|Client (A)[30]|Server (B)[30]|Server (B)[28]|No[30]|
-|**Code on Demand (COD)**|Server (B)[30]|Client (A)[30]|Client (A)[28]|No[30]|
-|**Mobile Agent**|Client (A)[30]|Server (B)[30]|Server (B)[29]|**Sì (Execution Unit)**[29][30]|
+| Paradigma                   | Posizione Iniziale Know-How (Codice) | Posizione Iniziale Risorsa (Dati) | Luogo di Esecuzione | Stato di Esecuzione Trasferito? |
+| --------------------------- | ------------------------------------ | --------------------------------- | ------------------- | ------------------------------- |
+| **Client/Server**           | Server (B)                           | Server (B)                        | Server (B)          | No                              |
+| **Remote Evaluation (REV)** | Client (A)                           | Server (B)                        | Server (B)          | No                              |
+| **Code on Demand (COD)**    | Server (B)                           | Client (A)                        | Client (A)          | No                              |
+| **Mobile Agent**            | Client (A)                           | Server (B)                        | Server (B)          | **Sì (Execution Unit)**         |
 
 ---
 
 ### **Architetture di Sistema: Il Modello Peer-to-Peer (P2P)**
 
-Il P2P supera la centralizzazione e i colli di bottiglia del modello Client/Server distribuendo ruoli e responsabilità in modo simmetrico tra nodi pari (_peer_)[31][32]. L'obiettivo primario è l'**alta disponibilità** ottenuta tramite l'elevata replicazione dei dati[32].
+Il P2P supera la centralizzazione e i colli di bottiglia del modello Client/Server distribuendo ruoli e responsabilità in modo simmetrico tra nodi pari (_peer_). L'obiettivo primario è l'**alta disponibilità** ottenuta tramite l'elevata replicazione dei dati.
 
 #### **Evoluzione Storica del P2P**
 
-1. **1ª Generazione (1999 - Napster):** Condivisione tra pari coordinata da una directory centrale (soggetto a punto singolo di guasto e problemi legali)[33].
-2. **2ª Generazione (2000-2003 - Gnutella, BitTorrent):** Ricerca decentralizzata e suddivisione dei dati in blocchi per scaricamento/invio contemporaneo[33][34].
-3. **3ª Generazione (2001-2006 - Chord, Pastry, JXTA):** Introduzione degli **overlay strutturati** e delle **DHT** per creare un middleware P2P generico[35].
-4. **4ª Generazione (dal 2009 - Bitcoin/Blockchain, IPFS, WebRTC):** Il P2P diventa una soluzione specializzata per casi d'uso specifici integrata nel web e nei data center[32][35].
+1. **1ª Generazione (1999 - Napster):** Condivisione tra pari coordinata da una directory centrale (soggetto a punto singolo di guasto e problemi legali).
+2. **2ª Generazione (2000-2003 - Gnutella, BitTorrent):** Ricerca decentralizzata e suddivisione dei dati in blocchi per scaricamento/invio contemporaneo.
+3. **3ª Generazione (2001-2006 - Chord, Pastry, JXTA):** Introduzione degli **overlay strutturati** e delle **DHT** per creare un middleware P2P generico.
+4. **4ª Generazione (dal 2009 - Bitcoin/Blockchain, IPFS, WebRTC):** Il P2P diventa una soluzione specializzata per casi d'uso specifici integrata nel web e nei data center.
 
 #### **Localizzazione dei Contenuti**
 
-Ogni sistema P2P deve svolgere due funzioni base: _localizzare_ il contenuto e _trasferire_ il file (solitamente via connessione diretta tra 2 pari)[36].
+Ogni sistema P2P deve svolgere due funzioni base: _localizzare_ il contenuto e _trasferire_ il file (solitamente via connessione diretta tra 2 pari).
 ![[Pasted image 20261009143908.png]]
 ### Overlay Strutturati e Distributed Hash Table (DHT)
 
 L'idea chiave delle DHT è **smettere di cercare e iniziare a calcolare**:
-- sia il contenuto (tramite hash del nome) sia i nodi hanno un ID nello **stesso spazio di indirizzamento**38.
-- Il contenuto con chiave $k$ è assegnato al nodo con identificatore immediatamente successivo a $k$38.
-- **Overlay Strutturato:** La topologia della rete virtuale è vincolata in modo che ogni nodo conosca un numero limitato di vicini a distanze prestabilite, riducendo la complessità di ricerca a $O(\log N)$ salti anziché $O(N)$ del flooding38.
+- sia il contenuto (tramite hash del nome) sia i nodi hanno un ID nello **stesso spazio di indirizzamento**.
+- Il contenuto con chiave $k$ è assegnato al nodo con identificatore immediatamente successivo a $k$.
+- **Overlay Strutturato:** La topologia della rete virtuale è vincolata in modo che ogni nodo conosca un numero limitato di vicini a distanze prestabilite, riducendo la complessità di ricerca a $O(\log N)$ salti anziché $O(N)$ del flooding.
 ![[Pasted image 20261009144633.png]]
 
 >[!warning] Limiti e Deriva Industriale della DHT La DHT supporta unicamente query per **chiave esatta** (nessuna ricerca per sottostringa o attributi)39. Sebbene il middleware P2P universale non si sia affermato sul mercato di massa, la tecnica della DHT e dell'_hashing consistente_ è diventata la colonna portante dell'architettura interna dei **Data Center moderni** (es. Amazon Dynamo, Apache Cassandra).

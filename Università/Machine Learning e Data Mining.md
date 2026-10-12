@@ -652,18 +652,18 @@ Per migliorare le prestazioni di un modello, esistono diverse strategie pratiche
 
 ### Introduzione e Apprendimento Supervisionato
 
-L'**Apprendimento Supervisionato** (_Supervised Learning_) sviluppa modelli predittivi basati su dati di input e output noti1. In base alla natura della variabile target, l'apprendimento si suddivide in due categorie1:
+L'**Apprendimento Supervisionato** (_Supervised Learning_) sviluppa modelli predittivi basati su dati di input e output noti1. In base alla natura della variabile target, l'apprendimento si suddivide in due categorie:
 
-- **Classificazione:** la variabile target è di tipo discreto o categorico1.
-- **Regressione:** la variabile target è continua e assume valori reali12.
+- **Classificazione:** la variabile target è di tipo discreto o categorico.
+- **Regressione:** la variabile target è continua e assume valori reali.
 
 ### Definizione di Regressore e Gestione del Rumore
 
 Un **regressore** è definibile come una funzione di mappatura $f: \mathcal{X} \to \mathbb{R}$. L'obiettivo dell'algoritmo di regressione è apprendere una **funzione stimatrice** $g$ a partire da un insieme di esempi di addestramento $(\mathbf{x}_i, y_i)$.
 
-- **Risoluzione Infinita:** A differenza della classificazione, la variabile target continua possiede una risoluzione teoricamente infinita2. Tentare di riprodurre esattamente questa precisione porta inevitabilmente all'**overfitting**.
-- **Presenza di Rumore:** Gli esempi di addestramento contengono fluttuazioni casuali e rumore2. Di conseguenza, lo scopo dell'estimatore non è interpolare ogni punto, ma catturare la **tendenza generale** (_general trend_) o la forma della funzione sottostante2.
-- **Proprietà dei Modelli Lineari:** I modelli lineari sono **parametrici** (hanno una struttura fissa descritta da un numero limitato di parametri) e **stabili** (presentano bassa varianza, ovvero piccole variazioni nei dati di training hanno un impatto contenuto sul modello)34. Sono particolarmente indicati quando si dispone di un volume limitato di dati per prevenire l'overfitting4.
+- **Risoluzione Infinita:** A differenza della classificazione, la variabile target continua possiede una risoluzione teoricamente infinita. Tentare di riprodurre esattamente questa precisione porta inevitabilmente all'**overfitting**.
+- **Presenza di Rumore:** Gli esempi di addestramento contengono fluttuazioni casuali e rumore. Di conseguenza, lo scopo dell'estimatore non è interpolare ogni punto, ma catturare la **tendenza generale** (_general trend_) o la forma della funzione sottostante.
+- **Proprietà dei Modelli Lineari:** I modelli lineari sono **parametrici** (hanno una struttura fissa descritta da un numero limitato di parametri) e **stabili** (presentano bassa varianza, ovvero piccole variazioni nei dati di training hanno un impatto contenuto sul modello). Sono particolarmente indicati quando si dispone di un volume limitato di dati per prevenire l'overfitting.
 
 ---
 
@@ -677,7 +677,7 @@ La **Simple Linear Regression** considera **un'unica variabile indipendente** $x
 $$\hat{y} = g(x) = w_0 + w_1 x$$
 - **Intercetta (**$w_0$**):** Rappresenta il valore predetto di $y$ quando la variabile $x$ è pari a 05.
 - **Pendenza (**$w_1$**):** Rappresenta il coefficiente di regressione associato alla variabile $x$5.
-- **Applicazioni ed Esempi:** Un esempio classico in macroeconomia è la **Legge di Okun**, che descrive la relazione lineare tra la variazione percentuale del PIL ($y$) e la variazione del tasso di disoccupazione ($x$)6.
+- **Applicazioni ed Esempi:** Un esempio classico in macroeconomia è la **Legge di Okun**, che descrive la relazione lineare tra la variazione percentuale del PIL ($y$) e la variazione del tasso di disoccupazione ($x$).
 ![[Pasted image 20261009192853.png]]
 ### Regressione Lineare Multipla (MLR)
 
@@ -685,7 +685,7 @@ La **Multiple Linear Regression** estende la SLR considerando $k$ variabili indi
 $$\hat{y} = g(\mathbf{x}) = w_0 + w_1 x_1 + w_2 x_2 + \dots + w_k x_k$$
 
 - **Coefficienti di Regressione (**$w_i$**):** Il parametro $w_i$ esprime l'impatto stimato sulla variabile target $y$ derivante dall'incremento unitario di $x_i$, mantenendo costanti tutti gli altri predittori78.
-- **Criticità e Multicollinearità:** All'aumentare del numero di feature, l'interpretazione del modello diventa complessa7. Inoltre, la MLR è sensibile alla **multicollinearità**: se due o più variabili indipendenti sono fortemente correlate tra loro, è opportuno trattenerne soltanto una nel modello per evitare distorsioni nella stima7.
+- **Criticità e Multicollinearità:** All'aumentare del numero di feature, l'interpretazione del modello diventa complessa7. Inoltre, la MLR è sensibile alla **multicollinearità**: se due o più variabili indipendenti sono fortemente correlate tra loro, è opportuno trattenerne soltanto una nel modello per evitare distorsioni nella stima.
 - **Esempio Reale:** Studio di salute pubblica sull'incidenza delle malattie cardiache ($y$, % della popolazione) in 500 città, analizzata in funzione della percentuale di lavoratori che vanno in bicicletta ($x_1$) e della percentuale di fumatori ($x_2$).
 ![[Pasted image 20261009192930.png]]
 ---
@@ -701,10 +701,10 @@ $$\hat{y} = w_0 + w_1 x + w_2 x^2 + \dots + w_k x^k$$
 - **Natura del Modello:** Sebbene la curva prodotta sia non lineare nel piano cartesiano, il problema di stima statistica rimane **lineare rispetto ai parametri** $\mathbf{w}$10. La regressione polinomiale è quindi un caso speciale di MLR in cui le potenze $x^2, \dots, x^k$ vengono trattate come nuove feature.
 - **Esempio del Consumo di Carburante:** Il consumo di un'automobile ($y$) in funzione della velocità media ($x$) segue un andamento parabolico (alto a basse velocità, minimo a velocità medie, in aumento ad alte velocità).
 ![[Pasted image 20261009193233.png]]
-- **Scelta del Grado** $k$ **e Rischi di Overfitting:** Un insieme di $n$ punti dati può essere interpolato esattamente da un polinomio di grado $n - 1$. Tuttavia, gradi elevati (es. $k=4$ o $k=5$) introducono oscillazioni ingiustificate dai dati13. Per evitare l'overfitting, il numero di parametri stimati ($k+1$) deve essere nettamente inferiore al numero di punti di addestramento.
+- **Scelta del Grado** $k$ **e Rischi di Overfitting:** Un insieme di $n$ punti dati può essere interpolato esattamente da un polinomio di grado $n - 1$. Tuttavia, gradi elevati (es. $k=4$ o $k=5$) introducono oscillazioni ingiustificate dai dati. Per evitare l'overfitting, il numero di parametri stimati ($k+1$) deve essere nettamente inferiore al numero di punti di addestramento.
 ### Tecniche di Regularizzazione: Ridge e Lasso
 
-Per controllare la complessità del modello ed evitare che i coefficienti assumano valori troppo elevati in presenza di molte feature, si utilizzano le tecniche di **regularizzazione**16:
+Per controllare la complessità del modello ed evitare che i coefficienti assumano valori troppo elevati in presenza di molte feature, si utilizzano le tecniche di **regularizzazione**:
 
 | Tecnica              | Tipo di Penalità | Comportamento sui Coefficienti                                                           | Scopo Principale                                                    |
 | -------------------- | ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -715,16 +715,16 @@ Per controllare la complessità del modello ed evitare che i coefficienti assuma
 
 ### Addestramento nei Modelli di Regressione: Minimi Quadrati
 
-L'apprendimento dei parametri ottimali $\mathbf{w}$ nei modelli di regressione lineare e polinomiale viene formulato come un problema di **ottimizzazione**15.
+L'apprendimento dei parametri ottimali $\mathbf{w}$ nei modelli di regressione lineare e polinomiale viene formulato come un problema di **ottimizzazione**.
 
 Metodo dei Minimi Quadrati (Least Squares)
 
 I **residui** ($\epsilon_i$) rappresentano la differenza tra il valore reale osservato $y_i$ e il valore stimato dal modello $\hat{y}_i$:
 $$\epsilon_i = y_i - \hat{y}_i$$
-Il metodo dei **Minimi Quadrati** individua il vettore di pesi ottimale $\mathbf{w}$ minimizzando la **Somma dei Residui Quadratici (RSS)**15:
+Il metodo dei **Minimi Quadrati** individua il vettore di pesi ottimale $\mathbf{w}$ minimizzando la **Somma dei Residui Quadratici (RSS)**:
 $$S = \sum_{i=1}^{n} \epsilon_i^2 = \sum_{i=1}^{n} \left( y_i - \hat{y}_i \right)^2$$
 
-L'ottimizzazione si ottiene calcolando le **derivate parziali** di $S$ rispetto a ciascun parametro $w_j$, ponendole uguali a zero e risolvendo il sistema di equazioni risultante315.
+L'ottimizzazione si ottiene calcolando le **derivate parziali** di $S$ rispetto a ciascun parametro $w_j$, ponendole uguali a zero e risolvendo il sistema di equazioni risultante.
 
 ---
 
@@ -752,15 +752,15 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 ### Varianti della Regressione Logistica
 
 - **Binomiale:** Utilizzata per la classificazione binaria a due classi (es. Sano/Malato)18.
-- **Multinomiale:** Estende il modello a 3 o più categorie non ordinate (es. Gatto/Cane/Pecora), sostituendo la funzione sigmoide con la funzione **Softmax**18.
+- **Multinomiale:** Estende il modello a 3 o più categorie non ordinate (es. Gatto/Cane/Pecora), sostituendo la funzione sigmoide con la funzione **Softmax**.
 - **Ordinale:** Gestisce 3 o più categorie caratterizzate da un ordine naturale (es. Basso/Medio/Alto).
 
 Stima dei Parametri: Maximum Likelihood Estimation (MLE)
 
-A differenza della regressione lineare, per la regressione logistica non esiste una soluzione analitica in forma chiusa per calcolare direttamente i pesi $\mathbf{w}$25. Si utilizza quindi la **Stima di Massima Verosimiglianza** (_Maximum Likelihood Estimation - MLE_)24.
+A differenza della regressione lineare, per la regressione logistica non esiste una soluzione analitica in forma chiusa per calcolare direttamente i pesi $\mathbf{w}$. Si utilizza quindi la **Stima di Massima Verosimiglianza** (_Maximum Likelihood Estimation - MLE_).
 
 1. **Log-Likelihood Condizionata (CLL):** Si definisce la funzione di verosimiglianza logaritmica complessiva sugli $n$ esempi: $$CLL(\mathbf{w}) = \sum_{i=1}^{n} \left[ y_i \ln(p_i) + (1 - y_i) \ln(1 - p_i) \right]$$
-2. **Proprietà di Concavità e Minimizzazione:** La funzione $CLL(\mathbf{w})$ è concava e possiede un **massimo globale unico**25. In ambito pratico, l'ottimizzazione viene formulata invertendo il segno, ovvero minimizzando la **Negative Log-Likelihood** (funzione convessa) tramite algoritmi iterativi quali il **Gradient Descent**.
+2. **Proprietà di Concavità e Minimizzazione:** La funzione $CLL(\mathbf{w})$ è concava e possiede un **massimo globale unico**. In ambito pratico, l'ottimizzazione viene formulata invertendo il segno, ovvero minimizzando la **Negative Log-Likelihood** (funzione convessa) tramite algoritmi iterativi quali il **Gradient Descent**.
 
 ---
 
@@ -768,7 +768,7 @@ A differenza della regressione lineare, per la regressione logistica non esiste 
 
 | Modello                      | Tipo di Output                     | Forma Funzionale                                         | Metodo di Addestramento                     |
 | ---------------------------- | ---------------------------------- | -------------------------------------------------------- | ------------------------------------------- |
-| **Simple / Multiple Linear** | Continuo ($\mathbb{R}$)            | Combinazione lineare $w_0 + \sum w_i x_i$                | Minimi Quadrati (RSS)15                     |
+| **Simple / Multiple Linear** | Continuo ($\mathbb{R}$)            | Combinazione lineare $w_0 + \sum w_i x_i$                | Minimi Quadrati (RSS)                       |
 | **Polynomial Regression**    | Continuo ($\mathbb{R}$)            | Polinomio di grado $k$ rispetto alle feature             | Minimi Quadrati (RSS)                       |
 | **Logistic Regression**      | Probabilità 1$\to$ Classe discreta | Combinazione lineare trasformata da Sigmoide $\sigma(z)$ | Maximum Likelihood (MLE / Gradient Descent) |
 ## Protocolli di Apprendimento (Learning Protocols)
@@ -777,70 +777,63 @@ A differenza della regressione lineare, per la regressione logistica non esiste 
 
 Nel Machine Learning, i modelli possono essere classificati secondo due dimensioni principali1:
 
-1. **Per Tipo di Output / Supervisione:** Apprendimento supervisionato, non supervisionato, semi-supervisionato e per rinforzo1.
-2. **Per Protocollo di Apprendimento:** Definisce la modalità e la dinamica temporale con cui i dati vengono forniti all'algoritmo durante l'addestramento (Batch, Online e Active Learning)1.
+1. **Per Tipo di Output / Supervisione:** Apprendimento supervisionato, non supervisionato, semi-supervisionato e per rinforzo.
+2. **Per Protocollo di Apprendimento:** Definisce la modalità e la dinamica temporale con cui i dati vengono forniti all'algoritmo durante l'addestramento (Batch, Online e Active Learning).
 
 ---
 
 ### Batch (Offline) Learning
 
-Nel **Batch Learning** (o _Offline Learning_), l'intero dataset di addestramento viene fornito all'algoritmo **in un'unica soluzione** all'inizio del processo di apprendimento1.
+Nel **Batch Learning** (o _Offline Learning_), l'intero dataset di addestramento viene fornito all'algoritmo **in un'unica soluzione** all'inizio del processo di apprendimento.
 
+![[Pasted image 20261012142302.png]]
 #### Caratteristiche Principali
-
-- **Trattamento Cumulativo:** L'algoritmo elabora simultaneamente tutti gli esempi disponibili (ad esempio, un insieme completo di email per un filtro spam o un dataset clinico per un classificatore oncologico)12.
-- **Ciclo di Sviluppo:** Se la valutazione delle prestazioni del modello non risulta soddisfacente, l'intero processo di addestramento viene rieseguito sull'intero dataset prima del rilascio in produzione1.
-- **Contesto d'Uso:** È il protocollo tradizionale e maggiormente diffuso nell'apprendimento supervisionato standard2.
-
+- **Trattamento Cumulativo:** L'algoritmo elabora simultaneamente tutti gli esempi disponibili (ad esempio, un insieme completo di email per un filtro spam o un dataset clinico per un classificatore oncologico).
+- **Ciclo di Sviluppo:** Se la valutazione delle prestazioni del modello non risulta soddisfacente, l'intero processo di addestramento viene rieseguito sull'intero dataset prima del rilascio in produzione.
+- **Contesto d'Uso:** È il protocollo tradizionale e maggiormente diffuso nell'apprendimento supervisionato standard.
 ---
-
 ### Online o Incremental Learning
 
-L'**Online Learning** (o _Apprendimento Incrementale_) elabora i dati in modo sequenziale, **un esempio alla volta o in piccoli blocchi** (_mini-batch_)2.
+L'**Online Learning** (o _Apprendimento Incrementale_) elabora i dati in modo sequenziale, **un esempio alla volta o in piccoli blocchi** (_mini-batch_).
 
+![[Pasted image 20261012142339.png]]
 #### Vantaggi e Meccanismi
-
-- **Gestione dei Flussi Continuati (Stream Data):** Risulta essenziale per dati generati in tempo reale (come i dati provenienti da sensori)2.
-- **Efficienza di Calcolo e Memoria:** Ciascun passaggio di apprendimento è rapido ed economico dal punto di vista computazionale2. Permette di addestrare modelli su **dataset giganteschi** (_huge datasets_) che non possono essere caricati per intero nella memoria RAM di una singola macchina2.
+- **Gestione dei Flussi Continuati (Stream Data):** Risulta essenziale per dati generati in tempo reale (come i dati provenienti da sensori).
+- **Efficienza di Calcolo e Memoria:** Ciascun passaggio di apprendimento è rapido ed economico dal punto di vista computazionale. Permette di addestrare modelli su **dataset giganteschi** (_huge datasets_) che non possono essere caricati per intero nella memoria RAM di una singola macchina.
 - **Risparmio di Memoria di Archiviazione:** Una volta aggiornati i parametri del modello con una nuova istanza, quest'ultima può essere **scartata** per liberare spazio, a meno che non si desideri mantenere la possibilità di ripristinare uno stato precedente2.
 - **Funzionamento nel Supervised Learning (es. Filtro Spam Online):**
-    1. Il sistema osserva un'istanza $x_t$3.
-    2. Predice la classe tramite l'ipotesi corrente $g_t(x_t)$3.
-    3. Riceve la vera etichetta $y_t$ dall'utente3.
-    4. Calcola la funzione di perdita (_loss_)3.
-    5. Aggiorna l'ipotesi in $g_{t+1}$ per minimizzare la perdita cumulativa nel tempo3.
+    1. Il sistema osserva un'istanza $x_t$.
+    2. Predice la classe tramite l'ipotesi corrente $g_t(x_t)$.
+    3. Riceve la vera etichetta $y_t$ dall'utente.
+    4. Calcola la funzione di perdita (_loss_).
+    5. Aggiorna l'ipotesi in $g_{t+1}$ per minimizzare la perdita cumulativa nel tempo.
 
 ---
-
 ### Active Learning (AL)
 
-L'**Active Learning** è un caso speciale di apprendimento supervisionato in cui il modello **seleziona attivamente le istanze più informative** da un insieme di dati non etichettati e richiede ad un oracolo (un esperto umano) di etichettarle34.
+L'**Active Learning** è un caso speciale di apprendimento supervisionato in cui il modello **seleziona attivamente le istanze più informative** da un insieme di dati non etichettati e richiede ad un oracolo (un esperto umano) di etichettarle.
 
+![[Pasted image 20261012142425.png]]
 #### Obiettivo e Ciclo di Vita
-
-- **Obiettivo:** Ottenere un'elevata accuratezza del modello riducendo al minimo il numero di dati etichettati, ponendo "domande strategiche"4.
-- **Contesto Applicativo:** Risulta ideale quando i dati grezzi non etichettati sono abbondanti ed economici, ma il processo di annotazione manuale è estremamente **costoso o lento**4.
+- **Obiettivo:** Ottenere un'elevata accuratezza del modello riducendo al minimo il numero di dati etichettati, ponendo "domande strategiche".
+- **Contesto Applicativo:** Risulta ideale quando i dati grezzi non etichettati sono abbondanti ed economici, ma il processo di annotazione manuale è estremamente **costoso o lento**.
 - **Ciclo dell'Active Learning:**
-    1. Un modello iniziale esegue predizioni su un pool di dati non etichettati4.
+    1. Un modello iniziale esegue predizioni su un pool di dati non etichettati.
     2. Un algoritmo di campionamento (_Sampling Data_) seleziona i punti dati più informativi4.
-    3. L'annotatore umano etichetta i punti scelti4.
-    4. I nuovi dati etichettati vengono aggiunti al dataset di training per riaddestrare e aggiornare il modello4.
-
+    3. L'annotatore umano etichetta i punti scelti.
+    4. I nuovi dati etichettati vengono aggiunti al dataset di training per riaddestrare e aggiornare il modello.
 #### Strategie di Interrogazione (Query Strategies)
 
-|Strategia|Meccanismo di Selezione|Esempio Pratico|
-|---|---|---|
-|**Uncertainty Sampling**|Seleziona gli esempi per cui il modello presenta il **minore grado di certezza** nella predizione4.|In un classificatore binario, un campione con probabilità predetta $0.51$ vs $0.49$ viene selezionato prima di uno con $0.99$ vs $0.01$45.|
-|**Query by Committee (QBC)**|Mantiene un comitato di modelli diversi. Viene selezionato l'esempio su cui si registra il **massimo disaccordo** tra i membri del comitato5.|Diversi classificatori addestrati sui dati correnti votano la classe; le istanze a voto discorde vengono inviate all'annotatore5.|
-|**Diversity Sampling**|Seleziona esempi tra loro dissimili per garantire un'**ampia copertura** della distribuzione nello spazio delle feature5.|Evita di richiedere etichette per campioni ridondanti o molto simili tra loro5.|
-
+| Strategia                    | Meccanismo di Selezione                                                                                                                      | Esempio Pratico                                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Uncertainty Sampling**     | Seleziona gli esempi per cui il modello presenta il **minore grado di certezza** nella predizione.                                           | In un classificatore binario, un campione con probabilità predetta $0.51$ vs $0.49$ viene selezionato prima di uno con $0.99$ vs $0.01$. |
+| **Query by Committee (QBC)** | Mantiene un comitato di modelli diversi. Viene selezionato l'esempio su cui si registra il **massimo disaccordo** tra i membri del comitato. | Diversi classificatori addestrati sui dati correnti votano la classe; le istanze a voto discorde vengono inviate all'annotatore.         |
+| **Diversity Sampling**       | Seleziona esempi tra loro dissimili per garantire un'**ampia copertura** della distribuzione nello spazio delle feature.                     | Evita di richiedere etichette per campioni ridondanti o molto simili tra loro.                                                           |
 #### Applicazioni Pratiche dell'Active Learning
-
 - **Ambito Sanitario (Healthcare):** Etichettare risonanze magnetiche (MRI) o vetrini patologici richiede il lavoro di radiologi ed esperti medici costosi. L'Active Learning seleziona solo i casi limite e le diagnosi incerte da sottoporre agli specialisti.
 - **Classificazione di Documenti:** In ambito legale, permette di inviare ai revisori umani soltanto i contratti o i documenti giuridici dai casi marginali (_borderline_).
 - **Computer Vision:** Nell'Object Detection, seleziona le immagini contenenti bounding box sovrapposte o poco chiare per l'annotazione.
 - **Elaborazione del Linguaggio Naturale (NLP):** Identifica frasi ambigue o espressioni slang che necessitano di chiarimento da parte di un utente umano.
-
 ---
 #### Confronto Sintetico tra i Protocolli
 
