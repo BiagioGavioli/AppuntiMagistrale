@@ -564,13 +564,10 @@ All'aumentare degli utenti e della complessità, il Server unico in un'architett
 4. L'**Application Server** completa la logica di business e invia la risposta finale al Client.
 ![[Pasted image 20261009143119.png]]
 
-![[Pasted image 20261009143235.png]]
-
 - **Distribuzione Verticale:** Spezza il sistema posizionando **componenti/livelli diversi** su macchine distinte (es. Client $\rightarrow$ App Server $\rightarrow$ DB Server). Se un nodo cade, quella funzionalità sparisce.
 - **Distribuzione Orizzontale:** Replica lo **stesso componente** su più macchine dietro un bilanciatore di carico per incrementare le prestazioni e tollerare i guasti.
-
+![[Pasted image 20261009143235.png]]
 ### **Mobilità del Codice e Modelli di Programmazione**
-
 Il movimento di codice e dati sulla rete dipende da un solo criterio: **chi possiede il know-how (codice)** e **chi possiede la risorsa (dati)**
 ![[Pasted image 20261009143306.png]]
 - **Remote Evaluation (REV):** Si sposta il codice verso i dati perché muovere il codice (pochi KB) costa molto meno che trasferire grandi moli di dati (terabyte). _Esempi:_ Stored Procedure nei DB, Federated Learning / Gboard.
@@ -578,8 +575,11 @@ Il movimento di codice e dati sulla rete dipende da un solo criterio: **chi poss
 - **Il prezzo, in entrambi i casi (COD e REV):** bisogna eseguire codice altrui. Da qui la sandbox
 del browser, e i privilegi e i limiti che un DBMS impone al codice che ospita.
 #### **Agenti Mobili (Mobile Agents)**
-
 Entità computazionali autonome che operano per conto di un utente e possono decidere a runtime di migrare su un altro nodo portando con sé **codice**, **dati** e lo **stato di esecuzione (Execution Unit)** per riprendere la computazione senza ripartire dall'inizio.
+
+![[Pasted image 20261013122547.png]]
+
+#### **Ricapitolando**
 
 | Paradigma                   | Posizione Iniziale Know-How (Codice) | Posizione Iniziale Risorsa (Dati) | Luogo di Esecuzione | Stato di Esecuzione Trasferito? |
 | --------------------------- | ------------------------------------ | --------------------------------- | ------------------- | ------------------------------- |
@@ -604,6 +604,16 @@ Il P2P supera la centralizzazione e i colli di bottiglia del modello Client/Serv
 #### **Localizzazione dei Contenuti**
 
 Ogni sistema P2P deve svolgere due funzioni base: _localizzare_ il contenuto e _trasferire_ il file (solitamente via connessione diretta tra 2 pari).
+
+Localizzazione contenuti secondo diversi modelli architetturali, con diverso grado di distribuzione:
+1. Directory centralizzata (Napster)
+2. Directory decentralizzata (KaZaA)
+3. Query flooding (Gnutella)
+
+Queste soluzioni offrono diversi vantaggi/svantaggi, da vari punti di vista:
+• Tolleranza ai guasti
+• Prestazioni
+• “Responsabilità legale”
 ![[Pasted image 20261009143908.png]]
 ### Overlay Strutturati e Distributed Hash Table (DHT)
 
@@ -613,5 +623,6 @@ L'idea chiave delle DHT è **smettere di cercare e iniziare a calcolare**:
 - **Overlay Strutturato:** La topologia della rete virtuale è vincolata in modo che ogni nodo conosca un numero limitato di vicini a distanze prestabilite, riducendo la complessità di ricerca a $O(\log N)$ salti anziché $O(N)$ del flooding.
 ![[Pasted image 20261009144633.png]]
 
->[!warning] Limiti e Deriva Industriale della DHT La DHT supporta unicamente query per **chiave esatta** (nessuna ricerca per sottostringa o attributi)39. Sebbene il middleware P2P universale non si sia affermato sul mercato di massa, la tecnica della DHT e dell'_hashing consistente_ è diventata la colonna portante dell'architettura interna dei **Data Center moderni** (es. Amazon Dynamo, Apache Cassandra).
+>[!warning] Limiti e Deriva Industriale della DHT: 
+>La DHT supporta unicamente query per **chiave esatta** (nessuna ricerca per sottostringa o attributi). Sebbene il middleware P2P universale non si sia affermato sul mercato di massa, la tecnica della DHT e dell'_hashing consistente_ è diventata la colonna portante dell'architettura interna dei **Data Center moderni** (es. Amazon Dynamo, Apache Cassandra).
 
