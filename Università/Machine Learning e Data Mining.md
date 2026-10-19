@@ -939,3 +939,828 @@ Il bilanciamento della forza del bias induttivo determina le capacità di genera
 - **Bias Troppo Debole:** Il modello si adatta eccessivamente ai dati di training (_overfitting_), memorizzando il rumore e perdendo capacità di generalizzazione.
 - **Bias Troppo Forte:** Il modello impone vincoli rigidi e non realistici, risultando incapace di catturare i pattern fondamentali dei dati (_underfitting_).
 - **Relazione con la Quantità di Dati:** In presenza di pochi dati è necessario un bias induttivo forte; al contrario, con dataset di grandi dimensioni, un bias troppo rigido rischia di compromettere le prestazioni.
+
+### Inquadramento e Proprietà dei Modelli ad Albero (_Tree Models_)
+
+I **modelli basati su alberi** (_Tree Models_) costituiscono una delle famiglie di algoritmi più popolari nell'ambito dell'Apprendimento Supervisionato. Essi vengono impiegati sia per task di **classificazione** (target discreto) sia di **regressione** (target continuo), oltre a trovare applicazione nel _ranking_, nella stima di probabilità e nel _clustering_.
+
+>[!NOTE]
+>
+>Definizione Formale: Modello ad Albero
+>
+Un albero di decisione è un modello **non lineare** e **parametrico a tratti** che partiziona ricorsivamente lo spazio delle feature $\mathcal{X}$ in regioni disgiunte, associando a ciascuna regione finale (foglia) un'etichetta di classe $c \in \mathcal{C}$ oppure un valore reale stimato $\hat{y} \in \mathbb{R}$.
+
+#### Caratteristiche Principali
+
+1. **Elevata Interpretabilità (****White-Box Models****)**: La struttura gerarchica dell'albero rispecchia direttamente i processi decisionali umani, rendendo il modello facilmente ispezionabile e traducibile in regole logiche _IF-THEN_.
+2. **Gestione Nativa di Dati Eterogenei**: Gli alberi di decisione possono elaborare simultaneamente attributi **categorici/discreti** (es. $Color \in \{\text{red}, \text{blue}, \text{green}\}$) e **numerici/continui** (es. $Height \in \mathbb{R}$) senza richiedere preventive trasformazioni o normalizzazioni.
+3. **Assenza di Assunzioni Distribuzionali**: Non presuppongono la linearità dei dati o specifiche distribuzioni di probabilità sottostanti (a differenza dei modelli lineari o della regressione logistica).
+
+---
+
+### Il Linguaggio Attributo-Valore e la Sintassi dell'Albero
+
+Per formalizzare la struttura di un albero, si adotta il **Linguaggio Attributo-Valore** (_Attribute-Value Language_).
+
+>[!INFO]
+>
+>Rappresentazione formale delle istanze e dei letterali
+>
+>Sia $\mathcal{X}$ lo spazio delle istanze. Ogni istanza $\mathbf{x} \in \mathcal{X}$ è descritta da un vettore fisso di $d$ coppie $(\text{Attributo}, \text{Valore})$: $$\mathbf{x} = (X_1 = v_1, X_2 = v_2, \dots, X_d = v_d)$$ Un **letteral** (o _test_) è un'espressione logica definita su un attributo $X_j$:
+>
+>- Per attributi **discreti**: espressioni di uguaglianza del tipo $X_j = v$ oppure appartenenza a un insieme $X_j \in S$.
+>- Per attributi **continui**: disuguaglianze del tipo $X_j \le t$ oppure $X_j > t$, dove $t \in \mathbb{R}$ è detta soglia (_threshold_).
+
+![[Pasted image 20261019153852.png]]
+#### Elementi Costitutivi della Struttura Grafica
+- **Nodo Radice (**Root Node)**: Il nodo sommitale che contiene l'intero dataset di addestramento iniziale $D$.
+- **Nodi Interni / Decisionali (Decision Nodes)**: Nodi intermedi etichettati con una feature $X_j$ su cui viene effettuato un test di split.
+- **Rami (Branches)**: Connessioni uscenti da un nodo decisionale, ciascuna etichettata da un letterale che rappresenta l'esito del test. L'insieme dei letterali associati alle branche uscenti da un nodo costituisce lo **split**.
+- **Nodi Foglia (Leaf Nodes)**: Nodi terminali privi di figli. Ogni foglia memorizza l'output predetto: una classe $\hat{c}(\mathbf{x})$ per problemi di classificazione o un valore medio $\hat{y}$ per problemi di regressione.
+
+---
+
+### Segmentazione dello Spazio delle Istanze e Rappresentazione DNF
+
+Dal punto di vista della logica matematica, esiste una corrispondenza biunivoca tra la struttura ad albero e le formule della logica proposizionale.
+
+>[!NOTE]
+>
+>#### Cammino e Segmento dello Spazio delle Istanze
+>
+>Ogni foglia $L_k$ dell'albero corrisponde a un unico **cammino** (_path_) che parte dalla radice e la raggiunge. Questo cammino definisce una **congiunzione di letterali**: $$\phi_k(\mathbf{x}) = \bigwedge_{j \in \text{path}(L_k)} \text{literal}_j$$ L'estensione di tale congiunzione (ovvero l'insieme di istanze $\mathbf{x} \in \mathcal{X}$ che la soddisfano) è detta **segmento dello spazio delle istanze** (_instance space segment_) associato alla foglia.
+
+![[instance_space_partition.png]]
+#### Conversione dell'Albero in Forma Normale Disgiuntiva (DNF)
+
+Un albero di classificazione per un concetto booleano $C \in \{+, -\}$ può essere convertito in un'espressione logica equivalente in **Forma Normale Disgiuntiva (DNF)** prendendo la disgiunzione ($\lor$) delle congiunzioni relative a tutte le foglie etichettate come positive ($+$):
+
+$$DNF(T) = \bigvee_{k \in \text{Leaves}^+} \phi_k(\mathbf{x})$$
+
+>[!EXAMPLE]
+>
+>Esempio Pratico: Conversione DNF del dataset _Tennis_
+>
+>Considerando l'albero di decisione finale sul dataset _PlayTennis_:
+>
+>- **Ramo 1**: $(\text{Outlook}=\text{sunny}) \land (\text{Humidity} \le 75) \implies \text{Play}=\text{Yes}$
+>- **Ramo 2**: $(\text{Outlook}=\text{overcast}) \implies \text{Play}=\text{Yes}$
+>- **Ramo 3**: $(\text{Outlook}=\text{rain}) \land (\text{Windy}=\text{False}) \implies \text{Play}=\text{Yes}$
+>
+>L'espressione DNF complessiva del concetto target $\text{PlayTennis} = \text{Yes}$ è: $$DNF = (\text{Outlook}=\text{sunny} \land \text{Humidity} \le 75) \lor (\text{Outlook}=\text{overcast}) \lor (\text{Outlook}=\text{rain} \land \text{Windy}=\text{False})$$
+>
+![[Pasted image 20261019154558.png]]
+
+---
+
+### Teorema dell'Espressività Massima e Bias Induttivo della Profondità
+
+Perché gli alberi di decisione sono così efficaci nel separare concetti complessi e non linearmente separabili? La risposta risiede nel loro potere espressivo.
+
+>[!NOTE]
+>
+Teorema dell'Espressività Massima
+>
+Poiché qualsiasi funzione booleana finita $f: \{0,1\}^d \to \{0,1\}$ può essere riscritta in modo equivalente in Forma Normale Disgiuntiva (DNF), segue che **gli alberi di decisione presentano la massima espressività possibile nel discreto**. L'unico insieme di dati che un albero di decisione _non_ è in grado di separare perfettamente è un dataset contenente **incoerenze** (ossia la medesima istanza $\mathbf{x}$ presente due volte con etichette $y$ opposte).
+
+>[!WARNING]
+>
+Il Rischio della Memorizzazione (Overfitting Puro)
+>
+L'estrema espressività del linguaggio delle ipotesi costituisce un'arma a doppio taglio. Sia $\Delta$ la disgiunzione di tutti gli esempi di addestramento positivi: $$\Delta = \bigvee_{i : y_i = +1} (\mathbf{x} = \mathbf{x}_i)$$ L'ipotesi $\Delta$ è in forma DNF e copre perfettamente tutti gli esempi positivi di addestramento, ma **non generalizza affatto**: si limita a memorizzare (_memorize_) il dataset.
+
+#### Il Bias Induttivo della Profondità (_Tree Depth_)
+
+Per evitare che l'algoritmo si limiti a memorizzare i dati, occorre introdurre un **bias induttivo** (_inductive bias_). Negli alberi di decisione, il bias induttivo primario è rappresentato dalla **profondità dell'albero** (_tree depth_) e dalla preferenza per alberi di dimensioni ridotte (principio del Rasoio di Occam).
+
+$${\text{Profondità dell'albero}} \iff {\text{Complessità dell'ipotesi}}$$
+![[tree_depth_bias_variance.png]]
+
+- **Profondità insufficiente**: Il modello soffre di **Underfitting** (alto bias). Le regioni dello spazio sono troppo ampie e si verifica un'eccessiva generalizzazione10.
+- **Profondità eccessiva**: Il modello soffre di **Overfitting** (alta varianza). L'albero isola i singoli punti dati isolando anche il rumore casuale.
+
+---
+
+### L'Algoritmo Generale di Induzione: `GrowTree(D, F)`
+
+Costruire l'albero di decisione più piccolo in assoluto coerente con un dataset è un problema **NP-completo**. Di conseguenza, gli algoritmi pratici utilizzano una strategia di ricerca locale euristica di tipo **Top-Down**, guidata dal paradigma ricorsivo _Divide-and-Conquer_.
+
+>[!INFO]
+>
+Pseudocodice Formale: Algoritmo `GrowTree`
+>
+```
+Algorithm GrowTree(D, F):
+    Input: 
+        D : insieme degli esempi di addestramento
+        F : insieme delle feature disponibili
+    Output: 
+        T : albero di decisione con foglie etichettate
+
+    1: if Homogeneous(D) then
+    2:     return Leaf labeled with Label(D)
+    3: end if
+    4: S <- BestSplit(D, F)
+    5: Partiziona D nei sottoinsiemi D_1, D_2, ..., D_m secondo i letterali in S
+    6: for ciascun sottoinsieme D_i do
+    7:     if D_i != NULL then
+    8:         T_i <- GrowTree(D_i, F)
+    9:     else
+   10:         T_i <- Foglia etichettata con Label(D) # (classe maggioritaria del genitore)
+   11:     end if
+   12: end for
+   13: return Albero con radice S e sottoalberi figli T_1, T_2, ..., T_m
+```
+_(Fonte: riadattato dalle slide del corso (6 - Decision Trees.pdf, pagina 20))_
+
+#### Le Tre Funzioni Astratte Fondamentali
+
+L'algoritmo generale si basa su tre funzioni primitive il cui comportamento specifico dipende dalla natura del task (classificazione o regressione):
+
+1. **Homogeneous(D)**: Restituisce `TRUE` se gli esempi in $D$ sono sufficientemente puri/omogenei da giustificare l'arresto della ricorsione:
+    - _Classificazione_: Gli esempi appartengono tutti (o quasi tutti) a una singola classe $c_i$.
+    - _Regressione_: La varianza dei valori target $y \in D$ è inferiore a una soglia prestabilita $\epsilon$.
+2. **Label(D)**: Restituisce l'etichetta da assegnare alla foglia:
+    - _Classificazione_: La **classe maggioritaria** presente in $D$.
+    - _Regressione_: La **media** o la **mediana** dei valori target continui in $D$.
+3. **BestSplit(D, F)**: Seleziona il miglior test/letterale $S$ da porre alla radice del sottoalbero corrente per partizionare $D$ nel modo più efficace possibile.
+
+>[!WARNING]
+>
+Natura Greedy dell'Algoritmo Top-Down
+>
+La procedura `GrowTree` è un algoritmo **greedy** (miope): ad ogni passo ricorsivo sceglie lo split localmente ottimale sulla base dell'informazione al momento disponibile, **senza effettuare mai alcun backtracking**. Questa scelta euristica consente di costruire alberi accurati in tempo computazionale contenuto, ma non garantisce il raggiungimento dell'ottimo globale (ossia dell'albero complessivamente più piccolo).
+
+---
+
+### Sintesi e Pro & Contro del Modello ad Albero
+
+| Dimensione        | Analisi Dettagliata                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vantaggi (+)**  | • **Interpretabilità diretta**: Convertibile in regole logiche DNF leggibili dall'uomo.<br>• **Eterogeneità dei dati**: Gestisce nativamente attributi categorici e numerici senza bisogno di normalizzazione.<br>• **Velocità di Inferenza**: La classificazione di un'istanza richiede tempo $O(\text{profondità}) = O(\log_2 \|L\|)$, dove $\|L\|$ è il numero di foglie (per un albero bilanciato).          |
+| **Svantaggi (-)** | • **Mancanza di Backtracking**: Gli errori di split commessi ai livelli alti dell'albero non possono essere corretti nei livelli sottostanti.<br>• **Propensione all'Overfitting**: Se lasciato crescere senza vincoli, l'albero adatta il rumore memorizzando i dati.<br>• **Instabilità (Alta Varianza)**: Piccole variazioni nel training set possono modificare radicalmente l'intera struttura dell'albero. |
+### Il Concetto di Omogeneità e la Formalizzazione dell'Impurità
+
+Durante il processo ricorsivo di induzione di un albero di decisione (`GrowTree`), il problema fondamentale risiede nella funzione `BestSplit(D, F)`: **come selezionare l'attributo migliore su cui effettuare lo split ad ogni nodo?**
+
+L'obiettivo geometrico ed informativo dello split è partizionare un insieme di dati eterogeneo $D$ in sottoinsiemi $D_1, D_2, \dots, D_n$ via via più **puri** ( od **omogenei**), ovvero nodi in cui le istanze appartengano prevalentemente (o esclusivamente) a una singola classe $c_j \in \mathcal{C}$.
+
+![[node_impurity_split.png]]
+
+>[!NOTE]
+>
+Definizione Formale: Probabilità Empirica e Nodo Puro
+>
+Sia $D$ un insieme di $N = |D|$ esempi di addestramento attribuiti a $k$ classi disgiunte $\{c_1, c_2, \dots, c_k\}$. La **probabilità empirica** che un'istanza estratta casualmente da $D$ appartenga alla classe $c_j$ è definita come la frequenza relativa: $$P(c_j) = p_j = \frac{|D_{c_j}|}{|D|}, \quad \text{con } \sum_{j=1}^{k} p_j = 1$$ Un nodo (o sottoinsieme $D$) si definisce **perfettamente puro** se la massa di probabilità è concentrata interamente su una singola classe $c_i$: $$\exists \, c_i : P(c_i) = 1 \quad \implies \quad P(c_j) = 0 \quad \forall j \neq i$$
+
+#### Requisiti Matematici per una Misura di Impurità $I(D)$
+
+Una generica funzione di impurità $I(D) = f(p_1, p_2, \dots, p_k)$ deve soddisfare tre proprietà fondamentali:
+
+1. **Minimo Assoluto (**$I(D) = 0$**)**: Raggiunto se e solo se il nodo è perfettamente puro ($\exists p_i = 1$).
+2. **Massimo Assoluto (**$I(D) = I_{\max}$**)**: Raggiunto quando le classi sono perfettamente equiprobabili e distribuite in modo uniforme: $$p_1 = p_2 = \dots = p_k = \frac{1}{k}$$
+3. **Concavità e Simmetria**: La funzione deve essere simmetrica rispetto alle permutazioni delle probabilità $p_j$ e decrescere in modo continuo man mano che ci si allontana dalla condizione di massima incertezza.
+
+>[!INFO]
+>
+Misura Elementare: Errore della Classe Minoritaria (_Minority Class Error_)
+>
+La misura di impurità più semplice corrisponde al tasso di errore di misclassificazione ottenuto assegnando al nodo l'etichetta della classe maggioritaria. Nel caso binario ($k=2$, con $p_+ = p$ e $p_- = 1-p$): $$E(D) = \min(p_+, 1-p_+)$$ Sebbene intuitivo, l'errore di misclassificazione presenta limiti matematici (mancanza di stretta concavità) che lo rendono poco efficace nel guidare la ricerca guidata dallo split rispetto all'Entropia e all'Indice di Gini.
+
+---
+
+### Entropia di Shannon e Guadagno di Informazione (_Information Gain_)
+
+L'**Entropia** è la misura fondamentale mutata dalla Teoria dell'Informazione di Shannon (1948) per caratterizzare l'incertezza o l'impurità contenuta in una collezione di dati.
+
+>[!NOTE]
+>
+Definizione Formale: Entropia di Shannon $H(D)$
+>
+Sia $C$ una variabile casuale discreta che rappresenta la classe di un'istanza selezionata casualmente con probabilità uniforme dal dataset $D$. L'**Entropia** $H(D)$ della distribuzione delle classi in $D$ è definita come: $$H(D) = H(C) = -\sum_{j=1}^{k} P(c_j) \log_2 P(c_j)$$ Convenzione analitica: $0 \log_2 0 \equiv 0$ (poiché $\lim_{p \to 0^+} p \log_2 p = 0$).
+
+![[entropy_shannon_curve.png]]
+
+>[!INFO]
+>
+Caso Particolare: Entropia Binaria e Valori Limite
+>
+Per una classificazione booleana ($k=2$) con proporzione di positivi $p_+$ e negativi $p_- = 1 - p_+$: $$H(D) = -p_+ \log_2 p_+ - (1 - p_+) \log_2 (1 - p_+)$$
+>
+>- **Purezza Massima (**$p_+=1$ **oppure** $p_+=0$**)**: $H(D) = -1 \log_2 1 - 0 \log_2 0 = 0 \text{ bit}$. Nessuna incertezza.
+>- **Massima Impurità (**$p_+=0.5$**,** $p_-=0.5$**)**: $H(D) = -0.5 \log_2(0.5) - 0.5 \log_2(0.5) = 0.5 + 0.5 = 1 \text{ bit}$.
+>- **Caso Generale (**$k > 2$ **classi)**: L'entropia massima è pari a $H_{\max}(D) = \log_2 k$, ottenuta per la distribuzione uniforme $P(c_j) = \frac{1}{k}, \forall j$.
+
+Interpretazione Teorico-Informativa
+
+L'entropia $H(D)$ specifica il **numero medio minimo di bit di informazione** necessari per codificare, senza perdita, la classe di un membro arbitrario estratto da $D$.
+
+- Se $p_+ = 1$, il ricevitore sa già che l'esempio estratto è positivo: non occorre trasmettere alcun messaggio ($0 \text{ bit}$).
+- Se $p_+ = 0.5$, occorre esattamente $1 \text{ bit}$ (es. `0` per negativo, `1` per positivo).
+
+---
+
+Guadagno di Informazione (_Information Gain_)
+
+Per valutare l'efficacia di un test di split basato su un attributo candidato $X$, si misura la riduzione di entropia da esso prodotta.
+
+>[!MATH]
+>
+Formule dell'Entropia Condizionata e dell'Information Gain
+>
+Sia $X$ un attributo con $n$ possibili esiti che partiziona il dataset $D$ nei sottoinsiemi $D_1, D_2, \dots, D_n$.
+>
+>1. **Entropia Residua / Pesata dei Figli (**$H_X(D)$**)**: L'entropia attesa dopo il partizionamento tramite $X$ è la media pesata dell'entropia di ciascun sottoinsieme $D_i$: $$H_X(D) = \sum_{i=1}^{n} \frac{|D_i|}{|D|} H(D_i)$$
+>2. **Information Gain (**$Gain(D, X)$**)**: Definito come la differenza tra l'entropia del nodo padre e l'entropia ponderata dei nodi figli: $$Gain(D, X) = H(D) - H_X(D) = Entropy_{parent} - Entropy_{children}$$
+>
+_Significato fisico_: $Gain(D, X)$ rappresenta il numero di bit risparmiati nella codifica della classe target grazie alla conoscenza del valore dell'attributo $X$. L'algoritmo **ID3** seleziona ad ogni nodo l'attributo $X$ che massimizza $Gain(D, X)$.
+
+>[!EXAMPLE]
+>
+Calcolo Passo-Passo dell'Information Gain (Dataset _PlayTennis_)
+>
+Consideriamo il dataset _PlayTennis_ contenente $N = 14$ esempi ($9$ Positivi `P`, $5$ Negativi `N`).
+>
+**Passo 1: Entropia del Nodo Padre** $H(D)$ $$H(D) = H(9+, 5-) = -\frac{9}{14} \log_2 \left(\frac{9}{14}\right) - \frac{5}{14} \log_2 \left(\frac{5}{14}\right) \approx 0.940 \text{ bit}$$
+>
+**Passo 2: Valutazione del Test sull'Attributo** $X = \text{Windy} \in \{\text{False}, \text{True}\}$**$**
+>
+>- Ramo $\text{Windy} = \text{False} \implies D_F = [6+, 2-]$ ($|D_F| = 8$): $$H(D_F) = -\frac{6}{8}\log_2\left(\frac{6}{8}\right) - \frac{2}{8}\log_2\left(\frac{2}{8}\right) \approx 0.811 \text{ bit}$$
+>- Ramo $\text{Windy} = \text{True} \implies D_T = [3+, 3-]$ ($|D_T| = 6$): $$H(D_T) = -\frac{3}{6}\log_2\left(\frac{3}{6}\right) - \frac{3}{6}\log_2\left(\frac{3}{6}\right) = 1.000 \text{ bit}$$
+>- Entropia pesata $H_{\text{Windy}}(D)$: $$H_{\text{Windy}}(D) = \frac{8}{14} \cdot H(D_F) + \frac{6}{14} \cdot H(D_T) = \frac{8}{14}(0.811) + \frac{6}{14}(1.000) \approx 0.892 \text{ bit}$$
+>- Guadagno di Informazione per $Windy$: $$Gain(D, \text{Windy}) = 0.940 - 0.892 = 0.048 \text{ bit}$$
+>
+**Passo 3: Valutazione del Test sull'Attributo** $X = \text{Outlook} \in \{\text{sunny}, \text{overcast}, \text{rain}\}$**$**
+>
+>- $D_{\text{sunny}} = [2+, 3-] \, (|D_{\text{sunny}}|=5) \implies H(D_{\text{sunny}}) \approx 0.971 \text{ bit}$
+>- $D_{\text{overcast}} = [4+, 0-] \, (|D_{\text{overcast}}|=4) \implies H(D_{\text{overcast}}) = 0.000 \text{ bit}$ (Nodo Puro!)
+>- $D_{\text{rain}} = [3+, 2-] \, (|D_{\text{rain}}|=5) \implies H(D_{\text{rain}}) \approx 0.971 \text{ bit}$
+>- Entropia pesata $H_{\text{Outlook}}(D)$: $$H_{\text{Outlook}}(D) = \frac{5}{14}(0.971) + \frac{4}{14}(0.000) + \frac{5}{14}(0.971) \approx 0.694 \text{ bit}$$
+>- Guadagno di Informazione per $Outlook$: $$Gain(D, \text{Outlook}) = 0.940 - 0.694 = 0.246 \text{ bit}$$
+>
+**Confronto e Decisione alla Radice**:$$ \begin{aligned} \text{Gain}(D, \text{Outlook}) &= 0.246 \text{ bit} \quad \star \text{ (Massimo)} \\ \text{Gain}(D, \text{Humidity}) &= 0.152 \text{ bit} \\ \text{Gain}(D, \text{Windy}) &= 0.048 \text{ bit} \\ \text{Gain}(D, \text{Temperature}) &= 0.029 \text{ bit} \end{aligned} $$ L'algoritmo seleziona l'attributo **Outlook** come radice dell'albero di decisione.
+
+---
+
+### Limiti dell'Information Gain e Correzione tramite Gain Ratio (C4.5) 
+
+Nonostante la solidità teorica, l'Information Gain soffre di una grave patologia strutturale.
+
+>[!WARNING]
+>
+L'Anomalia degli Attributi ad Alta Cardinalità (_High-Cardinality Bias_)
+>
+Si ipotizzi di includere nel dataset un attributo identificativo univoco (es. _ID Paziente_, _Nome Studente_, oppure la data esatta _Day_ID_). Poiché tale attributo assume un valore distinto per ogni istanza, esso genererà $N$ rami contenenti ciascuno **un singolo esempio** ($|D_i| = 1$).
+>
+>- Poiché ogni figlio contiene una sola istanza, esso è **perfettamente puro**: $H(D_i) = 0, \forall i$.
+>- L'entropia pesata risultante sarà **nulla**: $H_X(D) = \sum \frac{1}{N} (0) = 0$.
+>- L'Information Gain raggiungerà il suo massimo teorico assoluto: $$Gain(D, \text{ID}) = H(D) - 0 = H(D)$$
+>
+L'algoritmo **ID3 sceglierà inevitabilmente l'ID come radice**, creando un albero "piatto" a $N$ rami che memorizza il training set senza apprendere alcuna regola generalizzabile.
+
+---
+
+#### Soluzione di Quinlan (C4.5): Split Information e Gain Ratio
+
+Per correggere questa distorsione, J. R. Quinlan (1993) ha introdotto l'algoritmo **C4.5**, che penalizza i test che partizionano i dati in un numero elevato di rami.
+
+>[!NOTE]
+>
+Definizione Formale: Split Information ($SplitInfo$)
+>
+La **Split Information** (o $H(X)$) misura l'entropia della distribuzione delle istanze tra i rami generati dall'attributo $X$, **indipendentemente dalle etichette di classe**: $$SplitInfo(D, X) = H(X) = -\sum_{i=1}^{n} \frac{|D_i|}{|D|} \log_2 \left( \frac{|D_i|}{|D|} \right)$$ dove $p_i = \frac{|D_i|}{|D|}$ rappresenta la frazione di esempi inviata al ramo $i$-esimo.
+
+#### Significato di $SplitInfo(D, X)$
+
+$SplitInfo$ risponde alla domanda: _"Se seleziono un'istanza a caso da_ $D$_, quanto è incerto il ramo che essa seguirà?"_
+
+- **Partizione Bilanciata vs Sbilanciata**: Su $100$ esempi divisi su $2$ rami:
+    - Divisione bilanciata ($50/50$): $SplitInfo = -0.5 \log_2 0.5 - 0.5 \log_2 0.5 = 1.0 \text{ bit}$.
+    - Divisione sbilanciata ($90/10$): $SplitInfo \approx 0.469 \text{ bit}$.
+- **Dipendenza dal Numero di Rami**: Per $n$ rami equiprobabili ($|D_i| = \frac{|D|}{n}$): $$SplitInfo(D, X) = -\sum_{i=1}^{n} \frac{1}{n} \log_2 \left(\frac{1}{n}\right) = \log_2(n)$$ All'aumentare del numero di rami $n$, la $SplitInfo$ cresce in modo logaritmico (es. $2$ rami $\implies 1 \text{ bit}$, $4$ rami $\implies 2 \text{ bit}$, $8$ rami $\implies 3 \text{ bit}$).
+
+>[!MATH]
+>
+Formulazione del Rapporto di Guadagno (_Gain Ratio_)
+>
+Il **Gain Ratio** normalizza il Guadagno di Informazione dividendolo per la $SplitInfo$ dell'attributo: $$GainRatio(D, X) = \frac{Gain(D, X)}{SplitInfo(D, X)}$$
+>
+>- **Effetto Correttivo**: Un attributo con molti valori distinti produrrà un denominatore $SplitInfo$ molto alto, riducendo drasticamente il valore complessivo del $GainRatio$ e prevenendo la selezione di chiavi/ID univoci.
+>- **Intervallo di Validità**: Definito per $SplitInfo(D, X) > 0$. Il valore risultante soddisfa $0 \le GainRatio(D, X) \le 1$.
+
+>[!EXAMPLE]
+>
+Calcolo del Gain Ratio su _PlayTennis_ ($N = 14$)
+>
+**1. Attributo** $Windy$ **(**$2$ **rami:** $D_{\text{False}}=8, D_{\text{True}}=6$**)** $$SplitInfo(D, \text{Windy}) = -\frac{8}{14} \log_2\left(\frac{8}{14}\right) - \frac{6}{14} \log_2\left(\frac{6}{14}\right) \approx 0.985 \text{ bit}$$ $$GainRatio(D, \text{Windy}) = \frac{Gain(D, \text{Windy})}{SplitInfo(D, \text{Windy})} = \frac{0.048}{0.985} \approx 0.049$$
+>
+>**2. Attributo** $Outlook$ **(**$3$ **rami:** $D_{\text{sunny}}=5, D_{\text{overcast}}=4, D_{\text{rain}}=5$**)** $$SplitInfo(D, \text{Outlook}) = -\frac{5}{14}\log_2\left(\frac{5}{14}\right) - \frac{4}{14}\log_2\left(\frac{4}{14}\right) - \frac{5}{14}\log_2\left(\frac{5}{14}\right) \approx 1.577 \text{ bit}$$ $$GainRatio(D, \text{Outlook}) = \frac{Gain(D, \text{Outlook})}{SplitInfo(D, \text{Outlook})} = \frac{0.246}{1.577} \approx 0.156$$
+
+| Attributo       | Information Gain ($Gain$) | Split Information ($SplitInfo$) | Gain Ratio ($GainRatio$)        |
+| --------------- | ------------------------- | ------------------------------- | ------------------------------- |
+| **Outlook**     | **0.247**                 | **1.577**                       | **0.156** $\star$ (Selezionato) |
+| **Humidity**    | 0.152                     | 1.000                           | 0.152                           |
+| **Wind**        | 0.048                     | 0.985                           | 0.049                           |
+| **Temperature** | 0.029                     | 1.362                           | 0.021                           |
+
+---
+
+>[!WARNING]
+>
+La Salvaguardia di C4.5 per Evitare la Divisione per Zero
+>
+Un attributo con uno split estremamente sbilanciato (es. una branca con $N-1$ elementi e una con $1$ solo elemento) avrà una $SplitInfo$ vicina a zero. Questo potrebbe far schizzare il $GainRatio$ a valori elevati **non perché l'attributo sia utile, ma semplicemente perché il denominatore è piccolissimo**.
+>
+Per ovviare a questo problema, l'algoritmo **C4.5** adotta un'euristica a due fasi (Quinlan, 1986):
+>
+>1. Calcola l'Information Gain di **tutti** gli attributi disponibili.
+>2. Filtra gli attributi scartando quelli con un $Gain$ **inferiore al Guadagno medio** calcolato su tutte le feature.
+>3. Tra i soli attributi sopravvissuti (con $Gain$ sopra la media), seleziona quello che massimizza il $GainRatio$.
+
+---
+
+### L'Indice di Gini (CART)
+
+L'**Indice di Gini** (_Gini Impurity_) è la misura di impurità utilizzata dall'algoritmo **CART** (_Classification And Regression Trees_, Breiman et al., 1984). Esso misura la frequenza con cui un elemento del dataset verrebbe etichettato in modo errato se la sua classe venisse assegnata casualmente in base alla distribuzione delle classi nel nodo.
+
+>[!NOTE]
+>
+Definizione Formale: Indice di Gini
+>
+Per un dataset $D$ con $k$ classi e distribuzioni di probabilità empiriche $P(c_j) = p_j$, l'**Indice di Gini** è definito come: $$Gini(D) = 1 - \sum_{j=1}^{k} P(c_j)^2 = 1 - \sum_{j=1}^{k} p_j^2$$
+>
+Per una classificazione binaria ($k=2$, con $p_+ = p$ e $p_- = 1-p$): $$Gini(D) = 1 - p^2 - (1 - p)^2 = 2p - 2p^2 = 2p(1 - p)$$
+
+>[!INFO]
+>
+Interpretazione Probabilistica dell'Indice di Gini
+>
+L'Indice di Gini ammette due derivazioni probabilistiche formali ed equivalenti:
+>
+**1. Estrazione di due campioni indipendenti**: Estraiamo due esempi da $D$ in modo indipendente. La probabilità che appartengano entrambi alla classe $c_j$ è $P(c_j)^2$. La probabilità che appartengano alla **stessa classe** è $\sum_{j=1}^{k} P(c_j)^2$. Di conseguenza: $$P(\text{Classi diverse}) = 1 - \sum_{j=1}^{k} P(c_j)^2 = Gini(D)$$
+>
+**2. Assegnazione casuale delle etichette (Classificatore Casuale)**: Se assegniamo a un'istanza appartenente alla vera classe $c_j$ una classe predetta estratta a sorte secondo la distribuzione del nodo, la probabilità di sbagliare è $(1 - P(c_j))$. Sommando su tutte le classi pesate per la loro probabilità reale: $$P(\text{Errore}) = \sum_{j=1}^{k} P(c_j) (1 - P(c_j)) = \sum_{j=1}^{k} P(c_j) - \sum_{j=1}^{k} P(c_j)^2 = 1 - \sum_{j=1}^{k} P(c_j)^2 = Gini(D)$$
+
+#### Valori Limite dell'Indice di Gini
+
+- **Minimo (**$Gini(D) = 0$**)**: Nodo perfettamente puro (tutte le istanze appartengono a una singola classe).
+- **Massimo (**$Gini_{\max}(D) = 1 - \frac{1}{k}$**)**: Ottenuto per la distribuzione uniforme $p_j = \frac{1}{k}$: $$Gini_{\max}(D) = 1 - \sum_{j=1}^{k} \left(\frac{1}{k}\right)^2 = 1 - k \cdot \frac{1}{k^2} = 1 - \frac{1}{k}$$
+    - Per $k = 2$ classi: $Gini_{\max} = 1 - \frac{1}{2} = 0.5$.
+    - Per $k = 3$ classi: $Gini_{\max} = 1 - \frac{1}{3} \approx 0.667$.
+
+---
+
+Riduzione dell'Impurità di Gini ($\Delta Gini$) nell'Algoritmo CART
+
+Nell'algoritmo **CART**, lo split ottimale è quello che massimizza la **riduzione dell'impurità di Gini** ($\Delta Gini$).
+
+>[!MATH]
+>
+Formule per la Riduzione dell'Impurità di Gini
+>
+Sia $X$ un attributo che partiziona $D$ nei sottoinsiemi $D_1, D_2, \dots, D_n$.
+>
+>1. **Impurità di Gini del Partizionamento (**$Gini_X(D)$**)**: $$Gini_X(D) = \sum_{i=1}^{n} \frac{|D_i|}{|D|} Gini(D_i)$$
+>2. **Riduzione dell'Impurità (**$\Delta Gini(D, X)$**)**: $$\Delta Gini(D, X) = Gini(D) - Gini_X(D)$$
+>
+>L'algoritmo CART seleziona ad ogni nodo l'attributo (o il punto di taglio) che **massimizza** $\Delta Gini(D, X)$ (ovvero minimizza la somma pesata $Gini_X(D)$).
+
+---
+
+### Confronto Matematico e Geometrico: Entropia vs Indice di Gini
+
+Sebbene l'Entropia e l'Indice di Gini provengano da ambiti teorici differenti (Teoria dell'Informazione la prima, Statistica/Probabilità il secondo), il loro comportamento nella costruzione degli alberi di decisione è **estremamente simile**.
+
+![[entropy_vs_gini_comparison.png]]
+
+#### Tabella Comparativa Sintetica delle Misure di Impurità
+
+|Proprietà / Misura|Entropia di Shannon $H(D)$|Indice di Gini $Gini(D)$|Errore di Misclassificazione $E(D)$|
+|---|---|---|---|
+|**Formulazione per** $k$ **Classi**|$-\sum p_j \log_2 p_j$|$1 - \sum p_j^2$|$1 - \max_j(p_j)$|
+|**Formulazione Binaria (**$p_+$**)**|$-p_+ \log_2 p_+ - (1-p_+) \log_2(1-p_+)$|$2 p_+ (1 - p_+)$|$\min(p_+, 1-p_+)$|
+|**Valore Minimo (Nodo Puro)**|$0.0$|$0.0$|$0.0$|
+|**Valore Massimo (**$k=2$**)**|$1.0 \text{ bit}$ (a $p_+=0.5$)|$0.5$ (a $p_+=0.5$)|$0.5$ (a $p_+=0.5$)|
+|**Natura Matematica**|Concava, misura logaritmica trascendente|Concava, misura quadratica polinomiale|Lineare a tratti|
+|**Costo Computazionale**|Maggiore (richiede calcolo dei $\log_2$)|Minore (solo operazioni algebriche)|Minimo|
+|**Algoritmo di Riferimento**|ID3, C4.5|CART|Impiegato principalmente nel Pruning|
+
+---
+
+>[!INFO]
+>
+Perché si preferiscono Entropia e Gini all'Errore di Misclassificazione?
+>
+A differenza dell'errore di misclassificazione $E(D)$, l'Entropia e l'Indice di Gini sono funzioni **strettamente concave**. La concavità fa sì che le modifiche apportate alla distribuzione delle classi nelle zone vicine alla purezza ($p_+$ vicino a $0$ o $1$) vengano **penalizzate o premiate in modo molto più marcato** rispetto alle zone intermedie ($p_+$ vicino a $0.5$). Di conseguenza, Entropia e Gini tendono a **favorire gli split che creano almeno un nodo figlio estremamente puro** (_pure branch_), proprietà fondamentale per la crescita efficace dell'albero.
+
+---
+
+### Quadro Riassuntivo delle Quantità e delle Distribuzioni Considerate
+
+Per evitare confusioni durante l'esame tra le varie metriche introdotte da Quinlan, la tabella seguente sintetizza le quantità, le distribuzioni e le domande a cui ciascuna risponde:
+
+|Quantità Matematica|Formula|Distribuzione Considerata|Domanda Guida|Dipende dalle Etichette di Classe?|
+|---|---|---|---|---|
+|**Entropia delle Classi** $H(D)$|$-\sum P(c_j) \log_2 P(c_j)$|Distribuzione della variabile target $C \in D$|_"Quanto è impuro/incerto il nodo attuale?"_|**SÌ**|
+|**Information Gain** $Gain(D, X)$|$H(D) - H_X(D)$|Distribuzione target prima e dopo lo split|_"Quanto spazio informativo guadagno sulla classe valutando_ $X$_?"_|**SÌ**|
+|**Split Information** $SplitInfo(D, X)$|$-\sum \frac{\|D_i\|}{\|D\|} \log_2 \left(\frac{\|D_i\|}{\|D\|}\right)$|Distribuzione delle istanze tra le branche uscenti di $X$|_"Quanto è incerta o frammentata la branca seguita da un'istanza?"_|**NO** (dipende solo dalle partizioni di $X$)|
+|**Gain Ratio** $GainRatio(D, X)$|$\frac{Gain(D, X)}{SplitInfo(D, X)}$|Rapporto tra guadagno sulla classe ed entropia dello split|_"Qual è il guadagno di classe normalizzato rispetto alla complessità della partizione?"_|
+### Discretizzazione Dinamica degli Attributi Continui
+
+Nei dataset reali, i predittori non sono sempre variabili categoriche discrete (come $\text{Outlook} \in \{\text{sunny}, \text{overcast}, \text{rain}\}$), ma includono spesso **attributi numerici e continui** $X \in \mathbb{R}$ (es. _Temperatura_, _Umidità_, _Pressione_, _Reddito_)12.
+
+A differenza di un attributo discreto con $n$ valori che produce un partizionamento $n$-ario naturale, un attributo continuo ammette un numero potenzialmente infinito di valori distinti. Per incorporare attributi continui in un albero di decisione senza esplosione della combinatoria, gli algoritmi di induzione (come **C4.5** e **CART**) convertono la variabile continua in un **test booleano binario** mediante la tecnica del **midpoint thresholding**.
+
+![[continuous_feature_discretization.jpg]]
+
+>[!NOTE]
+>
+Definizione Formale: Test di Binarizzazione
+>
+Sia $X$ un attributo continuo e $c \in \mathbb{R}$ una soglia reale (_threshold_). Il test applicato al nodo decisionale partiziona il dataset $D$ in due sottoinsiemi disgiunti: $$ D_1 = { \mathbf{x} \in D \mid X(\mathbf{x}) \le c }, \quad D_2 = { \mathbf{x} \in D \mid X(\mathbf{x}) > c } $$
+
+---
+
+Algoritmo per la Selezione della Soglia Ottimale $c^*$
+
+Per determinare la soglia $c$ che massimizza il guadagno informativo (o minimizza l'impurità di Gini), l'algoritmo esegue una procedura di discretizzazione dinamica organizzata nei seguenti passaggi operativi:
+
+1. **Ordinamento del Dataset**: Si ordinano le $N$ istanze del dataset di addestramento in modo crescente rispetto ai valori assunti dall'attributo continuo $X$: $$ v_1 < v_2 < \dots < v_m \quad (m \le N) $$
+2. **Identificazione dei Punti di Cambio Classe (****Cut-Point Candidates****)**: Si scansionano i valori ordinati e si isolano le coppie di esempi adiacenti $v_i$ e $v_{i+1}$ che appartengono a **classi target differenti** ($y_i \neq y_{i+1}$).
+3. **Calcolo dei Punti Medi (****Midpoint Thresholds****)**: Per ogni coppia di valori adiacenti con cambio di classe, si calcola la soglia candidata come valore medio tra i due: $$ c_i = \frac{v_i + v_{i+1}}{2} $$
+4. **Valutazione dell'Euristiche di Split**: Per ciascuna soglia candidata $c_i$, si valuta l'impurità dello split binario risultante $X \le c_i$ mediante l'Information Gain: $$ \text{Gain}(D, X \le c_i) = H(D) - \left( \frac{|D_{\le c_i}|}{|D|} H(D_{\le c_i}) + \frac{|D_{> c_i}|}{|D|} H(D_{> c_i}) \right) $$
+5. **Selezione del Test Ottimale**: L'algoritmo seleziona la soglia $c^*$ che garantisce il **massimo Guadagno di Informazione** (o il massimo $GainRatio$ / riduzione di $\Delta Gini$).
+
+---
+
+>[!EXAMPLE]
+>
+Esempio Pratico: Discretizzazione dell'Attributo `Temperature` (_PlayTennis_)
+>
+Consideriamo le temperature ordinate per i 14 esempi del dataset _PlayTennis_67:
+>
+| Istanza       | D8     | D11    | D13    | D5     | D14    | D10    | D4     | D6     | D1     | D12    | D2     | D9     | D7     | D3     |
+| ------------- | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
+| **Temp (°F)** | **64** | **65** | **68** | **69** | **70** | **71** | **72** | **72** | **75** | **75** | **80** | **81** | **83** | **85** |
+| **Classe**    | **P**  | **N**  | **P**  | **P**  | **P**  | **N**  | **N**  | **P**  | **P**  | **P**  | **N**  | **P**  | **P**  | **N**  |
+>
+**Identificazione delle Soglie Candidate (**$c_i$**)**7:
+>
+>- Tra $64$ ($\text{P}$) e $65$ ($\text{N}$): $c_1 = \frac{64 + 65}{2} = 64.5 \implies$ Test: $\text{Temperature} \le 64.5$7.
+>- Tra $65$ ($\text{N}$) e $68$ ($\text{P}$): $c_2 = \frac{65 + 68}{2} = 66.5 \implies$ Test: $\text{Temperature} \le 66.5$7.
+>- Tra $70$ ($\text{P}$) e $71$ ($\text{N}$): $c_3 = \frac{70 + 71}{2} = 70.5 \implies$ Test: $\text{Temperature} \le 70.5$.
+>- Tra $72$ ($\text{N}$) e $75$ ($\text{P}$): $c_4 = \frac{72 + 75}{2} = 73.5 \implies$ Test: $\text{Temperature} \le 73.5$.
+>- Tra $75$ ($\text{P}$) e $80$ ($\text{N}$): $c_5 = \frac{75 + 80}{2} = 77.5 \implies$ Test: $\text{Temperature} \le 77.5$.
+>- Tra $80$ ($\text{N}$) e $81$ ($\text{P}$): $c_6 = \frac{80 + 81}{2} = 80.5 \implies$ Test: $\text{Temperature} \le 80.5$.
+>- Tra $83$ ($\text{P}$) e $85$ ($\text{N}$): $c_7 = \frac{83 + 85}{2} = 84.0 \implies$ Test: $\text{Temperature} \le 84.0$.
+>
+>L'algoritmo calcola l me misura di impurità su ciascuna di queste soglie candidate ed elegge la soglia $c^*$ con la massima riduzione di entropia.
+
+---
+
+### Trattamento dei Dati Mancanti (_Unknown Attribute Values_) in Fase di Addestramento
+
+Nelle applicazioni pratiche, i dati raccolti possono presentare **valori mancanti** (_missing/unknown values_), indicati convenzionalmente con `?` o `NaN`. Ad esempio, un'istanza medica o meteorologica potrebbe essere registrata come $e = \langle \text{Outlook}=?, \text{Temp}=72, \text{Humidity}=90, \text{Windy}=\text{True}, \text{Class}=\text{P} \rangle$.
+
+I modelli ad albero di decisione (in particolare l'algoritmo **C4.5**) gestiscono i valori mancanti senza ricorrere all'imputazione banale (come la sostituzione con la media o la moda globale), adottando un **approccio probabilistico a pesi frazionari** sia nella selezione dello split sia nella partizione del dataset.
+
+---
+
+#### Calcolo delle Euristiche di Split con Valori Mancanti
+
+Sia $D$ il dataset corrente ed $X$ un attributo candidato. Sia $K \subseteq D$ il sottoinsieme delle istanze per le quali il valore dell'attributo $X$ è **noto**.
+
+>[!MATH]
+>
+Penalizzazione del Guadagno di Informazione (C4.5)
+>
+L'algoritmo C4.5 assume che la distribuzione delle classi tra gli esempi con valore sconosciuto rispecchi la distribuzione osservata nell'insieme $K$ degli esempi noti10.
+>
+L'**Information Gain** calcolato sull'attributo $X$ viene penalizzato moltiplicandolo per la proporzione di esempi con valore noto in $D$: $\text{Gain}(D, X) = \frac{|K|}{|D|} \times \Big( H(K) - H_X(K) \Big)$ dove:
+>
+>- $H(K)$ è l'entropia del dataset limitata ai soli esempi con $X$ noto.
+>- $H_X(K) = \sum_{i=1}^{n} \frac{|K_i|}{|K|} H(K_i)$ è l'entropia residua calcolata sui sottoinsiemi noti $K_i$.
+>- Il fattore di penalizzazione $\frac{|K|}{|D|}$ riduce l'attrattività degli attributi che presentano un numero elevato di valori omessi.
+
+[!EXAMPLE]
+
+Esempio Numerico: Modifica dell'istanza D6
+
+Ipotizziamo che l'istanza D6 di _PlayTennis_ non abbia la variabile `Outlook` nota ($\text{Outlook}=?$)9. Il dataset originario ha $N = 14$ esempi; l'insieme degli esempi con `Outlook` noto è $|K| = 13$ (8 Positivi, 5 Negativi):
+
+1. **Entropia di** $K$: $H(K) = -\frac{8}{13} \log_2\left(\frac{8}{13}\right) - \frac{5}{13} \log_2\left(\frac{5}{13}\right) \approx 0.961 \text{ bit}$
+2. **Entropia Condizionata** $H_{\text{Outlook}}(K)$12: Calculata sui sottoinsiemi noti $K_{\text{sunny}} (5)$, $K_{\text{overcast}} (3)$, $K_{\text{rain}} (5) \implies H_{\text{Outlook}}(K) = 0.747 \text{ bit}$.
+3. **Guadagno Penalizzato**12: $\text{Gain}(D, \text{Outlook}) = \frac{13}{14} \times (0.961 - 0.747) = 0.928 \times 0.214 = 0.199 \text{ bit}$ _(Si noti come il guadagno scenda da_ $0.246 \text{ bit}$ _a_ $0.199 \text{ bit}$ _a causa della penalizzazione dovuta alla presenza dell'istanza mancante_12_).
+
+---
+
+#### Partizionamento Ricorsivo tramite Pesi Frazionari (_Fractional Weights_)
+
+Durante la suddivisione del dataset $D$ lungo i rami dell'attributo selezionato $X$, come si assegna un'istanza $e$ che presenta $X = ?$ ?
+
+![[fractional_weights_missing_data.jpg]]
+
+>[!NOTE]
+>
+Assegnazione Probabilistica delle Istanze Incomplete
+>
+Ad ogni istanza $e \in D$ viene associato un **peso reale** $w(\mathbf{x})$, inizialmente pari a $1.0$ alla radice dell'albero:
+>
+>- **Se il valore di** $X$ **è noto (**$X = v_i$**)**: L'istanza $e$ viene inviata esclusivamente al ramo $D_i$ mantenendo il proprio peso integro $w$ (mentre assume peso $0$ sugli altri rami).
+>- **Se il valore di** $X$ **è mancante (**$X = ?$**)**: L'istanza $e$ viene **duplicata e propagata a TUTTI i sottoinsiemi figli** $D_i$, scalando il suo peso originale $w$ per la frequenza relativa della branca $i$-esima stimata sul sottoinsieme $K$: $w_i = w \times P(v_i) = w \times \frac{|K_i|}{|K|}$ dove $K_i$ è il numero di esempi in $K$ che assumono il valore $v_i$.
+
+---
+
+#### Rappresentazione delle Foglie Finali $C(A/B)$
+
+L'assegnazione di pesi frazionari fa sì che alle foglie dell'albero finale non giunga più un numero intero di istanze, ma una **somma ponderata di pesi**.
+
+C4.5 annota ciascuna foglia con la sintassi $C \, (A / B)$:
+
+- $C$: La classe maggioritaria assegnata alla foglia.
+- $A$: La **somma totale dei pesi** degli esempi che hanno raggiunto la foglia.
+- $B$: La **somma dei pesi degli esempi errati** (ossia appartenenti a classi diverse da $C$) assegnati a quella foglia.
+
+>[!EXAMPLE]
+>
+Interpretazione delle Notazioni di C4.5
+>
+>- **P (3.2)**: La foglia è etichettata come Positiva; la somma dei pesi di tutte le istanze pervenute è $3.2$ (es. 3 istanze intere con peso $1.0$ e un'istanza frazionaria con peso $0.2$), e **tutte** appartengono alla classe $P$ ($B = 0$).
+>- **N (3.4 / 0.4)**: La foglia è etichettata come Negativa; la somma dei pesi totali arrivate alla foglia è $3.4$. Di questi $3.4$, un peso pari a $0.4$ appartiene in realtà alla classe $P$ (misclassificato, $B = 0.4$), mentre un peso pari a $3.0$ appartiene alla classe corretta $N$.
+
+---
+
+### Classificazione di Istanze Incomplete durante l'Inferenza
+
+Come si classifica un'istanza non vista $e$ in fase di test quando uno o più attributi richiesti dai nodi decisionali risultano **sconosciuti**16?
+
+Se l'istanza $e$ possiede tutti i valori noti, essa percorre un unico cammino fino ad una foglia $l$, ottenendo la probabilità di appartenenza alla classe: $P(C = c_j \mid e) = \frac{A - B}{A}$
+
+Se invece l'istanza presenta valori mancanti lungo il percorso, non è possibile seguire un singolo ramo. L'algoritmo applica il **Teorema della Probabilità Totale** esplorando l'albero in modo probabilistico.
+
+![[missing_value_inference.jpg]]
+
+---
+
+>[!MATH]
+>
+Formale Combinazione Probabilistica delle Foglie Raggiunte
+>
+Sia $T$ un nodo decisionale relativo ad un attributo $X$ il cui valore è sconosciuto nell'istanza $e$16. L'istanza esplora tutti i sottoalberi uscenti $D_i$, ripartendo il proprio peso iniziale $w$ (pari a $1$) in pesi frazionari $P(l \mid e)$ determinati dalla proporzione delle istanze di addestramento che attraversano ciascun ramo.
+>
+Sia $L$ l'insieme di tutte le foglie terminali raggiunte dalle varie frazioni dell'istanza. La probabilità finale che l'istanza incompleta $e$ appartenga alla classe $c_j$ viene calcolata sommando le probabilità condizionate di ogni foglia $l \in L$ ponderate per la frazione di peso $P(l \mid e)$ che ha raggiunto tale foglia: $P(c_j \mid e) = \sum_{l \in L} P(c_j, l \mid e) = \sum_{l \in L} P(c_j \mid l) \times P(l \mid e)$ dove:
+>
+>- $P(l \mid e)$ è la frazione di peso dell'istanza $e$ arrivata alla foglia $l$.
+>- $P(c_j \mid l) = \frac{A_{l, c_j}}{A_l}$ è la frequenza relativa della classe $c_j$ stimata all'interno della foglia $l$ durante l'addestramento.
+
+---
+
+>[!EXAMPLE]
+>
+Calcolo Passo-Passo dell'Inferenza con Valore Mancante18
+>
+Sia dato il seguente albero decisionale addestrato su dati meteorologici:
+>
+>```
+Outlook = sunny
+|   Humidity <= 75 : P (2.0)
+|   Humidity > 75  : N (3.4 / 0.4)
+>```
+>
+Si vuole classificare la nuova istanza di test $e = \langle \text{Outlook}=\text{sunny}, \text{Temp}=70, \text{Humidity}=?, \text{Windy}=\text{False} \rangle$.
+>
+**1. Traversamento dell'Albero**:
+>
+>- Il nodo radice legge $\text{Outlook} = \text{sunny} \implies$ si imbocca il sottoalbero `sunny`.
+>- Il nodo figlio richiede il test su $\text{Humidity} \le 75$, ma nell'istanza $e$ l'attributo $\text{Humidity}$ è **mancante** (`?`).
+>- Non potendo scegliere un unico ramo, l'istanza si divide e segue **entrambi i rami** assegnando i pesi pesati sui dati arrivate alle foglie ($2.0 + 3.4 = 5.4$ peso totale): $P(l_{\le 75} \mid e) = \frac{2.0}{5.4} \approx 0.37, \quad P(l_{> 75} \mid e) = \frac{3.4}{5.4} \approx 0.63$
+>
+**2. Calcolo delle Distribuzioni di Classe nelle Foglie (**$P(c_j \mid l)$**)**:
+>
+>$$ \begin{aligned} P(\text{P} \mid e) &= P(\text{P} \mid l_1) P(l_1 \mid e) + P(\text{P} \mid l_2) P(l_2 \mid e) \\ &= (1.00 \times 0.37) + (0.12 \times 0.63) = 0.37 + 0.0756 = 0.4456 \quad (\approx 44\%) \end{aligned} $$ $$ \begin{aligned} P(\text{N} \mid e) &= P(\text{N} \mid l_1) P(l_1 \mid e) + P(\text{N} \mid l_2) P(l_2 \mid e) \\ &= (0.00 \times 0.37) + (0.88 \times 0.63) = 0.00 + 0.5544 = 0.5544 \quad (\approx 56\%) \end{aligned} $$
+>
+>- **Foglia** $l_1$ **(**$\text{Humidity} \le 75$**, etichetta** **P (2.0)**): $P(\text{P} \mid l_1) = \frac{2.0}{2.0} = 100%, \quad P(\text{N} \mid l_1) = 0%$
+>- **Foglia** $l_2$ **(**$\text{Humidity} > 75$**, etichetta** **N (3.4 / 0.4)**): Delle $3.4$ unità di peso, $0.4$ appartengono a $\text{P}$ e $3.0$ appartengono a $\text{N}$: $P(\text{N} \mid l_2) = \frac{3.0}{3.4} \approx 88%, \quad P(\text{P} \mid l_2) = \frac{0.4}{3.4} \approx 12%$
+>
+**3. Valutazione Finale della Classe Condizionata ($P(c_j \mid e)$):
+>
+**Decisione Finale**: Poiché $P(\text{N} \mid e) = 56\% > P(\text{P} \mid e) = 44\%$, l'istanza incomplete viene classificata come **Negativa (N)**.
+
+---
+
+#### Tabella di Sintesi: Confronto delle Strategie di Gestione dei Dati Continui e Mancanti
+
+| Problema / Fase                           | Strategia Adottata                                                                                       | Algoritmo di Riferimento | Impatto Computazionale / Formale                                            |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| **Discretizzazione Continua**             | Midpoint Thresholding su coppie adiacenti con cambio di classe ($c_i = \frac{v_i + v_{i+1}}{2}$).        | C4.5, CART               | Richiede l'ordinamento preventivo dei valori ($O(N \log_2 N)$ per feature). |
+| **Selezione Split con Dati Mancanti**     | Penalizzazione del Guadagno tramite la proporzione di esempi noti: $\frac{\|K\|}{\|D\|} \times Gain(K)$. | C4.5                     | Evita la selezione artificiale di attributi con molti valori assenti.       |
+| **Partizionamento con Dati Mancanti**     | Duplicazione dell'istanza su tutte le branche con pesi frazionari $w_i = w \times P(v_i)$.               | C4.5                     | Le foglie memorizzano pesi reali non interi sotto forma $C \, (A / B)$.     |
+| **Classificazione di Istanze Incomplete** | Somma pesata sulle foglie raggiungibili: $P(c_j \mid e) = \sum_l P(c_j \mid l) P(l \mid e)$.             | C4.5                     | Restituisce una stima di probabilità calibrata sull'evidenza disponibile.   |
+### La Ricerca Hill-Climbing nello Spazio delle Ipotesi e il Rasoio di Occam
+
+L'induzione degli alberi di decisione (attuata da algoritmi quali **ID3** e **C4.5**) può essere formalizzata come una ricerca all'interno dello spazio delle ipotesi $H$.
+
+>[!NOTE]
+>
+Proprietà dello Spazio delle Ipotesi $H$
+>
+Poiché qualsiasi funzione booleana finita su variabili discrete può essere rappresentata da un albero di decisione (in Forma Normale Disgiuntiva - DNF), **lo spazio delle ipotesi** $H$ **esplorato da C4.5 è** **completo**. Esso è garantito contenere la vera funzione target sconosciuta.
+>
+![[hill_climbing_hypothesis_space.jpg]]
+
+#### Caratteristiche della Ricerca in C4.5
+Nonostante la completezza dello spazio $H$, gli algoritmi di induzione **non eseguono una ricerca esaustiva**, ma adottano una strategia euristica di tipo **Hill-Climbing** (scalata della chine) guidata dalla misura del Guadagno di Informazione:
+
+1. **Ricerca dal Semplice al Complesso**: La ricerca parte dall'ipotesi più semplice in assoluto (l'albero vuoto o un singolo nodo) e prosegue verso ipotesi via via più complesse aggiungendo nodi decisionali1.
+2. **Mantenimento di un'Unica Ipotesi**: A differenza degli algoritmi a spazio di ricerca completo (es. _Candidate-Elimination_), C4.5 mantiene un'**unica ipotesi corrente** lungo l'intero processo.
+3. **Assenza di Backtracking**: L'esplorazione è di tipo _greedy_ (miope); le decisioni di split prese ai nodi superiori non vengono mai messe in discussione o riesaminate nei livelli sottostanti.
+
+---
+
+#### Preference Bias (Search Bias) vs Restriction Bias
+
+Per comprendere la strategia di generalizzazione degli alberi di decisione, occorre distinguere le due famiglie di bias induttivi:
+
+| Tipo di Bias                                         | Meccanismo di Funzionamento                                                          | Presenza in C4.5                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| **Restriction Bias** _(Bias di Restrizione)_         | Limita a priori la famiglia di funzioni rappresentabili (es. solo funzioni lineari). | **Assente**: $H$ comprende tutte le funzioni discrete finite.       |
+| **Preference Bias** _(Bias di Preferenza / Ricerca)_ | Non limita $H$, ma definisce un ordinamento di preferenza tra le ipotesi coerenti.   | **Presente**: C4.5 predilige alberi corti rispetto a quelli estesi. |
+
+>[!INFO]
+>
+Il Bias Induttivo di C4.5 (Mitchell, 1997)
+>
+La politica con cui C4.5 generalizza dai dati di addestramento a nuove istanze non viste si riassume in due preferenze:
+>
+>1. **Preferenza per alberi corti** rispetto ad alberi più profondi e complessi.
+>2. **Preferenza per alberi che collocano vicino alla radice gli attributi con il maggior Guadagno di Informazione**.
+
+---
+
+#### Il Rasoio di Occam (_Occam's Razor_)
+
+Perché dovremmo preferire un'ipotesi più corta e semplice a una più complessa che descrive ugualmente bene i dati di training?
+
+>[!NOTE]
+>
+Principio del Rasoio di Occam (Guglielmo di Occam, 1320)
+>
+_"Entia non sunt multiplicanda praeter necessitatem"_ (Non moltiplicare gli elementi senza necessità): tra più ipotesi coerenti con le osservazioni, **occorre scegliere la più semplice**.
+>
+**Giustificazione Statistico-Informativa**: Nel linguaggio di rappresentazione esistono pochissime ipotesi brevi rispetto alle innumerevoli ipotesi lunghe e articolate. Di conseguenza, è estremamente improbabile che un'ipotesi corta si adatti per pura coincidenza casuale ai dati di addestramento; se lo fa, è molto probabile che abbia catturato una regolarità reale e generalizzabile.
+
+---
+
+### Definizione e Cause dell'Overfitting
+
+Quando un albero di decisione viene lasciato crescere ricorsivamente fino a classificare perfettamente ogni singolo esempio di addestramento, il modello cade nel fenomeno dell'**Overfitting** (sovradattamento).
+
+>[!WARNING]
+>
+Definizione Formale di Overfitting
+>
+Sia $H$ lo spazio delle ipotesi. Un'ipotesi $h \in H$ si dice affetta da **overfitting** se esiste un'ipotesi alternativa $h' \in H$ tale che: $\text{Error}_{\text{train}}(h) < \text{Error}_{\text{train}}(h')$ $\text{Error}_{\text{test}}(h) > \text{Error}_{\text{test}}(h')$ In altri termini, l'ipotesi $h$ registra un errore inferiore sul training set rispetto ad $h'$, ma produce un errore **maggiore** sulle istanze non viste (test set).
+>
+![[overfitting_accuracy_curve.jpg]]
+
+
+---
+
+#### Le Due Cause Principali dell'Overfitting
+
+L'overfitting nei modelli ad albero di decisione è scatenato principalmente da due fattori distinti:
+
+1. **Presenza di Rumore nei Dati (Noise & Mislabeled Examples)**: Se il dataset di addestramento contiene errori di misurazione o istanze etichettate in modo errato (es. un'istanza positiva registrata per errore come negativa), l'albero creerà sottoalberi ed eccezioni articolate per "spiegare" il dato errato. L'ipotesi risultante adatterà il rumore e commetterà errori su nuovi dati corretti.
+2. **Piccola Dimensione del Dataset (Small Sample Size)**: Man mano che la ricorsione prosegue nei nodi profondi dell'albero, il numero di esempi che raggiungono ciascun ramo si riduce a poche unità. Su campioni ridotti possono manifestarsi **regolarità coincidentali** (_coincidental regularities_): attributi irrilevanti o non correlati con la classe target possono partizionare perfettamente gli esempi per puro caso, venendo selezionati come nodi decisionali.
+
+---
+
+### Strategie di Controllo della Complessità: Pre-pruning vs Post-pruning
+
+Per contrastare l'overfitting e limitare la complessità dell'albero si adottano due strategie fondamentali:
+
+| Strategia                                | Meccanismo Operativo                                                                                                                | Vantaggi e Svantaggi                                                                                                                                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pre-pruning** _(Arresto Anticipato)_   | Interrompe la crescita dell'albero **prima** di raggiungere la perfetta classificazione dei dati di training.                       | **Pro**: Computazionalmente economico.<br>**Contro**: Rischio di arresto prematuro (_Horizon Effect_): uno split con guadagno nullo o ridotto potrebbe consentire uno split successivo altamente informativo. |
+| **Post-pruning** _(Potatura Successiva)_ | Lascia crescere l'albero alla sua massima dimensione (fittando i dati), e lo **pota successivamente** rimuovendo i rami ridondanti. | **Pro**: Molto più efficace in pratica nel trovare la dimensione ottimale.<br>**Contro**: Richiede il calcolo dell'albero completo in prima fase.                                                             |
+
+---
+
+#### Criteri per Determinare la Dimensione Ottimale dell'Albero
+
+Indipendentemente dalla strategia adottata, la determinazione della dimensione finale dell'albero può basarsi su tre approcci teorici principali:
+
+1. **Approccio Training & Validation Set**: Si suddivide il dataset disponibile in un _Training Set_ (per addestrare l'albero) e un _Validation Set_ indipendente (per valutare l'effetto della potatura).
+2. **Test di Significatività Statistica (es.** $\chi^2$**)**: Si utilizzano tutti i dati per l'addestramento e si applica un test statistico di indipendenza (es. test del Chi-Quadro, Quinlan 1986) per valutare se uno split apporta un miglioramento statisticamente significativo rispetto alla distribuzione casuale.
+3. **Principio di Lunghezza Minima di Descrizione (MDL - Minimum Description Length)**: Si definisce una funzione di costo esplicita che bilancia la dimensione di codifica dell'albero e la dimensione di codifica degli errori di classificazione; la crescita si arresta quando la dimensione totale di descrizione è minimizzata.
+
+---
+
+### Algoritmi di Potatura: Reduced Error Pruning e Rule Post-Pruning (C4.5)
+
+#### Reduced Error Pruning (Quinlan, 1987)
+
+L'algoritmo **Reduced Error Pruning** utilizza un dataset di validazione (_Validation Set_) separato per guidare la potatura dei nodi.
+
+![[reduced_error_pruning.jpg]]
+
+>[!MATH]
+>
+Procedura Operativa del Reduced Error Pruning
+>
+>1. Si suddivide il dataset in **Training Set** e **Validation Set**.
+>2. Si costruisce l'albero di decisione completo sui soli dati di training.
+>3. Per ciascun nodo interno dell'albero, si valuta l'impatto sul Validation Set derivante dalla sua **sostituzione con una singola foglia** etichettata con la classe maggioritaria degli esempi di addestramento che appartengono a quel nodo.
+>4. Si elimina il nodo la cui potatura produce il **massimo incremento dell'accuratezza** sul Validation Set (o che non ne riduce le prestazioni).
+>5. La procedura viene iterata ricorsivamente finché qualsiasi ulteriore potatura comporterebbe un calo di accuratezza sul Validation Set.
+
+>[!WARNING]
+>
+Limite del Reduced Error Pruning
+>
+Il principale limite del _Reduced Error Pruning_ risiede nella disponibilità dei dati15. In contesti applicativi in cui il numero complessivo di esempi è ridotto, sottrarre una porzione di dati per costituire il Validation Set riduce ulteriormente la quantità di informazioni disponibili per la fase di addestramento.
+
+---
+
+#### Rule Post-Pruning (C4.5 / Quinlan, 1993)
+
+L'algoritmo **C4.5** adotta la tecnica del **Rule Post-Pruning**, che converte l'albero di decisione in un insieme di regole logiche prima di procedere alla semplificazione.
+
+>[!NOTE]
+>
+Fasi dell'Algoritmo Rule Post-Pruning in C4.5
+>
+>1. **Crescita Completa dell'Albero**: L'albero viene addestrato sul training set permettendo il verificarsi dell'overfitting.
+>2. **Conversione in Regole IF-THEN**: Ciascun cammino dalla radice a una foglia viene convertito in una regola logica. I test sui nodi interni diventano **antecedenti** (precondizioni) in congiunzione, mentre la classe nella foglia diventa il **conseguente**.
+>3. **Potatura Indipendente delle Regole**: Per ciascuna regola, vengono eliminati uno ad uno gli antecedenti la cui rimozione **non riduce l'accuratezza stimata della regola**.
+>4. **Ordinamento e Selezione Finale**: Le regole potate vengono ordinate in base alla loro accuratezza stimata e consultate in tale sequenza durante la classificazione di nuove istanze.
+
+![[rule_post_pruning.jpg]]
+
+Perché Convertire l'Albero in Regole Prima di Potare?
+
+La conversione dell'albero in regole offre tre importanti vantaggi teorici e pratici:
+
+- **Svincolo dalla Gerarchia dell'Albero**: Potare un nodo all'interno di un albero elimina l'intero sottoalbero sottostante. Lavorare sulle regole permette invece di **rimuovere una condizione specifica alla radice senza distruggere i test sottostanti** associati a quel cammino.
+- **Rimozione della Distinzione di Contesto**: Ciascuna regola possiede una propria stima di accuratezza indipendente; una condizione può essere rimossa da una regola e mantenuta in un'altra.
+- **Maggiore Leggibilità**: Le regole logiche risultano notevolmente più trasparenti e intelligibili per gli utenti umani rispetto a un albero profondo.
+
+---
+
+>[!EXAMPLE]
+>
+Caso di Studio Reale: Il Dataset `vote` (Congresso degli Stati Uniti)
+>
+Il dataset `vote` contiene le votazioni dei membri del Congresso USA su 16 leggi (target: _democrat_ vs _republican_).
+>
+**Confronto tra Albero Originario e Albero Potato (C4.5)**:
+>
+>- **Valutazione sul Training Set (300 istanze)**:
+    - _Prima della Potatura_: Dimensione = 25 nodi, Errori = 8 ($2.7\%$).
+    - _Dopo la Potatura_: Dimensione = 7 nodi, Errori = 13 ($4.3\%$).
+>- **Valutazione sul Test Set Inedito (135 istanze)**:
+    - _Prima della Potatura_: Dimensione = 25 nodi, Errori = 7 ($5.2\%$).
+    - _Dopo la Potatura_: Dimensione = 7 nodi, Errori = 4 ($3.0\%$).
+>
+**Analisi del Risultato**: Come atteso dalla teoria, l'albero potato registra un errore leggermente superiore sui dati di addestramento ($4.3\%$ vs $2.7\%$), ma riduce significativamente l'errore sui dati di test inediti ($3.0\%$ vs $5.2\%$), dimostrando il successo della potatura nel contrastare l'overfitting.
+
+---
+
+### Analisi della Complessità Computazionale
+
+L'analisi della complessità computazionale dell'algoritmo **C4.5** nel caso peggiore dipende dalla natura degli attributi presenti nel dataset20.
+
+>[!MATH]
+>
+Formule della Complessità Temporale dell'Addestramento
+>
+Siano:
+>
+>- $A$: Il numero complessivo di attributi (feature) disponibili20.
+>- $N$: Il numero di esempi presenti nel training set ($N = |D|$)20.
+>- Assunzione: Un attributo discreto viene utilizzato al massimo una volta lungo ciascun cammino20.
+>- **C4.5 con soli Attributi Discreti**: $\mathcal{O}(A^2 N)$
+>- **C4.5 con Attributi Continui**: $\mathcal{O}(A^2 N \log_2 N)$
+
+---
+
+>[!INFO]
+>
+Origine della Complessità $\mathcal{O}(A^2 N \log_2 N)$
+>
+Per ciascuno dei nodi dell'albero (la cui profondità massima è proporzionale ad $A$):
+>
+>1. Per ogni attributo continuo occorre ordinare le $N$ istanze in base ai valori assunti. L'ordinamento richiede tempo $\mathcal{O}(N \log_2 N)$.
+>2. La scansione dei punti di cambio classe e il calcolo del guadagno di informazione richiedono tempo lineare $\mathcal{O}(N)$.
+>
+Di conseguenza, la presenza dell'ordinamento introduce il fattore moltiplicativo $\log_2 N$, rendendo l'addestramento su attributi continui leggermente più oneroso computazionalmente rispetto al solo caso discreto.
+
+---
+
+### Quadro Riassuntivo delle Strategie di Controllo della Complessità
+
+| Metodo di Potatura           | Fase di Esecuzione                             | Criterio di Valutazione                                     | Gestione dei Dati Scarsi                       |
+| ---------------------------- | ---------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| **Pre-pruning**              | Durante la crescita dell'albero                | Soglie minime su $Gain$, numero minimo di esempi per foglia | Ottima (non richiede validation set)           |
+| **Reduced Error Pruning**    | Dopo la crescita completa                      | Accuratezza su Validation Set indipendente                  | Critica (sottrae dati all'addestramento)       |
+| **Rule Post-Pruning (C4.5)** | Dopo conversione dell'albero in regole IF-THEN | Stima dell'accuratezza delle singole regole                 | Elevata (sfrutta al meglio i dati di training) |
