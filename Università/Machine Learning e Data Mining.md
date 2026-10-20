@@ -1712,23 +1712,24 @@ La conversione dell'albero in regole offre tre importanti vantaggi teorici e pra
 Caso di Studio Reale: Il Dataset `vote` (Congresso degli Stati Uniti)
 >
 Il dataset `vote` contiene le votazioni dei membri del Congresso USA su 16 leggi (target: _democrat_ vs _republican_).
->
+
 **Confronto tra Albero Originario e Albero Potato (C4.5)**:
->
->- **Valutazione sul Training Set (300 istanze)**:
+
+- **Valutazione sul Training Set (300 istanze)**:
     - _Prima della Potatura_: Dimensione = 25 nodi, Errori = 8 ($2.7\%$).
     - _Dopo la Potatura_: Dimensione = 7 nodi, Errori = 13 ($4.3\%$).
->- **Valutazione sul Test Set Inedito (135 istanze)**:
+- **Valutazione sul Test Set Inedito (135 istanze)**:
     - _Prima della Potatura_: Dimensione = 25 nodi, Errori = 7 ($5.2\%$).
     - _Dopo la Potatura_: Dimensione = 7 nodi, Errori = 4 ($3.0\%$).
->
+
+>[!EXAMPLE]
 **Analisi del Risultato**: Come atteso dalla teoria, l'albero potato registra un errore leggermente superiore sui dati di addestramento ($4.3\%$ vs $2.7\%$), ma riduce significativamente l'errore sui dati di test inediti ($3.0\%$ vs $5.2\%$), dimostrando il successo della potatura nel contrastare l'overfitting.
 
 ---
 
 ### Analisi della Complessità Computazionale
 
-L'analisi della complessità computazionale dell'algoritmo **C4.5** nel caso peggiore dipende dalla natura degli attributi presenti nel dataset20.
+L'analisi della complessità computazionale dell'algoritmo **C4.5** nel caso peggiore dipende dalla natura degli attributi presenti nel dataset.
 
 >[!MATH]
 >
@@ -1736,9 +1737,9 @@ Formule della Complessità Temporale dell'Addestramento
 >
 Siano:
 >
->- $A$: Il numero complessivo di attributi (feature) disponibili20.
->- $N$: Il numero di esempi presenti nel training set ($N = |D|$)20.
->- Assunzione: Un attributo discreto viene utilizzato al massimo una volta lungo ciascun cammino20.
+>- $A$: Il numero complessivo di attributi (feature) disponibili.
+>- $N$: Il numero di esempi presenti nel training set ($N = |D|$).
+>- Assunzione: Un attributo discreto viene utilizzato al massimo una volta lungo ciascun cammino.
 >- **C4.5 con soli Attributi Discreti**: $\mathcal{O}(A^2 N)$
 >- **C4.5 con Attributi Continui**: $\mathcal{O}(A^2 N \log_2 N)$
 
@@ -1764,3 +1765,157 @@ Di conseguenza, la presenza dell'ordinamento introduce il fattore moltiplicativo
 | **Pre-pruning**              | Durante la crescita dell'albero                | Soglie minime su $Gain$, numero minimo di esempi per foglia | Ottima (non richiede validation set)           |
 | **Reduced Error Pruning**    | Dopo la crescita completa                      | Accuratezza su Validation Set indipendente                  | Critica (sottrae dati all'addestramento)       |
 | **Rule Post-Pruning (C4.5)** | Dopo conversione dell'albero in regole IF-THEN | Stima dell'accuratezza delle singole regole                 | Elevata (sfrutta al meglio i dati di training) |
+### Adattamento degli Alberi a Variabili Target Continue (Regression Trees)
+
+Fino a questo momento abbiamo analizzato gli alberi di decisione applicati a task di **classificazione**, in cui la variabile target è discreta o categorica ($y \in \{c_1, c_2, \dots, c_k\}$)12. Quando la variabile target da predire è **continua e reale** ($y \in \mathbb{R}$), la struttura ad albero viene adattata definendo i cosiddetti **Alberi di Regressione** (_Regression Trees_).
+
+![[regression_tree_structure.jpg]]
+
+>[!NOTE]
+>
+Definizione Formale: Albero di Regressione
+>
+Un albero di regressione partiziona lo spazio delle feature $\mathcal{X}$ in $M$ regioni disgiunte $R_1, R_2, \dots, R_M$. A ciascuna regione terminale (foglia) $R_m$ viene associata una **costante reale predetta** $\hat{y}_m$, producendo una funzione di stima **costante a tratti** (_piecewise constant estimator_): $\hat{f}(\mathbf{x}) = \sum_{m=1}^{M} \hat{y}_m , I(\mathbf{x} \in R_m)$ dove $I(\cdot)$ è la funzione indicatrice che vale $1$ se l'istanza $\mathbf{x}$ cade nella regione $R_m$, $0$ altrimenti3.
+
+---
+
+Adattamento delle Primitive Algoritmiche (`GrowTree`)
+
+L'algoritmo ricorsivo di induzione $GrowTree(D, F)$ viene adattato al contesto della regressione modificando le sue funzioni fondamentali4more_horiz:
+
+1. **Etichettatura della Foglia (Label(Y))**: In una foglia contenente un sottoinsieme $Y = \{y_1, y_2, \dots, y_n\}$ di valori target continui, il valore ottimale predetto che minimizza lo scarto quadratico medio è la **media aritmetica** $\bar{y}$ (oppure la **mediana**, se si adotta una perdita in valore assoluto $L_1$): $\bar{y} = \text{Label}(Y) = \frac{1}{|Y|} \sum_{y \in Y} y$
+2. **Condizione di Omogeneità (Homogeneous(Y)**)**: Un nodo viene considerato omogeneo (e quindi la ricorsione si arresta) quando la **varianza** dei valori target in $Y$ scende al di sotto di una soglia prefissata $\epsilon \ge 0$, oppure quando il numero di istanze $|Y|$ è inferiore a un valore minimo consentito: $\text{Homogeneous}(Y) = \text{TRUE} \iff \text{Var}(Y) \le \epsilon$
+
+---
+
+### Criterio di Impurità per la Regressione: Varianza e Riduzione della Varianza
+
+Nei problemi di classificazione le euristiche di split misurano l'impurità mediante l'Entropia o l'Indice di Gini. Nei problemi di regressione, l'impurità di un insieme di valori reali $Y$ viene misurata tramite la **Varianza** (o la Somma dei Quadrati dei Residui - SSR).
+
+>[!MATH]
+>
+Definizione Formale: Varianza del Nodo
+>
+La varianza $\text{Var}(Y)$ di un insieme di valori target $Y$ calcolata rispetto alla loro media $\bar{y}$ è espressa come la distanza quadratica media dalla media: $\text{Var}(Y) = \frac{1}{|Y|} \sum_{y \in Y} (y - \bar{y})^2$ Sviluppando il quadrato e applicando la linearità della sommatoria, la varianza si riscrive analiticamente come: $\text{Var}(Y) = \left( \frac{1}{|Y|} \sum_{y \in Y} y^2 \right) - \bar{y}^2$
+
+---
+
+#### La Massimizzazione della Media Pesata dei Quadrati delle Medie
+
+Quando un attributo candidato partiziona l'insieme $Y$ del nodo padre in $l$ sottoinsiemi disgiunti $\{Y_1, Y_2, \dots, Y_l\}$, la varianza media ponderata dei nodi figli è definita come:
+
+$$\text{Var}(\{Y_1, \dots, Y_l\}) = \sum_{j=1}^{l} \frac{|Y_j|}{|Y|} \text{Var}(Y_j) $$
+
+Sostituendo la formulazione analitica della varianza per ciascun figlio $Y_j$, otteniamo la seguente identità fondamentale:
+
+$$\sum_{j=1}^{l} \frac{|Y_j|}{|Y|} \left( \frac{1}{|Y_j|} \sum_{y \in Y_j} y^2 - \bar{y}_j^2 \right) = \frac{1}{|Y|} \sum_{y \in Y} y^2 - \sum_{j=1}^{l} \frac{|Y_j|}{|Y|} \bar{y}_j^2 $$
+
+>[!NOTE]
+>
+Teorema di Equivalenza per la Selezione dello Split Ottimale
+>
+Poiché il primo termine $\frac{1}{|Y|} \sum_{y \in Y} y^2$ rappresenta la somma totale dei quadrati dei dati nel nodo padre ed è **costante per qualsiasi split considerato**, segue che:
+>
+**Minimizzare la varianza pesata dei figli** $\text{Var}(\{Y_1, \dots, Y_l\})$ **equivale esattamente a massimizzare la media pesata dei quadrati delle medie dei figli**: $\text{BestSplit}(Y) = \arg\max_{X} \sum_{j=1}^{l} \frac{|Y_j|}{|Y|} \bar{y}_j^2$
+
+---
+
+>[!EXAMPLE]
+>
+Esempio Pratico: Stima del Prezzo d'Asta per Auto Usate
+>
+Si consideri il dataset di 9 aste online con target il prezzo di vendita $Y$ (`Price`):
+
+| #   | Modello | Condizione | Leslie | Prezzo ($y$) |
+| --- | ------- | ---------- | ------ | ------------ |
+| 1   | B3      | excellent  | no     | 4513         |
+| 2   | T202    | fair       | yes    | 625          |
+| 3   | A100    | good       | no     | 1051         |
+| 4   | T202    | good       | no     | 270          |
+| 5   | M102    | good       | yes    | 870          |
+| 6   | A100    | excellent  | no     | 1770         |
+| 7   | T202    | fair       | no     | 99           |
+| 8   | A100    | good       | yes    | 1900         |
+| 9   | E112    | fair       | no     | 77           |
+>[!EXAMPLE]
+**Valutazione dei Tre Split Candidati alla Radice**:
+
+1. **Split su** **Model** (5 rami: A100, B3, E112, M102, T202):
+    - Medie dei figli: $\bar{y}_{\text{A100}} = 1574$, $\bar{y}_{\text{B3}} = 4513$, $\bar{y}_{\text{E112}} = 77$, $\bar{y}_{\text{M102}} = 870$, $\bar{y}_{\text{T202}} = 331$.
+    - Media pesata dei quadrati delle medie: $\mathbf{3.21 \times 10^6}$.
+2. **Split su** **Condition** (3 rami: excellent, good, fair):
+    - Medie dei figli: $\bar{y}_{\text{exc}} = 3142$, $\bar{y}_{\text{good}} = 1023$, $\bar{y}_{\text{fair}} = 267$.
+    - Media pesata dei quadrati delle medie: $2.68 \times 10^6$.
+3. **Split su** **Leslie** (2 rami: yes, no):
+    - Medie dei figli: $\bar{y}_{\text{yes}} = 1132$, $\bar{y}_{\text{no}} = 1297$.
+    - Media pesata dei quadrati delle medie: $1.55 \times 10^6$.
+>[!EXAMPLE]
+**Decisione**: L'attributo **Model** massimizza la media pesata dei quadrati delle medie ($3.21 \times 10^6$), minimizzando la varianza residua; viene quindi eletto come radice dell'albero di regressione.
+
+---
+
+### L'Algoritmo CART: Split Binarizzati e Modelli Multivariati
+
+Sviluppato da Leo Breiman, Jerome Friedman, Richard Olshen e Charles Stone nel 1984, **CART** (_Classification And Regression Trees_) è uno degli algoritmi pietre miliari del Machine Learning moderno.
+
+![[cart_axis_aligned_vs_oblique_split.jpg]]
+
+---
+
+#### Proprietà Distintive dell'Algoritmo CART
+
+1. **Alberi Rigorosamente Binari**: A differenza di ID3 e C4.5 (che possono generare split $n$-ari per attributi categorici a $n$ valori), CART produce **esclusivamente alberi binari**. Per un attributo categorico con $n$ valori, CART esamina tutte le $2^{n-1} - 1$ possibili partizioni binarie dei valori in due sottoinsiemi disgiunti.
+2. **Supporto Nativo per Classificazione e Regressione**:
+    - _Classificazione_: Utilizza la riduzione dell'impurità dell'**Indice di Gini** ($\Delta Gini$).
+    - _Regressione_: Utilizza la riduzione della **Varianza** o la minimizzazione della Somma dei Quadrati dei Residui (SSR).
+3. **Split Univariati vs Multivariati (****Oblique Decision Trees****)**:
+    - **Univariati (Axis-Aligned)**: Ciascun test valuta una singola feature ($X_j \le t$). I confini di decisione nello spazio delle istanze sono iperpiani ortogonali agli assi delle feature.
+    - **Multivariati (Oblique Trees)**: CART supporta test combinati definiti da combinazioni lineari di più feature: $\sum_{j=1}^{d} w_j X_j \le t$ Questo permette di separare efficacemente dati con correlazioni diagonali attraverso confini decisionali inclinati (_oblique splits_).
+
+---
+
+### Selezione delle Feature e Calcolo della Feature Importance
+
+Gli alberi di decisione eseguono un'implicita **Feature Selection** incorporata nel processo di addestramento: gli attributi irrilevanti o ridondanti non vengono selezionati per gli split e rimangono esclusi dall'albero.
+
+>[!NOTE]
+>
+Principi per il Calcolo della Feature Importance
+>
+Nei modelli basati su alberi (inclusi i metodi di ensemble come _Random Forest_ e _GBDT_), l'importanza relativa di ciascuna feature $X_j$ viene calcolata sommando le riduzioni di impurità ponderate prodotte da tutti i nodi in cui la feature $X_j$ viene utilizzata per effettuare lo split.
+
+>[!MATH]
+>
+Formulazione della Messa a Punto dell'Importanza delle Feature
+>
+Per un albero di decisione $T$, l'**Importanza della Feature** $X_j$ ($FI(X_j)$) è definita come: $FI(X_j) = \sum_{N \in \text{InternalNodes}(T) : \text{split}(N) = X_j} \frac{|D_N|}{|D|} \Delta I(N, X_j)$ dove:
+>
+>- $D_N$ è il sottoinsieme di esempi che raggiungono il nodo interno $N$.
+>- $|D|$ è il numero totale di esempi del dataset di addestramento.
+>- $\Delta I(N, X_j)$ è la riduzione di impurità ottenuta nello split del nodo $N$ (ovvero $\Delta Gini$ per la classificazione o $\Delta \text{Var}$ per la regressione).
+>
+I valori risultanti vengono normalmente normalizzati affinché la somma delle importanze di tutte le feature sia pari a $1.0$ ($100\%$).
+
+---
+
+### Panoramica Storica, Algoritmi e Strumenti Software
+
+La tabella seguente riassume la cronologia, gli autori e le implementazioni software dei principali algoritmi di induzione di alberi di decisione:
+
+| Algoritmo | Anno / Autore                                  | Criterio di Split                                         | Tipo di Albero                                                                           | Implementazione Software di Riferimento                                  |
+| --------- | ---------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **ID3**   | 1986 — J. R. Quinlan17                         | Information Gain (Entropia)                               | $n$-ario, solo categorici discreti                                                       | Implementazioni storiche accademiche                                     |
+| **CART**  | 1984 — L. Breiman et al.11                     | Indice di Gini (classificazione) / Varianza (regressione) | Rigorosamente Binario (Univariato o Multivariato)                                        | **scikit-learn** in Python (`DecisionTreeClassifier` / `RegressionTree`) |
+| **C4.5**  | 1993 — J. R. Quinlan17                         | Gain Ratio (con correzione/penalizzazione)                | $n$-ario e binario (gestisce continui e dati mancanti)                                   | **J48** all'interno dell'ambiente di Data Mining **Weka** (Java)         |
+| **C5.0**  | Evoluzione di C4.5 da parte di J. R. Quinlan17 | Gain Ratio ottimizzato                                    | Stessi modelli di C4.5 ma molto più rapido, multithread e con minore impronta di memoria | Commerciale ed estensioni open-source in R / C                           |
+
+---
+
+### Compromesso Bias-Varianza nei Modelli ad Albero
+
+In sintesi, le proprietà statistiche fondamentali degli alberi di decisione rispetto al trade-off tra Bias e Varianza si riassumono come segue:
+
+- **Bias Basso / Nullo (**$\text{Bias} \approx 0$**)**: Un albero fatto crescere senza vincoli di profondità o di potatura può interpolare perfettamente qualsiasi training set privo di incoerenze, azzerando l'errore di addestramento.
+- **Varianza Elevata (**$\text{Variance} \gg 0$**)**: Gli alberi di decisione sono modelli fortemente **instabili**: piccole modifiche o fluttuazioni casuali nel training set possono alterare lo split alla radice, cambiando radicalmente l'intera struttura dell'albero e le sue predizioni su nuovi dati.
+
+Per abbattere l'elevata varianza mantenendo il bias ridotto, nel Machine Learning moderno si ricorre alle tecniche di **Ensemble Learning** basate su alberi, quali _Random Forest_ (Bagging) e _Gradient Boosted Decision Trees_ (XGBoost, LightGBM, CatBoost).
