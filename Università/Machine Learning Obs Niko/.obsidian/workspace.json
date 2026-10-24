@@ -1,0 +1,216 @@
+{
+  "main": {
+    "id": "0488ee2f6d754143",
+    "type": "split",
+    "children": [
+      {
+        "id": "0df068359e2c525b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4b9f0670ee0beac6",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "aaa -Domande Esame.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "aaa -Domande Esame"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "45e7dc31ea9938de",
+    "type": "split",
+    "children": [
+      {
+        "id": "1744955bee096427",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "968b70a450d9397c",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Esplora file"
+            }
+          },
+          {
+            "id": "d671d262dcdfcd74",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Ricerca"
+            }
+          },
+          {
+            "id": "4e0d3cd42f8a1047",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Segnalibri"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 200
+  },
+  "right": {
+    "id": "54e6e82ba587d0d5",
+    "type": "split",
+    "children": [
+      {
+        "id": "2ac19c8ea8a4a2e2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "60cdd444ace4a085",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Rappresentante geometrica e formula di un separatore lineare.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Riferimenti"
+            }
+          },
+          {
+            "id": "a0748501d92151ff",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Rappresentante geometrica e formula di un separatore lineare.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Collegamenti in uscita"
+            }
+          },
+          {
+            "id": "b493ed5387c3a7d6",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etichette"
+            }
+          },
+          {
+            "id": "605496a8d0dae445",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Tutte le proprietà"
+            }
+          },
+          {
+            "id": "b119a84846110c19",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Rappresentante geometrica e formula di un separatore lineare.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Struttura"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Apri selettore rapido": false,
+      "graph:Apri vista grafo": false,
+      "canvas:Crea nuova lavagna": false,
+      "daily-notes:Apri nota giornaliera": false,
+      "templates:Inserisci modello": false,
+      "command-palette:Apri riquadro comandi": false,
+      "bases:Crea nuova Base": false
+    }
+  },
+  "active": "4b9f0670ee0beac6",
+  "lastOpenFiles": [
+    "Domanda 21.md",
+    "aaa -Domande Esame.md",
+    "Confidence, support e association rules. Definizioni e spiegazioni.md",
+    "Domanda 3.md",
+    "Domanda 30.md",
+    "Domanda 24.md",
+    "Domanda 22.md",
+    "Domanda 20.md",
+    "Domanda 18.md",
+    "Domanda 16.md",
+    "Domanda 13.md",
+    "Domanda 11.md",
+    "Domanda 10.md",
+    "Domanda 9.md",
+    "Domanda 8.md",
+    "Domanda 4.md",
+    "Domanda 1.md",
+    "Matrice predictive/descriptive.md",
+    "Matrice predictive",
+    "Pasted image 20261019100125.png",
+    "Pasted image 20261018155425.png",
+    "Pasted image 20261016170244.png"
+  ]
+}
