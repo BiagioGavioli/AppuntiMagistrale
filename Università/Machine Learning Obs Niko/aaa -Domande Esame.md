@@ -2,9 +2,9 @@
 2) Sul concept learning, ha dato una frase del tipo: serate in cui luca guarda la televisione. Da questa frase bisognava spiegare i dati, la funzione target e descrivere in modo formale il problema di learning del concetto target
 3) [[Domanda 3]] Rappresentante geometrica e formula di un separatore lineare
 4) [[Domanda 4]] Descrivere la struttura di un albero decisionale e come viene classificata un istanza
-5) Perché l’svm è considerato kernel
+5) [[Domanda 5]] Perché l’SVM è considerato kernel
 6) Algoritmi candidate-elimination (Ti sei dimenticata di dire che il candidate-elimination era da applicare dati degli esempi <?,?,?>. E che l’albero era da costruire e disegnare)
-7) Curva ROS
+7) [[Domanda 7]] Curva ROC
 8) [[Domanda 8]] Alberi regressori
 9) [[Domanda 9]] Regressore lineare
 10) [[Domanda 10]] Regressione polinomiale a 1, 6, 11 parametri, scrivere formule e grafico ed usarli come esempi per spiegare underfitting e overfitting con punti inventati
