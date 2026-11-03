@@ -1,3 +1,5 @@
+
+_L'ottimalità è garantita dalla **condizione di ammissibilità** per ogni nodo: la stima euristica deve essere ottimista (non sovrastimare il costo reale), cioè $h^* (n) <= h(n)$.
 ### Algoritmi
 
 ### 1. Forward Checking (FC)
