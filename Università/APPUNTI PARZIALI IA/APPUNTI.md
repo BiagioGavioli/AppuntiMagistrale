@@ -1,3 +1,5 @@
+
+_L'ottimalità è garantita dalla **condizione di ammissibilità** per ogni nodo: la stima euristica deve essere ottimista (non sovrastimare il costo reale), cioè $h^* (n) <= h(n)$.
 ### Algoritmi
 
 #### Forward Checking (FC)
@@ -14,7 +16,8 @@ Costo: Intermedio: filtra più di FC mantenendo un costo limitato grazie all'ass
 Parola chiave da ricordare: "Bidirezionale a catena fino al punto fisso"
 Come descriverlo:Applica prima il Forward Checking e poi impone la piena Arc Consistency (AC) su tutto il sottografo delle variabili future ancora non assegnate. I controlli avvengono in entrambe le direzioni ($Y_i \to Y_j$ e $Y_j \to Y_i$) e vengono propagati a catena (in loop): ogni volta che un valore viene eliminato da un dominio, tutti gli archi incidenti vengono riesaminati finché nessun dominio può più essere ridotto (stato di punto fisso o svuotamento di un dominio).
 Costo: È il più costoso a ogni passo di propagazione, ma è il più potente nel ridurre lo spazio di ricerca e rilevare vicoli ciechi prima del backtracking.
-
+#### Arc Consistenza
+Un arco $X \to Y$ è consistente se per ogni valore in $D_X$ esiste almeno un valore in $D_Y$ che soddisfa il vincolo (altrimenti quel valore viene rimosso da $D_X$).
 ### Grafi
 
 #### A*
