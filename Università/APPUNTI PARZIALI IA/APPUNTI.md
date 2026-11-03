@@ -1,19 +1,24 @@
 ### Algoritmi
 
-#### Forward Checking (FC)
-Parola chiave da ricordare: "Solo verso il futuro immediato"Come descriverlo:Ogni volta che una variabile $X$ viene istanziata a un valore, l'algoritmo controlla esclusivamente i vincoli diretti tra $X$ e ciascuna variabile futura non istanziata $Y$ collegata ad essa. Rimuove dal dominio di $Y$ tutti i valori incompatibili con l'assegnamento di $X$.
-Cosa NON fa: Non controlla i vincoli tra le variabili future non ancora assegnate ($Y_i$ e $Y_j$).
-Costo: Minimo costo computazionale per nodo, ma individua solo fallimenti a raggio 1.
+### 1. Forward Checking (FC)
 
-#### Partial Look Ahead (PLA)
-Parola chiave da ricordare: "Direzionale in avanti (una sola passata)"Come descriverlo:Applica prima il Forward Checking rispetto alla variabile istanziata. Successivamente, impone una forma parziale di consistenza d'arco (nota come Directional Arc Consistency - DAC) tra le variabili future, valutandole solo in avanti lungo un ordine prefissato (es. alfabetico o di indicizzazione $Y_i \to Y_j$ con $i < j$).
-Cosa NON fa: Effettua un solo passaggio "usa e getta". Se la riduzione di un dominio futuro $Y_j$ rende incompatibile un valore in una variabile precedente $Y_i$, PLA non torna indietro a ri-propagare.
-Costo: Intermedio: filtra più di FC mantenendo un costo limitato grazie all'assenza di cicli di riverifica.
+> "Quando assegno un valore alla variabile corrente $X$, **FC filtra esclusivamente i domini delle variabili future adiacenti a $X$** con cui condivide un vincolo diretto ($X \to Y$). Non fa alcuna propagazione tra le variabili future tra loro: si limita a garantire l'arco-consistenza tra la variabile appena assegnata e le non assegnate."
 
-#### Full Look Ahead (FLA) / MAC (Maintaining Arc Consistency)
-Parola chiave da ricordare: "Bidirezionale a catena fino al punto fisso"
-Come descriverlo:Applica prima il Forward Checking e poi impone la piena Arc Consistency (AC) su tutto il sottografo delle variabili future ancora non assegnate. I controlli avvengono in entrambe le direzioni ($Y_i \to Y_j$ e $Y_j \to Y_i$) e vengono propagati a catena (in loop): ogni volta che un valore viene eliminato da un dominio, tutti gli archi incidenti vengono riesaminati finché nessun dominio può più essere ridotto (stato di punto fisso o svuotamento di un dominio).
-Costo: È il più costoso a ogni passo di propagazione, ma è il più potente nel ridurre lo spazio di ricerca e rilevare vicoli ciechi prima del backtracking.
+- **Frase chiave da ricordare:** _"Solo da variabile corrente verso variabili future adiacenti."_
+    
+
+### 2. Partial Look Ahead (PLA)
+
+> "PLA fa prima Forward Checking dalla variabile corrente verso le future, e poi esegue **un solo passaggio in avanti** controllando i vincoli tra le sole variabili future secondo un ordine prestabilito (**Directional Arc Consistency - DAC**, es. $Y_i \to Y_j$ con $i < j$). Il suo limite è che se il dominio di una variabile successiva ($Y_j$) perde valori, PLA **non torna indietro** a riverificare se le variabili precedenti ($Y_i$) hanno perso supporto, perché non prevede iterazioni a ritroso."
+
+- **Frase chiave da ricordare:** _"FC + DAC (un solo passaggio in avanti tra le future, senza feedback loops)."_
+    
+
+### 3. Full Look Ahead (FLA / MAC)
+
+> "FLA (o Maintaining Arc Consistency) è il più completo e costoso: dopo l'assegnamento della variabile corrente, applica la **Full Arc Consistency (come AC-3) sull'intero sottografo delle variabili future**. Gestisce una coda di archi: ogni volta che il dominio di una qualunque variabile futura si riduce, tutti gli archi entranti verso di essa vengono rimessi in coda per essere riverificati a cascata, continuando a propagare finché non si raggiunge un punto fisso o un dominio vuoto."
+
+- **Frase chiave da ricordare:** _"FC + Full AC sulle future (propagazione a cascata con coda di archi fino a punto fisso)."_
 
 ### Grafi
 
