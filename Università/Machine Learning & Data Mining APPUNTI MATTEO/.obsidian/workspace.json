@@ -11,10 +11,14 @@
             "id": "47b866dbef4e8543",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Machine learning/Esame - Q&A.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "Nuova scheda"
+              "title": "Esame - Q&A"
             }
           }
         ]
@@ -184,6 +188,8 @@
   },
   "active": "47b866dbef4e8543",
   "lastOpenFiles": [
+    "Machine learning/02 - Metriche di Performance e Probabilità.md",
+    "Machine learning/01 - Introduzione al Machine Learning.md",
     "Machine learning/Esame - Q&A.md",
     "Machine learning/provo a rispondere 4real.md",
     "Machine learning/Provo a rispondere.md",
@@ -191,9 +197,7 @@
     "Machine learning/11 - Clustering.md",
     "Machine learning/11 - Data Mining.md",
     "Machine learning/Unsupervised_Learning.pdf",
-    "Machine learning/01 - Introduzione al Machine Learning.md",
     "Machine learning/06 -kNN.md",
-    "Machine learning/02 - Metriche di Performance e Probabilità.md",
     "Senza nome.md",
     "IOT/Senza nome.md",
     "IOT",
