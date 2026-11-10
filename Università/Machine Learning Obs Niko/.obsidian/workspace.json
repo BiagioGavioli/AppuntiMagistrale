@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "0df068359e2c525b",
+        "id": "10396e13da3f1316",
         "type": "tabs",
         "children": [
           {
-            "id": "4b9f0670ee0beac6",
+            "id": "77bfe01425046a12",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Domanda 7.md",
+                "file": "aaa -Domande Esame.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Domanda 7"
+              "title": "aaa -Domande Esame"
             }
           }
         ]
@@ -83,8 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200,
-    "collapsed": true
+    "width": 200
   },
   "right": {
     "id": "54e6e82ba587d0d5",
@@ -189,14 +188,20 @@
       "bases:Crea nuova Base": false
     }
   },
-  "active": "4b9f0670ee0beac6",
+  "active": "968b70a450d9397c",
   "lastOpenFiles": [
+    "Domanda 21.md",
     "aaa -Domande Esame.md",
     "Domanda 7.md",
+    "Domanda 1.md",
+    "Domanda 11.md",
+    "Domanda 2.md",
+    "Domanda 14.md",
+    "Domanda 17.md",
+    "Domanda 12.md",
     "Domanda 5.md",
     "Domanda 30.md",
     "Domanda 3.md",
-    "Domanda 21.md",
     "Confidence, support e association rules. Definizioni e spiegazioni.md",
     "Domanda 24.md",
     "Domanda 22.md",
@@ -204,12 +209,10 @@
     "Domanda 18.md",
     "Domanda 16.md",
     "Domanda 13.md",
-    "Domanda 11.md",
     "Domanda 10.md",
     "Domanda 9.md",
     "Domanda 8.md",
     "Domanda 4.md",
-    "Domanda 1.md",
     "Matrice predictive/descriptive.md",
     "Matrice predictive",
     "Pasted image 20261019100125.png",
