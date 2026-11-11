@@ -626,3 +626,974 @@ L'idea chiave delle DHT è **smettere di cercare e iniziare a calcolare**:
 >[!warning] Limiti e Deriva Industriale della DHT: 
 >La DHT supporta unicamente query per **chiave esatta** (nessuna ricerca per sottostringa o attributi). Sebbene il middleware P2P universale non si sia affermato sul mercato di massa, la tecnica della DHT e dell'_hashing consistente_ è diventata la colonna portante dell'architettura interna dei **Data Center moderni** (es. Amazon Dynamo, Apache Cassandra).
 
+### Modelli di Processo
+
+Nei sistemi distribuiti, l'entità computazionale fondamentale per l'esecuzione del codice è il **processo**. A seconda di come i processi interagiscono e condividono le informazioni, si distinguono due modelli di riferimento:
+
+1. **Modello ad ambiente locale** (a scambio di messaggi), ad esempio i processi Unix (che comunicano mediante IPC).
+2. **Modello ad ambiente globale** (a memoria comune), ad esempio Thread Java, thread .NET ecc.
+
+---
+
+### 1. I Due Modelli di Riferimento
+![[modelli_processo_ambiente_locale_globale_v2.jpg]]
+
+| Caratteristica              | Modello ad Ambiente Locale                                        | Modello ad Ambiente Globale                                              |
+| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Astrazione Hardware**     | **Multicomputer** a memoria distribuita (_distributed memory_).   | **Multiprocessore** a memoria condivisa (_shared memory_).               |
+| **Modalità di Interazione** | Solo tramite **scambio di messaggi** su canali di comunicazione.  | Tramite **variabili ed oggetti condivisi** in memoria comune.            |
+| **Entità Tipica**           | Processi pesanti Unix/Linux.                                      | **Thread** (processi leggeri) all'interno dello stesso processo.         |
+| **Risorse**                 | Ogni processo ha spazio di indirizzamento e memoria privati.      | Spazio di indirizzamento, codice, dati e file descriptor sono condivisi. |
+| **Scalabilità**             | Scala naturalmente oltre la singola macchina (su cluster e reti). | Limitato alla **singola macchina** (multi-core / multiprocessore)68.     |
+
+---
+
+### 2. Modello ad Ambiente Globale: Threads
+
+In questo modello le applicazioni concorrenti sono strutturate come **multi-threaded**. 
+![[Pasted image 20261110174915.png]]
+
+Ogni thread possiede un proprio **Program Counter**, **registri CPU** e **Stack privato**, ma condivide con gli altri thread dello stesso processo il **codice**, i **dati globali** e le **risorse di sistema** (es. file descriptor).
+#### Pro e Contro del Multithreading
+
+- **Vantaggi (+):**
+    - **Context switching rapido:** Il cambio di contesto tra thread non richiede il cambio della tabella delle pagine o dello spazio di memoria6.
+    - **Basso consumo di risorse:** Creare un thread richiede molta meno memoria rispetto a un processo pesante.
+    - **Comunicazione immediata:** Scambio dati ad altissima velocità tramite puntatori e memoria condivisa.
+    - **Sfruttamento naturale del multi-core:** Parallelismo hardware effettivo68.
+- **Svantaggi e Sfide (−):**
+    - **Sincronizzazione complessa:** Richiede primitive avanzate (Semafori di Dijkstra, Monitor di Hoare/Hansen) per prevenire race condition ed accessi concorrenti scorretti810.
+    - **Non scala oltre la singola macchina:** Non può essere esteso nativamente su nodi fisicamente separati.
+
+![[Pasted image 20261110175036.png]]
+
+#### Applicazioni Tipiche
+
+- **Client Web Multithreaded:** Per mascherare la latenza di rete, i browser aprono connessioni concorrenti verso i server (scaricando testo, immagini e script in parallelo) con thread dedicati al rendering grafico.
+- **Server Multithreaded:** Sfruttamento intensivo di CPU multicore, sovrapposizione tra calcolo e I/O bloccante, condivisione delle cache in memoria.
+
+---
+
+### 3. L'Illusione della Distributed Shared Memory (DSM)
+
+Dato che programmare ad ambiente globale (memoria condivisa) è molto più semplice rispetto allo scambio di messaggi, in passato si è tentato di simulare un unico spazio di indirizzi condiviso su macchine distinte collegate in rete (**Distributed Shared Memory**).
+
+![[dsm_page_fault_schema.jpg]]
+
+
+#### Le Alternative Moderne
+
+- **Tuple Space (es. Linda, JavaSpaces):** Accesso a dati condivisi tramite operazioni esplicite e ristrette (`read`, `write`, `take`), senza simulare puntatori diretti7.
+- **RDMA (Remote Direct Memory Access):** Condivisione assistita da hardware ultra-veloce, ma limitata rigorosamente all'interno del singolo **rack** (dove le latenze sono di pochi microsecondi e il dominio di guasto è condiviso).
+- **Filosofia "Shared Nothing":** Al di fuori del rack, il modello vincente nei sistemi distribuiti è che **ogni nodo possiede esclusivamente i propri dati** e comunica unicamente scambiando messaggi.
+
+---
+
+### 4. Modello ad Ambiente Locale e Tipologie di Server
+
+Nel modello locale non esistono risorse condivise direttamente: o la risorsa è incapsulata in un **processo servitore**, oppure viene trasferita esplicitamente tramite **messaggi** (es. pipe, socket IPC).
+![[Pasted image 20261110180104.png]]
+![[Pasted image 20261110180124.png]]
+#### Tassonomia dei Server (Classificazione di Stevens)
+
+![[tipologie_di_server_tassonomia.jpg]]
+
+1. **Iterative Server:** Gestisce una sola richiesta alla volta in modo sequenziale.
+2. **Concurrent Server (One-fork-per-client):** Il processo padre accetta la connessione (`accept`) e genera un processo figlio (`fork`) dedicato a servire il client. Garantisce ottimo isolamento ma alto sovraccarico di memoria e CPU.
+3. **Concurrent Server (One-thread-per-client):** Il server alloca un thread per ciascuna connessione. Il codice è lineare e leggibile, ma **non scala con 10.000+ connessioni simultanee**, poiché il collo di bottiglia diventa l'occupazione di memoria dello stack dei thread (problema _C10K_).
+4. **Single-process Concurrent Server (Event-driven):** Un unico thread gestisce migliaia di connessioni concorrenti impiegando **I/O non bloccante** e primitive di notifica del kernel (come `select`, `poll`, `epoll`)12. È il modello reattivo moderno più performante ed efficiente in memoria (es. Node.js, NGINX).
+
+---
+
+#### 5. Processi e Virtualizzazione
+
+Virtualizzare significa dare a ciascun utilizzatore l'illusione di disporre di una risorsa hardware dedicata, partizionando in realtà una singola infrastruttura fisica sottostante.
+
+![[confronto_virtualizzazione_vm_container.jpg]]
+
+#### Confronto: Macchine Virtuali vs Container
+
+| Parametro             | (b) Macchina Virtuale                           | (c) Container                                                                             |
+| --------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Elemento Aggiunto** | **Hypervisor** + un intero Kernel per ogni VM.  | **Nessun livello extra**; sfrutta le feature del kernel host.                             |
+| **Sistemi Operativi** | Diversi ed eterogenei (anche Windows su Linux). | **Uno solo**: condivide il kernel Linux della macchina host.                              |
+| **Tempo di Avvio**    | Ordine dei **secondi** o minuti.                | Ordine dei **millisecondi**.                                                              |
+| **Peso (Footprint)**  | **Centinaia di MB** o Gigabyte.                 | Pochi **MB**.                                                                             |
+| **Meccanismo Base**   | Emulazione hardware tramite hypervisor.         | **Processo isolato** tramite `namespaces` (vista ristretta) e `cgroups` (limiti risorse). |
+
+>[!quote] Eseguibile vs Immagine
+>
+>- **Eseguibile** $\rightarrow$ **Processo:** Per partire, un eseguibile richiede che l'ambiente host sia già configurato con librerie, percorsi, cartelle e permessi compatibili14.
+>- **Immagine** $\rightarrow$ **Container:** L'immagine impacchetta l'applicazione e l'intero ecosistema di dipendenze; il container è semplicemente un processo che si porta dietro il proprio ambiente di esecuzione standardizzato14.
+
+>[!tip] La Vera Vittoria dei Container I container non si sono imposti primariamente per il vantaggio computazionale/prestazionale rispetto alle VM, ma per la **semplicità e riproducibilità del deployment**: l'ambiente di esecuzione resta identico sul computer dello sviluppatore, nelle fasi di test e nei server di produzione.
+
+---
+
+#### La Terza Via: Oltre il Compromesso Isolamento vs Leggerezza
+
+Il trade-off classico tra l'**isolamento forte (ma pesante) delle VM** e la **velocità (ma con kernel condiviso) dei container** è stato risolto con nuove tecnologie architetturali intermedie:
+
+1. **MicroVM (es. AWS Firecracker):** Macchine virtuali minimali, prive di BIOS e dispositivi legacy, capaci di avviarsi in circa **100 ms** pur mantenendo un **kernel indipendente dedicato**.
+2. **Sandbox a livello Kernel (es. Google gVisor):** Container protetti da un kernel applicativo in _user space_ che intercetta tutte le chiamate di sistema (_syscall_), evitando l'esposizione diretta del kernel dell'host.
+
+>[!note] Il Fondamento del Serverless (FaaS) Le microVM e i sistemi sandboxed costituiscono l'infrastruttura sottostante dei moderni ambienti **Serverless / Function-as-a-Service (FaaS)**: il cosiddetto _cold start_ di una funzione corrisponde esattamente al loro tempo di avvio istantaneo.
+
+### Paradigmi di Comunicazione
+
+Nei sistemi distribuiti ad ambiente locale, i processi cooperano e si sincronizzano esclusivamente mediante lo **scambio di messaggi**.
+
+- **Messaggio:** Unità di dati composta da un **header** (a lunghezza fissa con metadati di controllo e indirizzamento) e da un **corpo** (_payload_, a dimensione variabile) inviato da un mittente a uno o più destinatari.
+
+Le primitive di comunicazione si collocano a vari livelli di astrazione: dalle **socket** (basso livello IPC), all'**invocazione remota** (RPC/RMI), fino alla **comunicazione indiretta** (MOM, Spazi di Tuple) e alle **transazioni distribuite**. In tutti i casi sorge la necessità di registrare i processi presso un **servizio di nomi** per consentire il rendez-vous iniziale.
+
+---
+
+#### 1. Dimensioni Fondamentali di Classificazione
+
+I modelli di comunicazione si classificano analizzando due dimensioni ortogonali tra loro3:
+
+1. **Designazione dei processi comunicanti:** Come mittente e destinatario si identificano e si associano.
+2. **Tipo di sincronizzazione:** Quali vincoli temporali e semantici legano le azioni di mittente e destinatario.
+
+---
+
+#### 2. Designazione dei Processi
+![[designazione_processi_comunicazione 2.jpg]]
+
+#### A. Schemi Diretti Simmetrici
+
+Mittente e destinatario devono **conoscersi reciprocamente per nome/identificativo**3:
+
+- Mittente: `send(ProcessoDestinatario, messaggio)`
+- Destinatario: `receive(ProcessoMittente, messaggio)`
+
+>[!example] Esempio Unix: Scambio messaggi tramite Pipe anonima Due processi condividono per via gerarchica (ereditata con la `fork`) un canale di comunicazione nel kernel. Entrambi sanno con chi stanno parlando grazie alla parentela del processo:
+
+```
+int fd[2];
+if (pipe(fd) < 0) { exit(1); }
+
+if ((pid = fork()) == 0) { /* Processo Figlio */
+    close(fd); /* Chiude lettura */
+    write(fd[1], buffer, length); /* Scrive verso il padre */
+    exit(0);
+} else { /* Processo Padre */
+    close(fd[1]); /* Chiude scrittura */
+    read(fd, buffer, length); /* Legge dal figlio */
+    exit(0);
+}
+```
+
+#### B. Schemi Diretti Asimmetrici
+
+Il mittente conosce esplicitamente l'identità del destinatario, ma il destinatario riceve messaggi da **chiunque**:
+
+- Mittente: `send(ProcessoDestinatario, messaggio)`
+- Destinatario: `receive(AnyProcess, messaggio)`
+
+>[!example] Esempio Unix: Client/Server con Socket Stream (TCP)
+>
+>- Il **Client** conosce indirizzo IP e porta del server per invocare la `connect()`.
+>- Il **Server** esegue `bind()`, `listen()` e si mette in attesa passiva sulla `accept()`. Non sa in anticipo quale client si collegherà; quando arriva una connessione, la `accept()` restituisce un nuovo socket descriptor (`ns` o `nuovo_sd`) dedicato alla sessione.
+>- A seconda della gestione del nuovo descrittore si realizza un **Server Sequenziale** (gestisce il client nel ciclo principale) o un **Server Concorrente Multi-processo** (il padre delega a un figlio generato con `fork()` l'uso di `ns`).
+
+#### C. Schemi Indiretti
+
+Nessuno dei due processi nomina l'altro: entrambi fanno riferimento a una terza entità intermedia (chiamata **mailbox**, **coda** o **canale**) che esiste indipendentemente da loro e sopravvive ad entrambi:
+
+- Mittente: `send(mailbox, messaggio)`
+- Destinatario: `receive(mailbox, messaggio)`
+
+---
+
+### 3. Disaccoppiamento Spaziale e Temporale
+
+Gli schemi indiretti consentono di realizzare due forme indipendenti di disaccoppiamento7:
+
+- **Disaccoppiamento Spaziale (Referenziale):** Mittente e destinatario comunicano senza conoscere l'indirizzo o l'identità fisica della controparte.
+- **Disaccoppiamento Temporale:** Mittente e destinatario possono comunicare senza essere contemporaneamente attivi o connessi.
+
+>[!important] La Regola Fondamentale del Middleware
+>
+>- **Per il disaccoppiamento spaziale basta un livello che INSTRADA**.
+>- **Per il disaccoppiamento temporale serve un livello che MEMORIZZA**.
+
+Il Passo Minimo: Confronto tra Pipe, FIFO e Mailbox
+
+| Proprietà                      | Pipe Anonima                                  | FIFO (Pipe con nome)                                                                                        | Mailbox / Coda                                              |
+| ------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Come ci si trova**           | Ereditata tramite `fork` (parentela stretta). | Nome registrato nel File System.                                                                            | Nome logico gestito dal Middleware.                         |
+| **Disaccoppiamento Spaziale**  | **No** (si conoscono per costruzione).        | **Sì** (nessuno nomina l'altro, entrambi aprono lo stesso file).                                            | **Sì** (entrambi puntano alla coda).                        |
+| **Disaccoppiamento Temporale** | **No**.                                       | **No** (devono essere contemporaneamente attivi).                                                           | **Sì** (il messaggio attende nella coda).                   |
+| **Livello Intermedio**         | Canale ereditato nel kernel.                  | **Instrada:** fa incontrare i processi (l'apertura si blocca finché non c'è l'altro; `ls` dà dimensione 0). | **Memorizza:** conserva i messaggi su supporto persistente. |
+
+#### Matrice dei Possibili Casi di Accoppiamento
+
+|                            | Accoppiati nel Tempo                                                                                         | Disaccoppiati nel Tempo                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Accoppiati nello Spazio    | RPC, Socket TCP, Pipe anonima, Telefonata classica                                                           | Mailbox proprietaria, Posta Elettronica (Email)           |
+| Disaccoppiati nello Spazio | Multicast IP, Bus di Eventi, FIFO (Pipe con nome) (Chi non è in ascolto in quell'istante perde il messaggio) | Publish/Subscribe con persistenza, Spazi di Tuple (Linda) |
+
+>[!example] Esempio di Sistema Indiretto: Lo Spazio di Tuple (Tuple Space) Introdotto dal linguaggio **Linda** (e ripreso da _JavaSpaces_), è un'astrazione di memoria condivisa distribuita basata su relazioni associative:
+
+- Una tupla è un insieme strutturato di attributi e valori: `{mittente, destinatario, corpo}`, es. `{"Antonio", "Cesare", "msg1"}`1213.
+- **Primitive:**
+    - `Out(tupla)`: Inserisce una nuova tupla nello spazio.
+    - `Read(pattern)`: Cerca e legge una tupla corrispondente al pattern senza rimuoverla.
+    - `In(pattern)`: Estrae (_take_) la tupla dallo spazio rimuovendola; se non ci sono tuple corrispondenti, il processo chiamante si sospende in attesa.
+
+---
+
+#### 4. Sincronizzazione: Comunicazione Sincrona vs Asincrona
+
+![[sincronizzazione_comunicazione_schemi.jpg]]
+
+- **Comunicazione Sincrona:** L'azione comporta **l'attesa del completamento** della primitiva.
+    - _Sincronizzazione alla consegna:_ Il mittente attende finché il messaggio non è stato recapitato al processo destinatario.
+    - _Sincronizzazione estesa (Rendez-vous):_ Il mittente attende fino al **completamento del servizio** e alla ricezione della risposta (tipico di RPC/RMI o CSP).
+- **Comunicazione Asincrona:** Il mittente affida il messaggio al middleware e **riprende immediatamente l'esecuzione** senza attendere alcun riscontro dal destinatario né aspettare un risultato.
+
+>[!example] Esempio Unix: Socket Asincrone Guidate dai Segnali Rendere asincrona la comunicazione a basso livello introduce grande complessità applicativa1516:
+
+```
+signal(SIGIO, io_handler); /* Installa l'handler per I/O asincrono */
+
+ds = socket(AF_INET, SOCK_DGRAM, 0);
+bind(ds, &myaddr, sizeof(myaddr));
+set_up_async(ds); /* Rende la socket asincrona via F_SETFL / O_ASYNC */
+
+ss = socket(AF_INET, SOCK_STREAM, 0);
+bind(ss, &myaddr, sizeof(myaddr));
+set_up_async(ss);
+listen(ss, 5);
+
+for (;;) { pause(); } /* Il processo fa altro o dorme, risvegliato dal segnale */
+
+void io_handler() {
+    /* Deve analizzare con select() chi ha generato l'evento tra ds e ss */
+    select(max + 1, &readmask, NULL, NULL, &timeout);
+    if (FD_ISSET(ds, &readmask)) { recvfrom(ds, buf, ...); }
+    if (FD_ISSET(ss, &readmask)) { newsock = accept(ss, ...); }
+}
+```
+
+---
+
+### 5. Sincronicità vs Blocco: Le 4 Combinazioni
+
+Spesso si confondono "sincrono" e "bloccante". Si tratta invece di concetti distinti17:
+
+- **Sincronicità (Proprietà Semantica di Sistema):** Quando l'operazione di invio termina, il mittente sa qualcosa sullo stato del destinatario?
+- **Blocco (Decisione Locale di Processo):** La funzione restituisce il controllo subito o sospende il thread finché il buffer applicativo non è riutilizzabile?
+
+| Combinazione                | Significato Operativo                                                                                                  | Esempio di Vita Reale                                                                                                                         | Esempio Tecnico nel Software                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Sincrona Bloccante**      | Il mittente si ferma finché il destinatario non ha ricevuto o risposto.                                                | **La telefonata:** chiamo, aspetto che l'altro risponda e parlo.                                                                              | **RPC / RMI**, richiesta HTTP/Socket con attesa della risposta.                                                             |
+| **Sincrona Non Bloccante**  | La chiamata ritorna subito, ma l'applicazione riceverà una notifica/attesa differita sull'esito della consegna.        | **Raccomandata con ricevuta di ritorno:** non aspetto il postino, ma riceverò la ricevuta che attesta la consegna.                            | **Future / Promise / async-await:** la funzione ritorna subito un oggetto promessa; il risultato si ritira successivamente. |
+| **Asincrona Non Bloccante** | Invio immediato senza attesa e senza alcuna informazione sul recapito.                                                 | **Imbucare una lettera ordinaria:** imbucata nella cassetta, nessuna attesa e nessuna notizia.                                                | `sendto()` su **UDP**, socket configurate con flag non-bloccante, `MPI_Isend`.                                              |
+| **Asincrona Bloccante**     | Il processo si sospende localmente per consegnare i dati al middleware, ma ignora se e quando il destinatario leggerà. | **Portare un pacco allo sportello postale:** faccio la fila e aspetto allo sportello, ma so solo che l'impiegato ha preso in carico il pacco. | **write()** **su socket TCP bloccante**.                                                                                    |
+
+>[!warning] La Trappola della `write()` su Socket TCP Quando una chiamata `write()` o `send()` su socket TCP si sblocca e ritorna con successo, **i byte sono stati semplicemente copiati nel buffer del kernel/middleware locale**! Non significa che i dati siano partiti sul cavo, né che siano arrivati a destinazione, né che l'applicazione remota abbia eseguito la propria `read()`. Per questo motivo è una **asincrona bloccante**.
+
+---
+
+### 6. Bufferizzazione e Gestione della Memoria
+
+![[bufferizzazione_memoria_comunicazione.jpg]]
+
+La gestione dei buffer influenza direttamente il grado di autonomia temporale:
+
+- **Buffer Applicativo:** Area di memoria allocata dall'applicazione per preparare o leggere il messaggio.
+    - _Domanda chiave:_ **"Quando posso riutilizzarlo?"** (appena la primitiva bloccante ritorna o la non-bloccante segnala il completamento).
+- **Buffer di Sistema:** Code gestite dal middleware/sistema operativo.
+    - _Domanda chiave:_ **"Quanto è grande?"**
+
+| Dimensione Buffer di Sistema     | Quando la `send` si ferma                                | Anticipo massimo del Mittente  | Chi se ne accorge                                                                                      |
+| -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| **Nessun buffer (dimensione 0)** | **Sempre:** finché il ricevente non esegue la `receive`. | **0 passi (Rendez-vous)**.     | Il mittente ad ogni singolo invio.                                                                     |
+| **Finita (capacità** $N$**)**    | Solo quando la coda del buffer è satura.                 | Al più $N$ **messaggi**.       | Il mittente solo sotto sovraccarico. Richiede **controllo di flusso** con feedback (es. finestra TCP). |
+| **Illimitata**                   | **Mai**.                                                 | Numero arbitrario di messaggi. | Nessuno, finché non si esaurisce la memoria o il ritardo esplode.                                      |
+
+---
+
+### 7. Comunicazione Persistente vs Transiente
+
+La classificazione riguarda il ciclo di vita del messaggio all'interno del middleware di comunicazione:
+
+- **Comunicazione Transiente (Transitoria):** Il messaggio viene conservato in memoria solo finché mittente e destinatario sono contemporaneamente attivi e connessi. Se il destinatario è spento o la rete si interrompe, il messaggio viene scartato.
+    - _Esempi:_ Socket TCP/UDP, chiamate RPC/RMI convenzionali.
+- **Comunicazione Persistente:** Il messaggio viene depositato dal middleware su memoria stabile finché non può essere consegnato con certezza26. Il mittente può completare il lavoro e terminare; il destinatario può non essere ancora stato avviato al momento dell'invio.
+    - _Esempi:_ Server di posta elettronica SMTP/IMAP, Message-Oriented Middleware (RabbitMQ, Apache Kafka).
+
+![[comunicazione_persistente_vs_transiente.jpg]]
+
+---
+
+### 8. Comunicazione di Gruppo: Broadcast e Multicast
+
+- **Broadcast (1 : Tutti):** Invio indiscriminato a tutti i nodi dell'ambiente27. Semplice a livello LAN ma distruttivo su larga scala (tempeste di broadcast)27.
+- **Multicast (1 : Molti):** Invio controllato a un gruppo selezionato di destinatari27.
+    - Ampiamente supportato a livello di rete (IP Multicast), ma difficile da implementare in modo trasparente a livello applicativo, dove richiede **reti di overlay** dedicate.
+
+>[!question] Come gestire le risposte a un messaggio di gruppo? Un'operazione di multicast pone delicati problemi di sincronizzazione sulla risposta:
+>
+>1. _Nessuna risposta attesa_ (Fire and forget).
+>2. _Attesa della prima risposta_ (es. ricerca del primo server disponibile).
+>3. _Attesa di un quorum / numero_ $K$ _di risposte_.
+>4. _Attesa di tutte le risposte_ (critica: un solo nodo lento o in crash blocca l'intero sistema).
+
+---
+
+### 9. Semantica della Comunicazione e Tolleranza agli Errori
+
+Nei sistemi distribuiti reali i messaggi possono andare persi, arrivare duplicati o giungere disordinati. A seconda di come client e server gestiscono ritrasmissioni e stato si definiscono diverse **semantiche di affidabilità**:
+
+![[semantiche_affidabilita_comunicazione.jpg]]
+
+| Semantica                    | Garanzia Fornita                                                                                             | Ruolo del Client e del Server                                                                                                                                                                       | Tipologia di Operazioni Ammesse                                                          | Esempi Reali                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **May-Be**                   | Il messaggio **forse** arriva; nessun tentativo di recupero o riscontro.                                     | **Nessuno stato:** né client né server fanno controlli.                                                                                                                                             | Tolleranti alle perdite (dati volatili).                                                 | **UDP**, IP.                                                  |
+| **At-Least-Once**            | Se arriva, arriva **almeno una volta**; possibili duplicati.                                                 | **Client affidabile:** il client gestisce timeout e ritrasmissioni. Il server è _stateless_ e non riconosce le richieste già processate.                                                            | Solo operazioni **IDEMPOTENTI**31 (es. `lettura_saldo()`, `imposta_temperatura(20)`).    | File System NFS v3, DNS query.                                |
+| **At-Most-Once**             | Se arriva, arriva **al più una volta**; niente duplicati eseguiti.                                           | **Client + Server cooperativi:** il client ritrasmette su timeout; il server è **stateful** e memorizza la tabella delle richieste già eseguite per filtrare i duplicati senza rieseguire l'azione. | Adatta anche a operazioni **NON IDEMPOTENTI**33 (es. `bonifico_100_euro()`, `append()`). | **TCP**, invocazioni RPC avanzate.                            |
+| **Exactly-Once (Atomicità)** | Il messaggio è trattato **esattamente una volta** ed entrambe le parti concordano sul medesimo esito finale. | Non è ottenibile con il solo canale di rete: richiede un protocollo applicativo di accordo atomico transazionale.                                                                                   | Operazioni critiche che richiedono la proprietà "tutto o niente".                        | **Two-Phase Commit (2PC)**, transazioni bancarie distribuite. |
+
+>[!danger] L'Illusione del Canale Affidabile Anche un canale perfettamente affidabile (come TCP) **non garantisce la semantica Exactly-Once applicativa**! Se il server riceve il pacchetto, aggiorna il database e va in crash prima di inviare l'Ack applicativo, il client non sa se l'azione è avvenuta o meno e deve intervenire un protocollo di recupero a livello transazionale.
+
+---
+
+### 10. Comunicazione Orientata agli Stream
+
+Fino ad ora il **messaggio** è stato trattato come un'unità discreta e indipendente in cui conta unicamente **se** arriva. In uno **stream** (flusso continuo di dati multimediali o telemetrici), il fattore tempo entra nella semantica: conta **quando** arriva ciascun elemento e con quale **regolarità**.
+
+#### Tipologie di Flusso in Base ai Vincoli Temporali
+
+| Modello di Flusso | Vincolo Temporale                                                               | Descrizione                                                                                                       | Esempio Tipico                                           |
+| ----------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Asincrono**     | **Nessuno**.                                                                    | I pacchetti arrivano in sequenza ma senza vincoli di tempo per elemento.                                          | Trasferimento file via FTP/HTTP.                         |
+| **Sincrono**      | Ritardo massimo fissato su ogni elemento preso singolarmente.                   | Ogni pacchetto deve pervenire entro una scadenza definita.                                                        | Flussi di telemetria, controllo di processo industriale. |
+| **Isocrono**      | Ritardo massimo e minimo vincolati sulla **distanza tra elementi consecutivi**. | Non conta solo il ritardo del singolo pacchetto, ma la costanza di emissione (un elemento ogni $T$ millisecondi). | Flussi audio e video in tempo reale, VoIP.               |
+
+>[!note] Perché lo Stream Isocrono è Diverso In uno stream sincrono ogni frame video potrebbe arrivare entro la scadenza massima consentita, ma con intervalli irregolari che renderebbero la riproduzione scattosa e inascoltabile36. Il riproduttore esige la regolarità isocrona: **un frame ogni** $T$36. Quando si hanno flussi paralleli (es. audio e video di una videochiamata), occorre inoltre garantire il **Lip-Sync** (allineamento reciproco tra i due flussi entro poche decine di millisecondi)37.
+
+#### Parametri di Qualità di Servizio (QoS)
+
+La qualità di uno stream non si esprime con "affidabile / non affidabile", ma mediante 4 grandezze fondamentali:
+
+1. **Banda passante richiesta**.
+2. **Ritardo massimo di propagazione (Delay)**.
+3. **Jitter massimo:** Variazione del ritardo tra pacchetti successivi.
+4. **Tasso di perdita tollerato (Packet Loss Rate)**.
+
+#### Gestione del Jitter e Filosofia dei Protocolli di Streaming
+![[buffer_playout_jitter_streaming.jpg]]
+
+1. **Il Buffer di Playout:** Il ricevente non consuma i campioni appena arrivano dalla rete; li accumula in un buffer iniziale per poi emetterli a frequenza costante. **Il buffer converte il jitter in ritardo puro**.
+2. **Dimensionamento del Buffer:**
+    - _Videochiamata interattiva:_ Il ritardo percepito umano tollera al massimo circa **150 ms**; di conseguenza il buffer deve essere microscopico, accettando di perdere qualche pacchetto.
+    - _Streaming video on-demand (Netflix, YouTube):_ Non essendo interattivo, può accumulare molti secondi di dati in buffer senza alcun degrado percepito, eliminando i glitch visivi.
+3. **"Un pacchetto in ritardo vale meno di un pacchetto perso":** Nei flussi isocroni in tempo reale, ritrasmettere un pacchetto perso (come farebbe TCP) è controproducente: il pacchetto ritrasmesso arriverebbe **dopo** che il frame è già stato visualizzato, risultando inutile e sottraendo banda preziosa. Per questo motivo si impiegano protocolli senza ritrasmissione (**UDP**, **RTP**), inviando ridondanza in anticipo (**FEC - Forward Error Correction**) o mascherando l'errore per **interpolazione**.
+
+### Tolleranza ai Guasti
+
+Nei **sistemi NON distribuiti**, un guasto è quasi sempre **totale**: o l'intera macchina funziona, oppure si arresta del tutto. Nei **sistemi distribuiti**, invece, la caratteristica cardine è la presenza del **guasto parziale**: un componente (nodo, processo, switch o collegamento di rete) si blocca o fallisce, mentre il resto del sistema continua ad essere attivo ed operativo.
+
+>[!important] L'Obiettivo della Tolleranza ai Guasti Progettare sistemi capaci di continuare a operare in presenza di guasti parziali, provvedendo in modo **automatico al ripristino del corretto funzionamento** (possibilmente senza che l'utente se ne accorga) e mantenendo tempi di risposta accettabili2.
+
+---
+
+#### 1. Il Concetto di Dependability (Affidabilità Globale)
+
+Un sistema tollerante ai guasti è definito **dependable**. La _dependability_ è una proprietà complessa che abbraccia quattro requisiti distinti:
+
+| Termine Inglese     | Traduzione Italiana Corretta        | Definizione e Significato Operativo                                                                                  | Metrica / Esempio di Misura                                                    |
+| ------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Availability**    | **Disponibilità**                   | Probabilità che il sistema sia **pronto all'uso in un dato istante**.                                                | Percentuale di disponibilità (la "regola dei nove").                           |
+| **Reliability**     | **Affidabilità** (in senso stretto) | Capacità di funzionare **in modo continuativo senza guasti** per un intervallo temporale.                            | **MTBF** (_Mean Time Between Failure_) = tempo di servizio / numero di guasti. |
+| **Safety**          | **Sicurezza operativa**             | Garanzia che, in caso di guasto o arresto, **non si verifichino danni fisici alle persone o catastrofi ambientali**. | Cruciale in aviazione, automotive e manufacturing.                             |
+| **Maintainability** | **Manutenibilità**                  | Facilità con cui un sistema guasto può essere **riparato (o auto-riparato)**.                                        | Rilevamento e ripristino autonomo (_self-healing_).                            |
+
+>[!warning] Attenzione ai Falsi Amici nella Traduzione Italiana
+>
+>- Spesso in italiano si usa genericamente "affidabile" confondendo la **dependability** (il quadro d'insieme) con la **reliability** (il funzionamento continuativo).
+>- Si usa erroneamente "sicuro" confondendo la **security** (protezione da attacchi e intrusioni malevole) con la **safety** (assenza di danni fisici e pericoli letali).
+
+#### La "Regola dei Nove" (SLA e Contratti di Servizio)
+
+| Disponibilità (%)                         | Tempo di Fermo Totale Ammesso all'Anno |
+| ----------------------------------------- | -------------------------------------- |
+| **99 %** (due nove)                       | **3,6 giorni**                         |
+| **99,9 %** (tre nove)                     | **8,8 ore**                            |
+| **99,99 %** (quattro nove)                | **53 minuti**                          |
+| **99,999 %** (cinque nove - tipico telco) | **5,3 minuti**                         |
+| **99,9999 %** (sei nove)                  | **32 secondi**                         |
+
+>[!example] Availability vs Reliability: Il Paradosso del Millisecondo Consideriamo un sistema che smette di funzionare per **1 millisecondo ogni singola ora**:
+>
+>- La sua **disponibilità** è altissima: $\approx 99,99997\%$ (quasi sei nove)4.
+>- La sua **affidabilità** è pessima: il suo **MTBF è inferiore a 1 ora** (non garantisce alcuna continuità di calcolo a lungo termine). _(Come termine di paragone, un comune hard disk moderno ha un MTBF dichiarato superiore a 1.000.000 di ore)_.
+
+---
+
+#### 2. La Catena di Propagazione: Fault $\rightarrow$ Error $\rightarrow$ Failure
+
+I guasti non sono eventi isolati, ma l'origine di una reazione a catena:
+
+![[catena_propagazione_guasti.jpg]]
+
+1. **Guasto (Fault):** La causa primaria oggettiva (un difetto fisico o software)6.
+2. **Errore (Error):** Lo stato interno anomalo o scorretto del sistema generato dal guasto (non sempre visibile all'esterno).
+3. **Fallimento (System Failure):** La deviazione del comportamento del sistema rispetto alle specifiche pattuite; il momento in cui il servizio cessa di funzionare correttamente agli occhi dell'utente o dei client.
+
+>[!example] Due Esempi Concreti di Propagazione
+>
+- **Esempio Hardware/Rete:**
+    - _Fault:_ Un cavo Ethernet piegato o con contatti usurati6.
+    - _Error:_ Bit invertiti o pacchetti corrotti nel buffer del driver di rete6.
+    - _Failure:_ Timeout applicativo e caduta della connessione TCP del server6.
+- **Esempio Software:**
+    - _Fault:_ Un bug logico o un mancato controllo nel codice sorgente6.
+    - _Error:_ Un puntatore `null` a runtime o una variabile corrotta in memoria6.
+    - _Failure:_ Eccezione non catturata e crash del processo server6.
+
+#### Classificazione Temporale dei Guasti (Faults)
+
+- **Transiente:** Si manifesta una sola volta e poi scompare spontaneamente (es. interferenza radio temporanea o raggio cosmico su RAM).
+- **Intermittente:** Appare, scompare e si ripresenta a intervalli spesso casuali; è la tipologia più difficile da riprodurre e diagnosticare (es. contatto elettrico instabile).
+- **Permanente:** Rimane attivo e costante finché il componente difettoso non viene fisicamente riparato o sostituito (es. cavo tranciato, disco bruciato).
+
+---
+
+3. Tassonomia dei Fallimenti (Server Failures)
+
+Quando il sistema fallisce verso l'esterno (_Failure_), il comportamento anomalo viene catalogato in base alla gravità:
+
+![[tassonomia_fallimenti_server.jpg]]
+
+| Tipologia di Fallimento           | Comportamento del Server                                                                                                                                                                                                                            | Impatto sul Sistema                                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Crash failure**                 | Il server smette improvvisamente di funzionare e si arresta definitivamente.                                                                                                                                                                        | Interruzione totale del servizio fornito dal singolo nodo.                                                               |
+| **Fail-Stop**                     | Caso particolare di Crash in cui **gli altri nodi possono accorgersi con certezza** dell'avvenuto arresto.                                                                                                                                          | Facilita la rielezione o il subentro immediato delle repliche.                                                           |
+| **Omission failure**              | Il server omette di rispondere a una richiesta8. Può essere: - _Receive-omission:_ il messaggio entra nel buffer del canale ma il processo non lo legge. - _Send-omission:_ il processo fa la `send()` ma il messaggio non esce dal buffer di rete. | Mancata erogazione di singole transazioni o richieste.                                                                   |
+| **Timing failure**                | Il server calcola il risultato corretto ma **viola i vincoli temporali** stabiliti (troppo in anticipo o, più tipicamente, troppo in ritardo).                                                                                                      | Distruttivo nei sistemi real-time, multimediali e con requisiti stringenti di QoS.                                       |
+| **Arbitrary failure (Bizantino)** | Il server esibisce un comportamento arbitrario: **può inviare risposte errate, contraffatte o agire in modo malevolo**.                                                                                                                             | Il caso peggiore in assoluto: non basta trovare chi risponde, occorre verificare se la risposta è autentica e veritiera. |
+
+---
+#### 4. Il Dilemma del Rilevamento: Rilevare vs Sospettare
+
+Perché è così difficile gestire i guasti in un sistema distribuito? Perché distinguere un nodo guasto da un nodo vivo dipende dalle assunzioni temporali sul sistema:
+
+>[!danger] Il Teorema di Impossibilità nei Sistemi Asincroni In un sistema asincrono (dove non esiste un limite massimo noto né al tempo di transito dei messaggi, né alla velocità dei processori), **un processo morto e un processo infinitamente lento sono formalmente indistinguibili**.
+
+L'unico strumento ingegneristico a disposizione è il **timeout**, ma il timeout non è una misurazione oggettiva: è una scommessa statistica.
+
+![[rilevamento_guasti_timeout.jpg]]
+
+#### Completezza vs Accuratezza
+
+Un rilevatore di guasti (_Failure Detector_) ideale dovrebbe possedere due proprietà:
+
+1. **Completezza:** Prima o poi sospetta chiunque sia realmente morto (garantita da timeout corti).
+2. **Accuratezza:** Non sospetta mai chi è in realtà ancora vivo (garantita da timeout molto lunghi).
+
+In un sistema distribuito asincrono reale **non è matematicamente possibile averle entrambe contemporaneamente**. Ne consegue il principio cardine: **in un sistema distribuito un guasto non si rileva mai con certezza matematica: si sospetta**.
+
+---
+
+#### 5. Mascheramento dei Guasti mediante Ridondanza
+
+Poiché non è possibile eliminare tutti i guasti alla radice, l'obiettivo progettuale primario è **mascherare i guasti** (_trasparenza ai guasti_), facendo in modo che il sistema assorba gli errori continuando a funzionare senza che l'utente esterno se ne avveda.
+
+>[!warning] Il Costo del Mascheramento dei guasti richiede consumo di banda, repliche hardware e latenza supplementare. Inoltre, rischia di occultare un degrado interno che continua ad accumularsi fino al collasso improvviso del sistema. In alcuni scenari si preferisce una strategia di **fail-fast** (fallire subito ed esplicitamente anziché mascherare male).
+
+#### Le Tre Forme di Ridondanza
+
+![[tecniche_di_ridondanza_mascheramento.jpg]]
+
+1. **Ridondanza Informativa:** Si aggiungono dati o bit supplementari per rilevare o ricostruire l'informazione originale in caso di corruzione del canale (es. codici di controllo errore, CRC, codici a correzione di errore FEC).
+2. **Ridondanza Temporale:** Si ripete un'azione nel tempo finché non ha successo (es. reinvio del messaggio su timeout, ri-esecuzione di una transazione abortita).
+3. **Ridondanza Fisica:** Si aggiungono componenti fisici o processi replicati indipendenti in modo che, se uno fallisce, gli altri continuino a garantire il servizio.
+
+---
+
+#### 6. Quante Repliche Fisiche Servono? (Sistemi $k$-Fault Tolerant)
+
+Un sistema si definisce $k$**-fault tolerant** se è in grado di sopravvivere e continuare a operare correttamente in presenza di $k$ **guasti simultanei**.
+
+Il numero di repliche necessarie dipende interamente da **come si comporta il componente guasto**:
+
+| Tipologia di Guasto                                               | Repliche Minime Necessarie | Meccanismo di Decisione / Algoritmo                                                                               | Principio di Funzionamento                                                                                                                                              |
+| ----------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| $k$ **Guasti di tipo Crash** _(si ferma e basta)_                 | $k + 1$ **repliche**       | **Basta una risposta:** chi risponde dice sempre la verità.                                                       | Tra le $k+1$ repliche, nel caso peggiore $k$ muoiono ma ne **rimane almeno 1 viva** a servire la richiesta.                                                             |
+| $k$ **Guasti Arbitrari (Bizantini)** _(risposte errate/malevole)_ | $2k + 1$ **repliche**      | **Maggioranza Assoluta (Quorum):** occorre confrontare le risposte e prendere il valore votato dalla maggioranza. | Se $k$ nodi sono corrotti o bugiardi, per sopraffarli con la maggioranza assoluta occorrono almeno $k + 1$ nodi corretti. Il totale è: $k + (k + 1) = \mathbf{2k + 1}$. |
+
+>[!note] Rilevamento vs Mascheramento Bizantino
+>
+>- Con $2k$ **repliche** possiamo **rilevare** che c'è una discordanza (non c'è unanimità), ma non possiamo sapere chi mente.
+>- Con $2k + 1$ **repliche** possiamo **mascherare** il guasto decidendo a maggioranza.
+
+>[!example] Esempio dell'Aviazione: I Sensori di Velocità Immaginiamo un aereo commerciale che vuole tollerare $k = 1$ sensore guasto:
+>
+>- Servono $2(1) + 1 = \mathbf{3}$ sensori.
+>- Se i sensori rilevano rispettivamente: **850 km/h, 850 km/h e 750 km/h**, il computer di bordo vota a maggioranza $2 > 1$ scartando il valore anomalo e assumendo 850 km/h come velocità reale.
+
+#### Il Limite dei Guasti Comuni (Common Mode Failure)
+
+Le formule sopra descritte sono valide solo sotto l'assunto teorico di **guasti indipendenti**. Nella pratica reale, le repliche possono condividere lo stesso rack, la stessa linea di alimentazione o la medesima versione del software:
+
+- Se un aereo attraversa una tempesta gelata e i tubi di Pitot di tutti e 3 i sensori si ghiacciano contemporaneamente, **il sistema non può recuperare il dato corretto**.
+- Replicare 3 istanze dello stesso identico software non protegge da un errore logico: **tutte e tre le copie sbaglieranno esattamente nello stesso modo**.
+
+>[!quote] Regola Aurea _"Aggiungere repliche fornisce tolleranza ai guasti indipendenti; contro un errore di progettazione non serve, perché viene replicato anch'esso."_
+
+### Nomi e Servizi di Nomi
+
+In qualunque sistema informatico (concentrato o distribuito) sussiste la necessità di **identificare e ritrovare** le entità e le risorse condivise: utenti, processi, file, macchine host, servizi web. Nei sistemi distribuiti il problema concettuale non cambia, ma cambia radicalmente la sua realizzazione tecnologica a causa dell'assenza di memoria centrale e dell'eterogeneità di rete.
+
+---
+
+#### 1. Nomi, Identificatori e Nomi Puri vs Non Puri
+
+Un **nome** è una costruzione linguistica che serve a denotare in modo univoco un'entità all'interno di una collezione.
+
+#### Tipologie Fondamentali di Nomi
+
+- **Nome Logico (Esterno):** Human-readable, scelto frequentemente dall'utente per comodità mnemonica (es. URL di una pagina web, nome di un file).
+- **Identificatore (Interno):** Definito dal sistema a esclusivo uso dei componenti interni (es. PID di un processo Unix, ID di un oggetto remoto distribuito, UUID).
+    - **Proprietà vincolante dell'identificatore:** È unico, si riferisce _sempre e solo alla stessa entità_ e **non viene mai riciclato o riassegnato**.
+    - _Esempio reale:_ Il **Codice Fiscale** è un vero identificatore (assegnato una sola volta alla persona); il **numero di telefono** _non_ è un identificatore perché, se dismesso, può essere riassegnato a un altro utente.
+
+#### Nomi Puri vs Nomi Non Puri
+
+- **Nome Non Puro:** Contiene al proprio interno informazioni esplicite sulla locazione o collocazione fisica dell'oggetto.
+    - _Esempio:_ L'**URL Web** (`[suspicious link removed]`).
+    - _Vantaggi e Svantaggi:_ Si risolve molto rapidamente perché l'indirizzo è già cablato nel nome, ma **si rompe appena la risorsa viene spostata** (origine del tipico `Error 404 - Not Found`).
+- **Nome Puro:** È totalmente slegato da dove l'oggetto risiede.
+    - _Esempio:_ Il codice **DOI** (Digital Object Identifier) per le pubblicazioni scientifiche3.
+    - _Vantaggi e Svantaggi:_ Richiede un passaggio di risoluzione aggiuntivo per localizzare la risorsa, ma **sopravvive in modo trasparente a qualsiasi migrazione o spostamento** della risorsa stessa.
+
+---
+
+#### 2. Livelli di Astrazione: Nomi, Indirizzi e Route
+
+La localizzazione e l'interazione con le risorse distribuite si articola su tre livelli concettuali distinti:
+
+![[schema_nome_indirizzo_route.jpg]]
+
+1. **Nome (Logico o Identificatore):** Specifica **QUALE** oggetto si intende riferire. Di norma è **statico** nel tempo.
+2. **Indirizzo (Access Point):** Specifica **DOVE** l'oggetto risiede in un dato momento. Il legame (_binding_) nome $\rightarrow$ indirizzo è dinamico e mutevole nel tempo (es. tramite il TTL del DNS).
+3. **Route (Percorso di Rete):** Specifica **COME** raggiungere fisicamente quell'indirizzo attraverso la topologia di rete. È quasi costantemente **dinamica** a causa dei protocolli di instradamento.
+
+>[!tip] Le Due Funzioni di Corrispondenza (Mapping)
+>
+>- **Servizi di Nomi (Name Services):** Mappano i **Nomi in Indirizzi**.
+>- **Protocolli di Routing:** Mappano gli **Indirizzi in Route** di inoltro.
+
+![[livelli_naming_mapping_architettura.jpg]]
+
+---
+
+#### 3. Caso di Studio Reale: Risoluzione Completa di un URL
+
+La complessità del naming in Internet risiede nella coesistenza di molteplici livelli e sistemi eterogenei sovrapposti:
+
+![[risoluzione_completa_url_architettura.jpg]]
+
+1. **Risoluzione Hostname** $\rightarrow$ **IP:** Il browser estrae `www.ing.unife.it` e interroga il **DNS**, ottenendo l'indirizzo IP `89.39.225.50`.
+2. **Risoluzione IP** $\rightarrow$ **MAC (Livello Data Link):** Il protocollo **ARP** traduce l'indirizzo IP nell'indirizzo fisico di scheda di rete (`3:ad:67:df:ed:3e`) per instradare i frame Ethernet locali.
+3. **Risoluzione Porta** $\rightarrow$ **Processo:** Giunto sull'host, la porta `8080` indirizza i segmenti TCP alla **socket** del processo servitore Web (avente ad esempio `PID=1234`).
+4. **Risoluzione Percorso** $\rightarrow$ **File Fisico:** Il Web Server delega al **File System** del sistema operativo host la risoluzione del percorso `/esempio/prova.html` fino al blocco disco del file.
+
+---
+
+#### 4. Tassonomia degli Spazi dei Nomi (Name Space)
+
+Uno **spazio dei nomi** è l'insieme di tutti i nomi sintatticamente validi per un dato tipo di risorsa.
+
+![[tassonomia_spazi_dei_nomi.jpg]]
+
+| Tipologia di Spazio          | Struttura del Nome                                                                                                    | Come si Risolve l'Indirizzo                                                                                                                                                                                                                         | Esempi Pratici                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Piatto (Flat)**            | **Nessuna struttura:** il nome è una stringa opaca di bit o caratteri senza indizi sulla posizione.                   | **Meccanismi ausiliari esterni:** <br>1. _Broadcast/Multicast (ARP)_: inondazione su rete locale. <br>2. _Home-Based (Mobile IP)_: agente fisso che traccia il _care-of address_. <br>3. _DHT (Distributed Hash Table)_: funzioni hash in reti P2P. | PID dei processi Unix (`1224`, `77777`), chiavi hash P2P, indirizzi MAC.           |
+| **Gerarchico (Strutturato)** | **Albero a partizioni e contesti:** la struttura del nome guida la sequenza dei passi di risoluzione.                 | Il client naviga l'albero delegando la ricerca ai server dei vari sotto-alberi (sfrutta la semantica del nome).                                                                                                                                     | **DNS (Domain Name System)**, percorsi del File System Unix (`/usr/bin/python`).   |
+| **Descrittivo (Attributi)**  | **Collezione di coppie** **(chiave = valore):** non esiste un singolo nome rigido ma una descrizione delle proprietà. | **Non si risolve, si cerca (Query):** si interroga un servizio di directory che valuta le condizioni e può restituire zero, una o più entità.                                                                                                       | Servizi di Directory **LDAP**, standard **OSI X.500**, Microsoft Active Directory. |
+
+>[!important] Pagine Bianche vs Pagine Gialle
+>
+>- **Servizio di Nomi = Pagine Bianche:** Si conosce a priori il nome dell'entità e si vogliono recuperare i suoi attributi (in primis l'indirizzo IP)9.
+>- **Servizio di Directory = Pagine Gialle:** Non si conosce il nome; si specifica ciò che serve (_«dove si trova una stampante a colori al secondo piano?»_) e il servizio restituisce i nomi e le posizioni degli oggetti corrispondenti9.
+
+---
+
+#### 5. Il Principio di Scalabilità dei Servizi di Nomi
+
+Perché il DNS è riuscito a scalare a livello planetario su miliardi di dispositivi11? La risposta risiede nell'**enorme asimmetria tra letture e scritture**1127:
+
+$$\mathbf{Risoluzioni\ (Letture)} \ggg \mathbf{Registrazioni\ /\ Modifiche\ (Scritture)}$$
+
+- Un nome di dominio viene registrato o modificato una volta ogni svariati mesi o anni.
+- Quello stesso nome viene risolto **milioni di volte al secondo** da utenti in tutto il mondo.
+
+Questa asimmetria abilita tre scelte ingegneristiche fondamentali:
+
+1. **Replicazione aggressiva a basso costo:** Se le scritture sono quasi nulle, allineare e sincronizzare repliche secondarie costa pochissimo carico di rete.
+2. **Caching capillare e distribuito:** I record possono essere salvati in memoria cache ovunque (browser, librerie resolver del SO, router domestici, server di zona) con percentuali di successo (_hit rate_) elevatissime.
+3. **Consistenza Debole (Eventual Consistency):** Si rinuncia alla coerenza immediata. Quando un binding cambia, per un certo tempo continuerà a circolare il vecchio valore. Il parametro **TTL (Time-To-Live)** specifica per quanti secondi l'informazione può essere considerata valida in cache.
+
+---
+
+#### 6. Architettura del Domain Name System (DNS)
+
+Storicamente, la corrispondenza tra nomi logici e indirizzi IP risiedeva in un unico file statico centralizzato (`/etc/hosts`). Con la crescita della rete questo schema è collassato per l'impossibilità di distribuire copie a ogni variazione e arbitrare centralmente le collisioni. Il DNS (RFC 1034) ha introdotto un **albero gerarchico basato sul principio della delega amministrativa**.
+
+#### Nomi di DNS Gerarchici
+
+Si trova all'inizio del paragrafo **6. Architettura del Domain Name System (DNS)** (e richiamato nella tassonomia degli spazi dei nomi al punto 4).
+
+- **La struttura logica:** Lo spazio dei nomi del DNS è organizzato come un **albero invertito** a contesti e partizioni gerarchiche, con la radice convenzionalmente indicata con un punto (`.`).
+- **Composizione del nome:** I nodi dell'albero possiedono un'etichetta alfanumerica (fino a 63 caratteri per etichetta). Il nome di dominio completo (**FQDN - Fully Qualified Domain Name**) si legge dal basso verso l'alto (dalla foglia alla radice), separando i livelli con punti (es. `cesare.ing.unife.it.`).
+- **Livelli dell'albero:**
+    - **Root (Radice):** Indicata con `.`
+    - **Top-Level Domains (TLD):** Primo livello sotto la radice, distinti in generici (`.com`, `.org`, `.edu`) e geografici/nazionali (`.it`, `.de`, `.uk`).
+    - **Second-Level Domains:** Domini registrati da organizzazioni o atenei (es. `unife.it`).
+    - **Sottodomini:** Ulteriori partizioni interne gestite autonomamente dall'organizzazione (es. `ing.unife.it`, `dmi.unife.it`).
+
+#### Organizzazione dei Server DNS
+
+Si trova nel sotto-paragrafo **"Domini vs Zone"** della Sezione 6 e nella Sezione 8 (**Modalità di Risoluzione: Iterativa vs Ricorsiva**).
+
+L'organizzazione dei server si basa su due pilastri: **la distinzione tra dominio e zona** e **la gerarchia dei ruoli**:
+
+##### A. Il Principio della Zona e della Delega
+
+- Un **dominio** è un concetto logico (l'intero sotto-albero); la **zona** è l'unità reale di amministrazione e memorizzazione.
+- I server appartengono alle **zone**: un server di zona detiene l'**autorità** (_Authority_) per i record di quella specifica porzione dell'albero. Se un dominio si divide in sotto-zone (come `ing.unife.it`), la zona genitore (`unife.it`) **delega** l'autorità inserendo nei propri archivi i record `NS` che puntano ai server della sotto-zona.
+
+##### B. Ruoli e Tipologie dei Server DNS
+
+1. **Server Autorevoli Primari (Master):**
+
+- Custodiscono il file di zona originale e modificabile (copia master in lettura e scrittura).
+
+2. **Server Autorevoli Secondari (Slave):**
+
+- Repliche in sola lettura della zona che sincronizzano periodicamente i record dal primario (_Zone Transfer_). Devono risiedere su reti e router fisicamente indipendenti per garantire tolleranza ai guasti e alta disponibilità.
+
+3. **Root Name Server:**
+
+- 13 identità logiche globali (`a.root-servers.net` fino a `m.root-servers.net`, replicate capillarmente tramite indirizzamento _Anycast_) che conoscono i server autorevoli di tutti i TLD mondiali.
+
+4. **Server TLD (Top-Level Domain):**
+
+- Gestiscono i registri di primo livello (es. i server di `.it` o `.com`) e indirizzano verso i server autorevoli dei domini di secondo livello.
+
+5. **Local DNS Server (Resolver Locale / Caching Server):**
+
+- Non possiede autorità sui domini esterni, ma si trova vicino ai client (nel router domestico, nel campus universitario o presso l'ISP). Prende in carico le richieste ricorsive dei client, esegue le query iterative verso il mondo esterno e mantiene una **cache** locale con il rispettivo TTL per velocizzare gli accessi futuri.
+#### Domini vs Zone
+
+- **Dominio:** Un sotto-albero concettuale dello spazio dei nomi gerarchico (un nodo con tutto ciò che sta sotto, es. `unife.it` che racchiude `ing.unife.it` e `dmi.unife.it`)13.
+- **Zona (L'Unità di Amministrazione):** L'insieme di nodi e record che un singolo gestore controlla ed amministra direttamente, per cui risponde con **autorità**. Uno stesso dominio può essere suddiviso in più zone autonome.
+- 
+![[gerarchia_domini_zone_dns.jpg]]
+
+>[!note] I Server Appartengono alle Zone, Non ai Domini Un dominio non possiede server: è la **zona** che dispone di server dedicati. Ogni zona dispone obbligatoriamente di un **Server Autorevole Primario** (che detiene la copia master scrivibile) e di **Server Secondari** (repliche in sola lettura su reti geograficamente disgiunte per tolleranza ai guasti).
+
+
+
+---
+
+#### 7. Struttura del Database DNS: I Resource Records (RR)
+
+Ogni record presente nel database DNS si compone di 5 campi fondamentali: `Nome`, `Time-To-Live (TTL)`, `Classe (IN)`, `Tipo` e `Valore`.
+
+| Tipo Record | Nome Completo        | Descrizione e Significato                                                                | Esempio Reale / Valore                              |
+| ----------- | -------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **A**       | _IPv4 Address_       | Associa un nome host al suo indirizzo IPv4 a 32 bit.                                     | `star.cs.vu.nl. A 130.37.24.6`                      |
+| **AAAA**    | _IPv6 Address_       | Associa un nome host al suo indirizzo IPv6 a 128 bit.                                    | `[suspicious link removed]. AAAA 2001:db8::1`       |
+| **NS**      | _Name Server_        | Dichiara il server autorevole per la zona considerata.                                   | `cs.vu.nl. NS solo.cs.vu.nl.`                       |
+| **CNAME**   | _Canonical Name_     | Definisce un **alias** che rimanda a un altro nome ufficiale.                            | `www.cs.vu.nl. CNAME soling.cs.vu.nl.`              |
+| **MX**      | _Mail Exchange_      | Specifica il server di posta del dominio con la relativa **priorità**.                   | `gmail.com. MX 5 gmail-smtp-in.l.google.com.`       |
+| **SRV**     | _Service Location_   | Pubblica la posizione di un servizio indicando **priorità, peso, porta e host**.         | `_sip._tcp.unife.it. SRV 10 60 5060 sip1.unife.it.` |
+| **PTR**     | _Pointer_            | Risoluzione inversa: mappa un indirizzo IP nel rispettivo nome logico.                   | `6.24.37.130.in-addr.arpa. PTR star.cs.vu.nl.`      |
+| **SOA**     | _Start of Authority_ | Parametri di gestione della zona (serial number, intervalli di refresh, TTL di default). | `star.cs.vu.nl. hostmaster.cs.vu.nl. ...`           |
+
+#### Esempi Pratici di Gestione Avanzata (MX e SRV)
+
+>[!example] Esempio 1: Priorità e Tolleranza ai Guasti nei Record MX Interrogando i record di posta con il comando shell `dig gmail.com MX`, il DNS restituisce una lista di server ordinati per priorità numerica:
+>
+>- `5 gmail-smtp-in.l.google.com.`
+>- `10 alt1.gmail-smtp-in.l.google.com.`
+>- `20 alt2.gmail-smtp-in.l.google.com.`
+>
+Il client contatta prima il server a **priorità numerica più bassa (5)**. Se questo non risponde o è in crash, scala automaticamente su quelli a priorità 10 e 20 (ridondanza fisica). Inoltre, il record MX punta a un **nome logico e non a un IP diretto**: in questo modo il gestore può cambiare l'infrastruttura di macchine aggiornando solo i record `A`, senza invalidare le cache mondiali dei record MX.
+
+>[!example] Esempio 2: Bilanciamento di Carico nei Record SRV Il record `SRV` struttura il proprio valore in: `priorità`, `peso`, `porta` e `host`:
+>```
+_sip._tcp.unife.it. SRV 10 60 5060 sip1.unife.it.
+_sip._tcp.unife.it. SRV 10 40 5060 sip2.unife.it.
+_sip._tcp.unife.it. SRV 20  0 5060 sip-riserva.unife.it.
+>```
+>- **Priorità 10:** I primi due host operano a pari livello21. Il client ripartisce le richieste tra loro in proporzione al **peso (60% su** **sip1** **e 40% su** **sip2****)**.
+>- **Priorità 20:** `sip-riserva` viene interpellato unicamente se entrambi i server di livello 10 sono fuori servizio.
+>- **Porta 5060:** Il client riceve la porta di ascolto direttamente dal DNS, senza doverla conoscere a priori nel codice.
+
+---
+
+#### 8. Modalità di Risoluzione: Iterativa vs Ricorsiva
+
+Quando il componente locale del client (**resolver**) invoca la risoluzione di un nome, sono previste due modalità architetturali:
+
+1. **Risoluzione Ricorsiva:**
+    - Il client interroga il server DNS locale; quest'ultimo si assume l'onere di risolvere completamente il nome, contattando a sua volta gli altri server fino a recapitare al client la risposta finale (o un codice di errore).
+    - _Vantaggi e Svantaggi:_ Client estremamente leggero e semplice, ma **enorme carico di memoria e socket aperte sui server di alto livello**.
+2. **Risoluzione Iterativa:**
+    - Il server interrogato risponde fornendo la risposta diretta oppure il **miglior suggerimento** (_referral_), ossia l'indirizzo del name server successivo più competente a cui girare la domanda.
+    - È il chiamante a dover compiere passo dopo passo l'intera trafila di richieste.
+
+![[risoluzione_dns_iterativa_vs_ricorsiva.jpg]]
+
+La Soluzione Reale Adottata in Internet (Server-Controlled)
+
+Nella realtà di Internet si adotta una **soluzione ibrida di compromesso**:
+
+- **Tratto Client** $\rightarrow$ **Local Resolver (Ricorsivo):** Il client invoca in modo ricorsivo il proprio DNS locale (es. `dns.unife.it` o il router aziendale), demandandogli il lavoro.
+- **Tratto Local Resolver** $\rightarrow$ **Mondo Esterno (Iterativo Server-Controlled):** I server radice e di primo livello TLD non offrono la ricorsione per motivi di protezione e scalabilità. Il server DNS locale esegue autonomamente le interrogazioni iterative verso la radice, il TLD e infine il server autorevole, memorizzando in cache tutti i passaggi intermedi a beneficio di tutti i client della rete locale.
+
+>[!example] Tracciamento Reale: Da `cesare.ing.unife.it` a `www.berkeley.edu` Eseguibile da terminale con il comando:
+>
+>```
+dig +trace www.berkeley.edu
+>```
+>
+>1. **Passo 1 (Ricorsivo):** Il client `cesare.ing.unife.it` chiede `www.berkeley.edu A?` al server locale `dns.unife.it`.
+>2. **Passo 2 (Iterativo):** `dns.unife.it` contatta uno dei **Root Server (****.****)**, che risponde: _«Non conosco l'host, rivolgiti ai server della zona_ _.edu__»_ (restituisce i relativi record NS).
+>3. **Passo 3 (Iterativo):** `dns.unife.it` contatta il **Server TLD di** **.edu**, che risponde: _«Rivolgiti al server autorevole_ _ns.berkeley.edu__»_.
+>4. **Passo 4 (Iterativo):** `dns.unife.it` contatta `ns.berkeley.edu`, che detiene la zona master e risponde con la risposta autorevole: `www.berkeley.edu A 128.32.x.x`.
+>5. **Passo 5:** `dns.unife.it` memorizza in cache i server di `.edu` e `berkeley.edu` e restituisce l'IP finale al client. _(Una successiva richiesta per un altro host dello stesso dominio, es._ _ftp.berkeley.edu__, salterà direttamente i primi passaggi attingendo dalla cache locale)_
+
+### Directory e Discovery
+
+Un **servizio di nomi** (come il DNS) effettua il percorso dal **nome all'indirizzo**: presuppone che l'utente o il client conosca già a priori l'identificativo esatto della risorsa12. Nel mondo reale, tuttavia, molto spesso **non si conosce il nome** dell'entità, ma se ne conoscono le proprietà desiderate:
+
+- _«Dove trovo una stampante a colori nel Dipartimento di Ingegneria?»_
+- _«Chi sono i docenti del corso di laurea in Ingegneria Informatica?»_
+
+Per rispondere a queste esigenze entrano in gioco due paradigmi distinti ma complementari: i **Servizi di Directory** e i **Meccanismi di Discovery**.
+
+---
+
+#### 1. Servizi di Directory: Cercare per Attributi (Pagine Gialle)
+
+Mentre un nome **denota** una singola entità, un filtro basato su un insieme di attributi la **seleziona**. Per questa ragione la risposta di un'interrogazione a una directory non è mai un singolo valore deterministico: può essere **nessuna, una o molte entità** contemporaneamente.
+
+![[pagine_bianche_vs_pagine_gialle_naming_directory.jpg]]
+
+#### Lo Schema: Il Vocabolario Condiviso
+
+Cercare per attributi presuppone che tutti gli attori etichettino le informazioni con la medesima semantica: se un client filtra per `stanza` e il database registra `ufficio`, la ricerca fallisce pur esistendo la risorsa6. **Accordarsi preventivamente sullo schema** (il dizionario degli attributi ammessi e obbligatori) rappresenta il vero problema ingegneristico di una directory.
+
+#### Il Profilo di Accesso (La Stessa Asimmetria del DNS)
+
+Analogamente al DNS, una directory presenta una marcatissima asimmetria operativa6: $$\mathbf{Moltissime\ Letture} \ggg \mathbf{Pochissime\ Scritture}$$ Una directory aziendale o di ateneo è **ottimizzata per essere letta, replicata capillarmente e posta in cache** locale, non per sostenere transazioni continue ad alta frequenza di scrittura6. Per questo motivo non si impiega un database relazionale convenzionale (SQL), ma una struttura gerarchica dedicata6.
+
+---
+
+#### 2. Il Modello OSI X.500
+
+Definito congiuntamente da ITU e ISO, lo standard **X.500** formalizza una base dati distribuita contenente informazioni sugli oggetti del mondo reale (utenti, computer, servizi, stampanti) leggibile da chiunque ma modificabile solo da soggetti autorizzati.
+
+#### Struttura dei Dati e Terminologia
+
+- **DIB (Directory Information Base):** L'intera base dati distribuita.
+- **DIT (Directory Information Tree):** L'albero gerarchico dei dati. Ciascun nodo rappresenta una voce (_entry_) costituita da un insieme di coppie `attributo = valore`.
+- **DN (Distinguished Name):** Il cammino completo che parte dalla radice e giunge alla voce foglia7more_horiz. Si scrive convenzionalmente dal basso verso l'alto (dalla foglia alla radice), separando i livelli con virgole:
+
+```
+cn=F. Jones, ou=Sales, o=ABC Ltd, c=AU
+```
+
+_(dove_ _c_ _= Country,_ _o_ _= Organization,_ _ou_ _= Organizational Unit,_ _cn_ _= Common Name,_ _sn_ _= Surname)_.
+
+>[!tip] Differenza Decisiva tra DNS e X.500 / LDAP Nel **DNS**, ogni etichetta del cammino (`www`, `ing`, `unife`, `it`) è una stringa opaca non interpretata semanticamente dal sistema di risoluzione8. In **X.500 / LDAP**, ogni singolo passo lungo l'albero è esplicitamente una **coppia attributo-valore strutturata** (`ou=Ingegneria`, `c=IT`) validata contro lo schema di sistema.
+
+#### Architettura Distribuita: DUA e DSA
+
+L'infrastruttura si divide tra due componenti fondamentali:
+
+- **DUA (Directory User Agent):** Il client applicativo che formula la richiesta.
+- **DSA (Directory Service Agent):** Il server che gestisce e memorizza una porzione dell'albero. La DIB è **partizionata** su più server DSA indipendenti; i sotto-alberi si replicano e si mantengono in cache con lo stesso schema a zone e deleghe del DNS.
+
+Le Operazioni Fondamentali: Read vs Search
+
+1. **read:** Il client fornisce il _Distinguished Name_ esatto (`dn`) e riceve tutti i suoi attributi (si comporta esattamente come un servizio di nomi: una domanda, al più una risposta).
+2. **search:** È l'operazione distintiva. Richiede tre parametri:
+    - **Base:** Il punto di partenza nell'albero da cui iniziare l'esplorazione (es. `ou=Ingegneria, o=Unife, c=IT`).
+    - **Ampiezza (Scope):** La profondità di ricerca (_solo la voce base_, _i figli diretti di primo livello_, oppure _l'intero sottoalbero_).
+    - **Filtro:** L'espressione logica booleana sugli attributi con operatore prefisso:
+        - `(sn=Stefanelli)`: trova tutti gli utenti con cognome Stefanelli.
+        - `(&(objectClass=person)(ou=Ingegneria)(roomNumber=2A))`: trova chi occupa la stanza 2A nel dipartimento di Ingegneria.
+
+---
+
+#### 3. LDAP (Lightweight Directory Access Protocol)
+
+Nato nel 1993 per consentire a client TCP/IP leggeri di interrogare server X.500 senza dover implementare la complessa e pesante pila protocollare OSI, **LDAP ha letteralmente soppiantato X.500**13. Oggi i server LDAP sono diventati la directory stessa.
+
+![[evoluzione_x500_vs_ldap.jpg]]
+
+- **Cosa ha ereditato:** L'albero gerarchico (DIT), il concetto di _Distinguished Name_ (`dn`) e lo schema degli attributi.
+- **Cosa ha semplificato:** Ha unificato `read` e `search` in un'unica primitiva, ha adottato direttamente lo stack **TCP/IP** e una codifica dei messaggi estremamente snella.
+- **Il Punto di Saldatura con il DNS:** Lo schema X.500 richiedeva un'autorità centrale mondiale per assegnare i nomi nazionali (`c=IT, o=Unife`), che non è mai nata10. LDAP ha risolto il problema agganciando l'albero al DNS tramite l'attributo **dc** **(Domain Component)**:
+
+```
+dc=unife, dc=it  <====>  unife.it
+```
+
+##### Esempio Reale di Voce LDAP
+
+```
+dn: uid=cstefanelli, ou=people, dc=unife, dc=it
+objectClass: inetOrgPerson
+cn: Cesare Stefanelli
+sn: Stefanelli
+uid: cstefanelli
+mail: cesare.stefanelli@unife.it
+ou: Dipartimento di Ingegneria
+telephoneNumber: +39 0532 974092
+```
+
+- La prima riga è il **nome distintivo (****dn****)**; tutte le successive sono **attributi**910.
+- **objectClass:** Dichiara il tipo strutturale della voce (es. `inetOrgPerson`), vincolando quali attributi siano obbligatori e quali facoltativi secondo lo schema condiviso.
+- Un singolo attributo può essere **multivalore** (es. due numeri di telefono o due indirizzi email).
+
+>[!example] Come Trovare il Server LDAP? L'Integrazione con i Record SRV del DNS Un client non ha bisogno di conoscere l'IP del server LDAP: interroga il DNS richiedendo il record di servizio `_ldap._tcp.unife.it`. In questo modo il DNS dice **dove risiede il servizio**, mentre la directory risponde **per attributi**. È la base di **Microsoft Active Directory**: un portatile appena avviato trova i domain controller cercando via DNS i record `_ldap._tcp` e `_kerberos._tcp` del proprio dominio, ricevendo le priorità e i pesi ponderati.
+
+---
+
+#### 4. Il Problema del Discovery: Quando Non Si Sa a Chi Chiedere
+
+Una directory presuppone che **si conosca già l'indirizzo a cui inviare le query** (l'IP del server LDAP). Nel contesto mobile moderno, un dispositivo portatile entra in un ambiente estraneo (una nuova rete Wi-Fi) e deve stampare o proiettare uno schermo: **non sa quali dispositivi esistano, come si chiamino, né quale server gestisca la rete**.
+
+>[!important] La Regola Aurea del Discovery Quando non si sa a chi chiedere, **si chiede a tutti: una domanda in multicast/broadcast sulla rete locale**. Il discovery **non è locale per scelta progettuale, è locale perché le trasmissioni in broadcast/multicast non scalano su scala geografica** oltre i router di confine.
+
+| Proprietà Chiave        | Servizio di Directory (es. LDAP)                            | Servizio di Discovery (es. mDNS, DNS-SD)                                           |
+| ----------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Come si trova**       | Il client ne conosce l'indirizzo IP/DNS (Unicast).          | Il client non conosce nessuno: interroga in **multicast** locale.                  |
+| **Ambito di Rete**      | Intera organizzazione o campus.                             | **Rete locale (singolo segmento LAN / dominio di broadcast)**.                     |
+| **Natura del Dato**     | Valido ovunque, muta di rado (persone, ruoli, credenziali). | Valido **qui ed ora** (servizi raggiungibili in questo istante).                   |
+| **Gestione delle Voci** | Un server dedicato inserisce, cancella e modifica le voci.  | Nessuna cancellazione esplicita: **la registrazione scade da sola tramite lease**. |
+
+![[confronto_directory_vs_discovery.jpg]]
+
+---
+
+#### 5. Architetture di Discovery: Con Registro vs Senza Registro
+
+Con Registro (Es. Jini, SLP con DA):
+1. Client cerca il Registro in Multicast
+2. Servizio si annuncia al Registro
+3. Client interroga il Registro via TCP
+
+Senza Registro (Es. mDNS / DNS-SD, SLP senza DA):
+1. Client invia la DOMANDA STESSA in MULTICAST
+2. Rispondono DIRETTAMENTE le istanze attive
+3. Nessun server centrale: pura autonomia
+
+![[discovery_con_registro_vs_senza_registro.jpg]]
+
+#### A. Discovery con Registro (Lookup Service)
+
+1. I servizi (es. una stampante di rete) contattano il **Registro Locale** e vi depositano il proprio annuncio con gli attributi di servizio.
+2. Il client, appena collegato alla rete, invia **un solo multicast iniziale** per individuare l'indirizzo IP del Registro.
+3. Ottenuto l'indirizzo, il client cessa l'uso del multicast e interroga il registro tramite normali connessioni unicast.
+
+#### Il Meccanismo del Lease: Il Silenzio Diventa un'Informazione
+
+In un ambiente distribuito mobile, un dispositivo portatile o una stampante vengono spenti o scollegati all'improvviso: **nessuno saluta prima di andarsene** inviando un messaggio esplicito di de-registrazione. 
+
+La soluzione architetturale consiste nell'introdurre il **Lease (affitto a termine)**:
+- La registrazione ha una scadenza prefissata concessa dal registro.
+- Per rimanere visibile, il servizio deve rinnovare periodicamente il proprio lease prima del termine.
+- **Se un servizio si spegne o si guasta, smette di rinnovare: il silenzio diventa un'informazione oggettiva e la registrazione scade da sola**.
+- _Legame con la tolleranza ai guasti:_ Non potendo distinguere un nodo morto da uno lento, il lease rende il problema innocuo fissando a priori per quanti secondi si è disposti a mantenere una voce stantia (_stale_).
+
+>[!example] Jini e il Fallimento di UDDI
+>
+>- **Jini (Sun Microsystems):** Il modello più puro con registro e lease (introdotto da Ken Arnold nel 1999). Invece di un semplice indirizzo IP, Jini scaricava dinamicamente nel client il codice Java (stub/proxy) dell'oggetto per interagire direttamente con la risorsa. È stato ritirato nel 2022 perché richiedeva una JVM ovunque e un server sempre attivo, ma ha lasciato al mondo il concetto di _lease_.
+>- **UDDI (Universal Description, Discovery and Integration):** Promosso da IBM, Microsoft e SAP per creare un _registro globale mondiale dei Web Service_. **È fallito ed è stato chiuso nel 2005**: portando la discovery su scala mondiale si perdevano la _località_ (bisognava sapere a priori che UDDI esisteva, trasformandolo in una directory) e l'_automatismo_ (le voci venivano compilate a mano dagli amministratori). Non vince il sistema più completo e ambizioso, ma quello più economico da adottare.
+
+#### B. Discovery Senza Registro (Peer-to-Peer Locale)
+
+L'architettura alternativa elimina del tutto il registro centrale:
+
+- Non c'è alcun componente da installare, configurare o manutenere.
+- La domanda stessa viene inviata in **multicast a tutti i nodi del segmento di rete**.
+- **Risponde chi si riconosce nella domanda:** ciascun dispositivo è autorevole per se stesso.
+- L'elenco finale delle risposte si compone dinamicamente in memoria al momento della richiesta; poiché i dispositivi rispondono in modo asincrono e indipendente, **nessuno può stabilire con certezza quando le risposte siano terminate**.
+- **Il compromesso ingegneristico:** Si paga il costo di un pacchetto multicast per ogni singola ricerca effettuata, ma si guadagna l'assenza totale di infrastruttura.
+
+>[!note] SLP (Service Location Protocol - RFC 2608) Lo standard IETF **SLP** supporta nativamente entrambe le architetture tramite tre ruoli:
+>
+>- **UA (User Agent):** Il client che cerca.
+>- **SA (Service Agent):** Chi eroga il servizio.
+>- **DA (Directory Agent):** Il registro centralizzato opzionale. Se nella LAN è presente un DA, il protocollo funziona _con registro_; se il DA non risponde, ripiega automaticamente sulla modalità _senza registro_ tramite interrogazioni dirette tra UA e SA.
+
+---
+
+#### 6. mDNS e DNS-SD: Lo Standard che Ha Vinto
+
+La soluzione dominante odierna (alla base di Apple Bonjour e Linux Avahi) non ha inventato protocolli complessi: ha preso i messaggi e i record del DNS e li ha trasposti su una rete locale distribuita senza server.
+
+#### mDNS (Multicast DNS - RFC 6762)
+
+- **Toglie il server DNS, ma non toglie il nome:** serve quando **si conosce già il nome** dell'host ma non si dispone di un server.
+- Riservato al dominio speciale **.local**.
+- L'interrogazione viene inviata all'indirizzo multicast `224.0.0.251` sulla porta UDP:
+
+```
+dig @224.0.0.251 -p 5353 MacBook-Air-5.local A
+```
+
+La domanda raggiunge tutta la LAN; risponde unicamente la macchina che si riconosce in quel nome (`MacBook-Air-5.local. 120 IN A 192.168.1.47`)30. Il valore di **TTL (120 secondi)** funge esattamente da **lease locale**.
+
+#### DNS-SD (DNS Service Discovery - RFC 6763)
+
+Chi entra in una stanza non conosce il nome del laptop altrui: cerca un servizio generico (es. _«una stampante IPP»_). DNS-SD struttura le interrogazioni concatenando **tre livelli gerarchici di record DNS standard**:
+
+1. Record PTR ===> Mappa il tipo di servizio nelle istanze attive presenti in rete.
+2. Record SRV ===> Risolve l'istanza scelta nell'Hostname e nella Porta di ascolto.
+3. Record TXT ===> Restituisce gli attributi descrittivi (chiave=valore) della risorsa. 
+4. (Record A) ===> Risolve l'Hostname nell'Indirizzo IP tramite mDNS.
+
+![[risoluzione_dnssd_mdns_record.jpg]]
+
+| Livello Record     | Nome del Record Richiesto              | Valore Restituito          | Significato Operativo                                                        |
+| ------------------ | -------------------------------------- | -------------------------- | ---------------------------------------------------------------------------- |
+| **PTR**            | `_ipp._tcp.local`                      | `Stampante Segreteria`     | **Scoperta delle Istanze:** elenca chi offre la stampa IPP sulla LAN.        |
+| **SRV**            | `Stampante Segreteria._ipp._tcp.local` | `hp-seg.local` porta `631` | **Punto di Accesso:** indica quale macchina contattare e su quale porta TCP. |
+| **TXT**            | `Stampante Segreteria._ipp._tcp.local` | `Color=T Duplex=T`         | **Attributi del Servizio:** descrive le proprietà fisiche della periferica.  |
+| **A** _(via mDNS)_ | `hp-seg.local`                         | `192.168.1.47`             | **Risoluzione Finale dell'IP**.                                              |
+
+#### Ispezione Reale da Terminale
+
+Su macOS (`dns-sd`) o Linux (`avahi-browse`) è possibile toccare con mano il protocollo:
+
+- **Navigare i servizi presenti:**
+
+```
+dns-sd -B _ipp._tcp local.
+```
+
+Restituisce le risposte generate autonomamente da ciascuna stampante accesa nella LAN. Il comando **non termina mai spontaneamente**, poiché non esistendo un catalogo centrale nessuno può certificare che le risposte siano finite.
+
+- **Risolvere i dettagli di una stampante:**
+
+```
+dns-sd -L "Stampante Segreteria" _ipp._tcp local.
+```
+
+Interroga i record `SRV` e `TXT` dell'istanza selezionata, estraendo porta, parametri fronte-retro e supporto al colore.
+
+---
+
