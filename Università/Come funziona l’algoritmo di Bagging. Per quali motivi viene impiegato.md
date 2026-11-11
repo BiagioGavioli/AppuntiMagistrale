@@ -1,0 +1,5 @@
+Gli algoritmi di *Bagging* (Bootstrap Aggregating) sono una *categoria di metodi di ensamble* che utilizzano più modelli semplici durante l'apprendimento.
+Il funzionamento prevede di *dividere il dataset in sample* chiamati Bootstrap sui quali addestrare in maniera indipendente ciascun modello semplice, (es. alberi decisionali).
+Ad ogni modello viene *assegnato un punteggio* sulla base degli errori che commette e al termine dell'addestramento dopo una fase di *voting si sceglie il modello più performante* come definitivo.
+Gli algoritmi algoritmi di Bagging sono generalmente più performanti e  più robusti dei modelli semplici ma a discapito del costo e della complessità computazionale.
+Le tecniche di Bagging come Random Forest sono dette *variance-reduction* quindi efficaci quando si vuole ridurre la varianza di un modello.

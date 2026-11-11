@@ -1,0 +1,4 @@
+*Random Forest* è un algoritmo di apprendimento basato su alberi decisionali che fa parte dei *modelli di ensemble*, ovvero una categoria di modelli che combinano assieme più modelli semplici per ottenerne uno complessivamente più performante.
+In particolare RF appartiene ai modelli di *Bootstrap Aggregating*, che *dividono il dataset in sample chiamati Bootstrap* sui quali vengono addestrati i modelli semplici in maniera indipendente l'uno dall'altro. 
+Al termine dell'addestramento avviene una fase di *voting* in cui viene scelto il modello più performante come definitivo.
+Random Forest è un algoritmo di tipo *variance-reduction*, è robusto ed efficace, tuttavia risulta più costoso e complesso rispetto ai modelli tradizionali.

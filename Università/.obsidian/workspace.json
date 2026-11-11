@@ -45,12 +45,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Sistemi Distribuiti.md",
+                "file": "Machine Learning Obs Niko/aaa -Domande Esame.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Sistemi Distribuiti"
+              "title": "aaa -Domande Esame"
             }
           }
         ],
@@ -116,7 +116,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "f50de44d5fb14b6c",
@@ -222,13 +223,36 @@
       "bases:Crea nuova Base": false
     }
   },
-  "active": "65db45da01c37855",
+  "active": "4855c07c69bd077d",
   "lastOpenFiles": [
+    "Spiega il concetto di funzioni kernel e come vengono utilizzate negli SVM per classificare dati non linearmente separabili.md",
+    "Machine Learning Obs Niko/aaa -Domande Esame.md",
+    "Dare la definizione di regola associativa e fornire un esempio reale. Descrivere il problema di scoperta delle regole associative.md",
+    "Cosa sono le regole di associazione e come vengono utilizzate nel data mining.md",
+    "Descrivi il clustering k-means e spiega come funziona l’algoritmo.md",
+    "Cos’è la curse of dimensionality relativamente a k-NN. Quali soluzioni vengono adottate.md",
+    "Cosa sono le Support Vector Machine e come funzionano.md",
+    "Cosa sono gli ensemble di modelli e come migliorano le prestazioni predittive.md",
+    "Cos’è la cross-validation e perché è importante.md",
+    "Descrivere l’algoritmo di tree induction.md",
+    "Descrivi il clustering gerarchico e spiega come funziona l’algoritmo.md",
+    "Descrivi GMM e spiega come funziona l’algoritmo.md",
+    "Cosa sono le metriche di performance e come vengono utilizzate per valutare i modelli.md",
+    "Descrivere l’algoritmo Find-S e come trova un’ipotesi massimamente specifica.md",
+    "Cos’è il KDD. Dare la definizione presente in letteratura, spiegare tutti i termini e descrivere le fasi del processo.md",
+    "Qual è lo scopo di k-means. Qual è la formula della funzione obiettivo. Come si scelgono i centri iniziali.md",
+    "Qual è lo scopo dell’algoritmo k-NN. Quali funzioni target utilizza nel caso base e nelle estensioni.md",
+    "Machine Learning Obs Niko/Cos’è e a cosa serve l’AUC ROC.md",
+    "Descrivere l’algoritmo di apprendimento di una Random Forest.md",
+    "Dare la definizione di varianza.md",
+    "Dare le definizioni di ipotesi, funzione di loss, apprendimento, modello e inferenza.md",
+    "Come funziona l’algoritmo di Bagging. Per quali motivi viene impiegato.md",
+    "Machine Learning Obs Niko/Cos’è l’entropia e come viene utilizzata negli alberi decisionali.md",
+    "Machine Learning Obs Niko/Disegnare e spiegare ROC-AUC per un modello con performance perfette, pessime, random guess e buone.md",
+    "Machine Learning Obs Niko/Dare la definizione di clustering, clustering predittivo, clustering descrittivo e distance-based clustering.md",
+    "Machine Learning Obs Niko/Quali formule descrivono i modelli a regressione lineare, logistica e polinomiale.md",
     "Immagini Sistemi Distribuiti/evoluzione_x500_vs_ldap.jpg",
     "Immagini Sistemi Distribuiti/pagine_bianche_vs_pagine_gialle_naming_directory.jpg",
-    "Machine Learning e Data Mining.md",
-    "Sistemi Distribuiti.md",
-    "Sicurezza dei sistemi informatici.md",
     "Immagini Sistemi Distribuiti/tassonomia_fallimenti_server.jpg",
     "Immagini Sistemi Distribuiti/modelli_processo_ambiente_locale_globale_v2.jpg",
     "Immagini Sistemi Distribuiti/livelli_naming_mapping_architettura.jpg",
@@ -238,19 +262,11 @@
     "Immagini Sistemi Distribuiti/risoluzione_dnssd_mdns_record.jpg",
     "Immagini Sistemi Distribuiti/confronto_directory_vs_discovery.jpg",
     "Immagini Sistemi Distribuiti/discovery_con_registro_vs_senza_registro.jpg",
-    "Immagini Sistemi Distribuiti/gerarchia_domini_zone_dns.jpg",
     "7. Paradigmi di Comunicazione (pdf, 2x1) 1.pdf",
-    "Machine Learning Obs Niko/aaa -Domande Esame.md",
-    "Machine Learning Obs Niko/Domanda 1.md",
-    "Machine Learning Obs Niko/Domanda 24.md",
-    "Machine Learning Obs Niko/Domanda 30.md",
-    "APPUNTI PARZIALI IA/APPUNTI.md",
     "APPUNTI PARZIALI IA",
-    "Intelligenza Artificiale.md",
     "Senza nome.base",
     "Immagini Machine Learning e Data Mining",
     "Senza nome.canvas",
-    "Immagini Sistemi Distribuiti",
-    "Benvenuto.md"
+    "Immagini Sistemi Distribuiti"
   ]
 }

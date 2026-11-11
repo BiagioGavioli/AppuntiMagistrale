@@ -1,0 +1,3 @@
+La cross-validation è una tecnica utilizzata nell'apprendimento automatico che *divide il dataset in partizioni* e *addestra il modello su ciascuna di esse*, *escludendone una* per il test, questo processo si *ripete iterativamente* finchè tutte le partizioni sono state utilizzate per il test.
+Esistono diverse varianti per la cross-validation tra cui: k-fold, stratified k-fold e leave-one-out cross-validation.
+Questa tecnica è *molto utile* in casi in cui si ha a che fare con *dataset di dimensioni ridotte*, inoltre fornisce una *stima attendibile delle performance* del modello e aiuta a *ridurre il rischio di overfitting*.
