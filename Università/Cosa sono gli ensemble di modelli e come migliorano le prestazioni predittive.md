@@ -1,0 +1,4 @@
+Gli ensemble method sono una categoria di modelli che combinano assieme *più modelli semplici* per ottenere un *modello finale complessivamente più performante*.
+Si possono distinguere in *Bagging* (Bootstrap Aggregating), in cui i modelli semplici vengono addestrati in maniera indipendente l'uno dall'altro e sono considerati *variance-reduction*, es. Random Forest.
+E *Boosting*, in cui i modelli vengono addestrati in serie, con lo scopo di correggere gli errori del modello precedente, sono di tipo *bias-reduction*, es. Adaptive Boosting, Gradient Boosting o Extreme Gradient Boosting.
+In generale i modelli di ensemble sono generalmente più *efficienti*, e *robusti*, tuttavia possono risultare *costosi* e *complessi*.

@@ -1,0 +1,4 @@
+Le *regole associative rappresentano relazioni tra elementi* (itemset) nei dati, sono del tipo $A \to B$ dove $A \cap B = \emptyset$.
+Si basano sull'idea che *eventi che avvengono spesso assieme sono in relazione* tra di loro.
+Le regole vengono scoperte tramite l'*applicazione di algoritmi di data mining* (es. APRIORI), con lo scopo di essere applicate per *ottenere benefici e vantaggi* o *comprendere meglio il problema* che si sta analizzando.
+Ciascuna regola una volta scoperta può essere *valutata* tramite l'utilizzo di metriche come *Support* e *Confidence*, spesso applicate assieme ad una soglia minima di riferimento al di sotto della quale le regole vengono scartate.

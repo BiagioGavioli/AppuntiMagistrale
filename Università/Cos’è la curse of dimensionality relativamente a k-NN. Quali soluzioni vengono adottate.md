@@ -1,0 +1,3 @@
+La maledizione della dimensionalità è una situazione che si genera quando si ha a che fare con dati in uno spazio a *molte dimensioni*, questa condizione fa si che la distanza tra i punti diventi meno significativa perchè con l'aumentare delle dimensioni le distanze tendono ad assomigliarsi.
+Algoritmi come K-NN che di fatto sfruttano la distanza tra i punti nello spazio per la predizione possono soffrire di un *calo delle performance*.
+Per combattere questa condizione si possono applicare tecniche di *dimensionality reduction* come la PCA, oppure applicare dei *pesi* a ciascun punto in modo da penalizzare i punti dati più distanti.

@@ -1,0 +1,4 @@
+Una regola associativa rappresenta la *relazione tra due elementi in un insieme di dati*, è della forma $A \to B$ dove $A \cap B = \emptyset$, e si basano sul principio che e*venti che compaiono spesso assieme sono in relazione tra di loro*.
+$A$ e $B$ si chiamano itemset.
+Un esempio di regola associativa è il seguente: `se un cliente acquista uova e latte allora è probabile che acquisti del pane`.
+La scoperta di regole associative può essere guidata dall'applicazione di *algoritmi di Data Mining come APRIORI*, a seconda dei dati a disposizione e dei risultati che si vogliono ottenere è anche necessario utilizzare delle metriche appropriate come *Support* e *Confidence* per valutare i risultati ottenuti.
