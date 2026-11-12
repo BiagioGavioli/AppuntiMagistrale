@@ -40,21 +40,20 @@
             }
           },
           {
-            "id": "4855c07c69bd077d",
+            "id": "4657e0de00bb9685",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Sistemi Distribuiti.md",
+                "file": "temp.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Sistemi Distribuiti"
+              "title": "temp"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -222,23 +221,23 @@
       "bases:Crea nuova Base": false
     }
   },
-  "active": "65db45da01c37855",
+  "active": "f34d4f1ca3c57973",
   "lastOpenFiles": [
-    "Immagini Sistemi Distribuiti/evoluzione_x500_vs_ldap.jpg",
-    "Immagini Sistemi Distribuiti/pagine_bianche_vs_pagine_gialle_naming_directory.jpg",
-    "Machine Learning e Data Mining.md",
+    "temp.md",
+    "Immagini Sistemi Distribuiti/forme_middleware_libreria_broker_sidecar.jpg",
+    "Immagini Sistemi Distribuiti/rpc_passi_chiamata_architettura.jpg",
+    "Immagini Sistemi Distribuiti/tipi_di_middleware_comunicazione.jpg",
     "Sistemi Distribuiti.md",
+    "Immagini Sistemi Distribuiti/architettura_mom_code_messaggi_broker.jpg",
+    "Immagini Sistemi Distribuiti/disaccoppiamento_spaziale_temporale_comunicazione_indiretta.jpg",
+    "Immagini Sistemi Distribuiti/rpc_modelli_sincronizzazione_confronto.jpg",
+    "Immagini Sistemi Distribuiti/architettura_rpc_client_server_passi.jpg",
+    "Immagini Sistemi Distribuiti/confronto_coda_mom_vs_log_kafka.jpg",
+    "Immagini Sistemi Distribuiti/rpc_forme_di_sincronizzazione.jpg",
+    "Immagini Sistemi Distribuiti/all_reduce_ai_training_gpu.jpg",
+    "Machine Learning e Data Mining.md",
     "Sicurezza dei sistemi informatici.md",
-    "Immagini Sistemi Distribuiti/tassonomia_fallimenti_server.jpg",
-    "Immagini Sistemi Distribuiti/modelli_processo_ambiente_locale_globale_v2.jpg",
-    "Immagini Sistemi Distribuiti/livelli_naming_mapping_architettura.jpg",
     "7. Paradigmi di Comunicazione (pdf, 2x1).pdf",
-    "Immagini Sistemi Distribuiti/buffer_playout_jitter_streaming.jpg",
-    "Immagini Sistemi Distribuiti/tipologie_di_server_tassonomia 1.jpg",
-    "Immagini Sistemi Distribuiti/risoluzione_dnssd_mdns_record.jpg",
-    "Immagini Sistemi Distribuiti/confronto_directory_vs_discovery.jpg",
-    "Immagini Sistemi Distribuiti/discovery_con_registro_vs_senza_registro.jpg",
-    "Immagini Sistemi Distribuiti/gerarchia_domini_zone_dns.jpg",
     "7. Paradigmi di Comunicazione (pdf, 2x1) 1.pdf",
     "Machine Learning Obs Niko/aaa -Domande Esame.md",
     "Machine Learning Obs Niko/Domanda 1.md",
