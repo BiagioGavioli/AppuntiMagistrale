@@ -1407,7 +1407,7 @@ Definito congiuntamente da ITU e ISO, lo standard **X.500** formalizza una base 
 
 - **DIB (Directory Information Base):** L'intera base dati distribuita.
 - **DIT (Directory Information Tree):** L'albero gerarchico dei dati. Ciascun nodo rappresenta una voce (_entry_) costituita da un insieme di coppie `attributo = valore`.
-- **DN (Distinguished Name):** Il cammino completo che parte dalla radice e giunge alla voce foglia7more_horiz. Si scrive convenzionalmente dal basso verso l'alto (dalla foglia alla radice), separando i livelli con virgole:
+- **DN (Distinguished Name):** Il cammino completo che parte dalla radice e giunge alla voce foglia. Si scrive convenzionalmente dal basso verso l'alto (dalla foglia alla radice), separando i livelli con virgole:
 
 ```
 cn=F. Jones, ou=Sales, o=ABC Ltd, c=AU
@@ -1597,3 +1597,493 @@ Interroga i record `SRV` e `TXT` dell'istanza selezionata, estraendo porta, para
 
 ---
 
+### Comunicazione, Routing e Rappresentazione dei Dati
+
+Dopo aver analizzato i paradigmi di comunicazione ad alto livello applicativo (Socket, RPC/RMI, Messaggistica), la domanda architetturale di fondo diventa: **come vengono effettivamente instradati e consegnati i messaggi dal sistema di comunicazione sottostante?** Inoltre, una volta che i bit giungono a destinazione attraverso la rete, **come fanno due macchine con architetture hardware ed endianness differenti a interpretare correttamente le medesime strutture dati?**
+
+---
+
+#### 1. I Tre Livelli: Nomi, Indirizzi e Route
+
+La consegna dei messaggi si articola attraverso una catena di mappature che collega l'astrazione applicativa all'infrastruttura di rete fisica:
+
+![[mapping_nome_indirizzo_route_dispensa11.jpg]]
+
+1. **Nome:** Identifica univocamente l'entità logica astratta (es. URL o hostname).
+2. **Indirizzo:** È orientato alla comunicazione e specifica l'access point o la collocazione logica (es. indirizzo IP). Come per i nomi, gli indirizzi possono essere _piatti o partizionati_, _statici o dinamici_, _individuali o di gruppo (multicast)_.
+3. **Route (e Routing):** È il cammino effettivo composto da una sequenza di nodi e router intermedi necessari per far pervenire il pacchetto dalla sorgente al destinatario finale.
+
+>[!important] Requisiti di un Buon Algoritmo di Routing Un algoritmo di routing deve garantire contestualmente: **correttezza**, **semplicità**, **robustezza** (tolleranza a guasti di link e variazioni di topologia), **stabilità della soluzione**, **ottimalità** del percorso e **fairness** (equità nell'allocazione delle risorse tra flussi concorrenti).
+
+---
+
+#### 2. Tassonomia e Classificazione del Routing
+
+Le strategie di instradamento si classificano ponendosi tre interrogativi fondamentali7:
+
+| Criterio Guida                      | Categorie Principali                                                     | Funzionamento e Proprietà Chiave                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Chi prende le decisioni?**        | **1. Source Routing** <br>**2. Hop-by-Hop** <br>**3. Broadcast**         | - **Source Routing:** Il mittente specifica nell'header del pacchetto l'intero cammino esatto da percorrere. <br>- **Hop-by-Hop:** La decisione è demandata a ciascun router intermedio, che consulta la propria tabella locale; la sorgente non conosce il percorso globale. <br>- **Broadcast:** Inondazione a pioggia della rete (approccio molto costoso in termini di banda). |
+| **Chi attua le decisioni?**         | **1. Centralizzato** <br>**2. Distribuito** <br>**3. Ibrido/Intermedio** | - **Centralizzato:** Un gestore logico unico calcola e impone le rotte ottimali a tutti i nodi. - **Distribuito:** Non esiste un centro unico di controllo; i router cooperano scambiandosi informazioni di stato.                                                                                                                                                                 |
+| **Quando sono prese le decisioni?** | **1. Statico (Non Adattativo)**<br>**2. Dinamico (Adattativo)**          | - **Statico (Deterministico):** Le tabelle vengono configurate a priori e non cambiano a fronte di variazioni di carico. <br>- **Dinamico (Adattativo):** Le rotte si aggiornano continuamente e si adattano allo stato della rete, al traffico e ai guasti sopraggiunti.                                                                                                          |
+
+![[classificazione_routing_architetture.jpg]]
+
+---
+
+#### 3. I Problemi Fondamentali nel Routing (Patologie di Rete)
+
+Nei sistemi distribuiti reali, i router dispongono di code e memorie tampone (buffer) di dimensioni finite per assorbire i picchi di asincronismo. Quando la velocità di ingresso supera quella di smaltimento, emergono tre patologie critiche:
+
+| Congestione       | Saturazione buffer router   | Soluzioni: drop, choke, quote    |
+| ----------------- | --------------------------- | -------------------------------- |
+| Deadlock (Stallo) | Dipendenza circolare buffer | Blocco totale della propagazione |
+| Livelock          | Loop perpetuo di routing    | Soluzione: decremento TTL        |
+
+![[patologie_routing_congestione_deadlock_livelock.jpg]]
+
+1. **Congestione:** Più flussi indipendenti competono per le stesse risorse di rete saturando i buffer. Soluzioni operative:
+    - _Scarto dei pacchetti (Packet Dropping):_ I pacchetti eccedenti vengono semplicemente eliminati.
+    - _Pacchetti di Choke (Controllo di Flusso a ritroso):_ Notifiche inviate alla sorgente affinché rallenti la trasmissione.
+    - _Numero massimo fisso (Crediti/Quote):_ Tetto prefissato al numero di messaggi circolanti.
+2. **Deadlock (Stallo di Rete):** Si verifica quando si instaura una catena circolare di buffer saturi: ciascun router non può svuotare la propria coda perché il buffer del router successivo è pieno, provocando il blocco totale del flusso. Si contrasta con tecniche di _prevention_, _avoidance_ o _recovery_.
+3. **Livelock:** I pacchetti continuano a viaggiare indefinitamente all'interno di un anello chiuso (routing loop) consumando risorse senza mai giungere a destinazione.
+    - _Soluzione a priori:_ Algoritmi che mantengono traccia dei percorsi per impedire loop di routing.
+    - _Soluzione a posteriori:_ Adozione del campo **TTL (Time-To-Live)** o _Hop Limit_ decrementato a ogni passo; raggiunto lo zero, il pacchetto viene scartato.
+
+---
+
+#### 4. Il Routing in Internet: L'Approccio IP
+
+La rete Internet non è un unico grafo omogeneo, ma una federazione di **sottoreti**, ciascuna delle quali costituisce una distinta "unità di routing".
+
+- **Routing a Due Livelli:** Il protocollo IP si preoccupa di recapitare il pacchetto alla sottorete di destinazione; la consegna finale all'interfaccia dell'host spetta poi alla tecnologia di rete locale (es. ARP ed Ethernet).
+- **Filosofia di Progetto:** Strategie **dinamiche, adattative e distribuite**. I router cooperano tramite protocolli interni senza controllori centralizzati, adottando un'**organizzazione gerarchica** per contenere l'overhead e il numero di partecipanti alla decisione.
+- **Instradamento Hop-by-Hop:** Ogni router esamina l'indirizzo IP di destinazione nell'intestazione e consulta la propria **tabella di routing locale** per scegliere l'interfaccia di uscita (_Next Hop_).
+
+---
+
+#### 5. Algoritmi a Confronto: Distance Vector vs Link State
+
+La determinazione dinamica delle tabelle di routing si articola in due grandi famiglie algoritmiche:
+
+- Distance Vector (Es. RIP):
+	- Parla solo con i router vicini
+	- Invia tutta la tabella nota
+	- Convergenza lenta (problemi di loop)
+- Link State (Es. OSPF):
+	- Invia lo stato dei link a tutta la rete
+	- Solo variazioni (LSA in flooding)
+	- Calcolo locale di Dijkstra
+
+![[distance_vector_link_state_confronto.jpg]]
+
+| Proprietà Architetturale    | Distance Vector (es. RIP - RFC 1058 / RFC 1388)                                                     | Link State (es. OSPF - Open Shortest Path First)                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Ambito di Comunicazione** | Parla **solo con i vicini immediati** adiacenti.                                                    | Comunica in **flooding broadcast con tutti i nodi** dell'area.                                                                |
+| **Informazione Trasmessa**  | Invia l'intero vettore delle distanze stimate (_«Cosa so del mondo»_).                              | Invia solo lo stato dei propri link fisici diretti (_«Chi sono i miei vicini e quanto costano»_).                             |
+| **Visione della Rete**      | Visione ristretta e locale (basata sulla fiducia nei vicini).                                       | **Mappa topologica globale completa** ricostruita in modo identico da ciascun router.                                         |
+| **Velocità di Convergenza** | **Lenta convergenza:** la propagazione a catena dei guasti può generare transitori d'inconsistenza. | **Convergenza rapida e priva di loop:** ogni nodo calcola in proprio l'albero dei cammini minimi con l'algoritmo di Dijkstra. |
+##### Studio di Caso: Distance Vector e Gestione dei Guasti
+
+Consideriamo la topologia reale delle dispense con i router `A, B, C, D, E`:
+
+- Il router **A** è connesso al link 1 (verso B) e al link 3 (verso D).
+- Il router **B** è connesso al link 1 (verso A), al link 2 (verso C) e al link 4 (verso E).
+
+Estratto delle tabelle a regime stabile:
+
+|Destinazione|Next Link da A|Costo da A|Next Link da B|Costo da B|
+|---|---|---|---|---|
+|**A**|_locale_|0|1|1|
+|**B**|1|1|_locale_|0|
+|**C**|1|2|2|1|
+|**D**|3|1|1|2|
+|**E**|1|2|4|1|
+
+>[!example] Cosa Accade in Caso di Guasto (Fault sul Link 4)?
+>
+>1. Il link 4 tra **B ed E si interrompe**.
+>2. Il router B rileva la rottura e imposta immediatamente il costo verso E a **infinito (**$\infty$**)** nella propria tabella.
+>3. Il protocollo RIP propaga l'aggiornamento. Poiché un router più vicino alla destinazione è ritenuto più autorevole, la riga di A verso E (che prima passava per il link 1 basandosi su B) deve essere ricalcolata: **A reindirizzerà il traffico per E attraverso il link 3 (via D ed E con percorso A-D-E)**.
+>4. _Criticità del Distance Vector:_ Durante la fase di riallineamento transitorio, la lenta convergenza può innescare rimbalzi di pacchetti (_counting to infinity_) e perdita temporanea di dati prima della stabilizzazione.
+
+---
+
+#### 6. Rappresentazione dei Dati ed Eterogeneità
+
+Una volta che il routing ha trasportato con successo il flusso di bit a destinazione, sorge il problema dell'**eterogeneità dei sistemi**5. Macchine diverse adottano rappresentazioni interne differenti:
+
+- **Insiemi di Caratteri:** ASCII, EBCDIC, Unicode (UTF-8, UTF-16)5.
+- **Numeri Interi:** Rappresentazione in complemento a 1 o complemento a 2, interi su 16, 32 o 64 bit.
+- **Numeri Reali (Floating Point):** Dimensioni e formati differenti di mantissa ed esponente (standard IEEE 754 vs proprietari).
+- **Endianness (Ordinamento dei Byte in Memoria):**
+    - **Big-Endian (Network Byte Order):** Il byte più significativo (_MSB_) è memorizzato all'indirizzo più basso.
+    - **Little-Endian (x86/ARM):** Il byte meno significativo (_LSB_) è memorizzato all'indirizzo più basso.
+
+```
+  Valore a 32 bit: 0x12345678
+  Indirizzo Memoria:      [ 0x00 ]    [ 0x01 ]    [ 0x02 ]    [ 0x03 ]
+  Big-Endian (Rete):        12          34          56          78
+  Little-Endian (Host):     78          56          34          12
+```
+
+##### Le Due Soluzioni Ingegneristiche al Problema
+
+1. **Conversione Punto-a-Punto (Ricevitore Converte):** Ciascun nodo trasmette nel proprio formato nativo; il ricevitore deve conoscere e convertire da qualsiasi formato sorgente6. Ottimizza le prestazioni se macchine omogenee parlano tra loro, ma richiede $N(N-1) \approx N^2$ routine di conversione complessive.
+2. **Formato Comune Standard (Soluzione Adottata nei Sistemi Distribuiti):** Si fissa uno standard canonico unico613. Chi invia converte da nativo a standard; chi riceve converte da standard a nativo (richiede solo $2N$ conversioni).
+
+---
+
+#### 7. Marshalling, Unmarshalling e Serializzazione
+
+Trasmettere strutture dati complesse in memoria (alberi, grafi, liste concatenate) richiede un'operazione preliminare fondamentale:
+
+>[!important] Marshalling e Appiattimento (Flattening) In memoria locale, una struttura dati complessa è costituita da oggetti e puntatori a indirizzi esadecimali (es. `0x7fff40`). Tali puntatori hanno significato **esclusivamente nello spazio di indirizzamento locale di quel singolo processo**; spediti nudi su un'altra macchina causerebbero un crash immediato (_Segmentation Fault_). Il processo di **Marshalling** esegue il _pointer chasing_ e il **flattening (appiattimento)**, trasformando la rete di puntatori e tipi di dato in una sequenza lineare (_stream continuo di byte_) auto-descrittiva pronta per essere instradata sul canale di rete. Sul lato ricevente, l'operazione inversa di **Unmarshalling** ricostruisce l'albero o la struttura allocando nuovi puntatori validi nella memoria locale del destinatario.
+
+#### Standard di Rappresentazione Storici e Moderni
+
+Nel tempo si sono affermati diversi standard _de jure_ o _de facto_:
+
+- **XDR (External Data Representation - RFC 1832):** Definito da Sun Microsystems per il protocollo RPC/NFS; adotta una codifica binaria basata su allineamenti a multipli di 4 byte e convenzione Big-Endian.
+- **CORBA CDR (Common Data Representation):** Standard binario ad alte prestazioni per invocazioni a oggetti remoti (supporta sia Big che Little Endian con tag descrittivo)13.
+- **Java Serialization:** Meccanismo nativo del runtime Java (usato da Java RMI) che serializza tipi, dati e bytecode di classi.
+- **Formati Testuali Strutturati (Web & Cloud):**
+    - **XML (e SOAP):** Ampiamente usato nei Web Services d'impresa; altamente espressivo ma verboso e pesante da elaborare.
+    - **JSON:** Formato testuale compatto, standard di fatto per le architetture REST, Web 2.0 e microservizi moderni per via dell'immediata integrabilità con i browser e il linguaggio JavaScript.
+
+---
+### Middleware e MPI
+
+Siamo abituati a ragionare a livelli, a partire dallo stack OSI e in TCP/IP (dove i livelli di sessione e presentazione non compaiono come protocolli autonomi). Ma **dove si collocano i servizi di interesse generale**, quelli necessari a moltissime applicazioni eterogenee (autenticazione distribuita, autorizzazione, commit a due fasi, locking, RPC, streaming, multicast)?
+
+- **Non dentro l'applicazione:** andrebbero riprogettati da zero ogni volta; ciascuna applicazione li implementerebbe a modo proprio, impedendo qualsiasi interoperabilità.
+- **Non dentro la rete:** diventerebbero obbligatori per tutti (e tutti ne pagherebbero il costo computazionale e di banda), mentre la rete deve rimanere snella, veloce e focalizzata sul mero inoltro dei pacchetti (_end-to-end principle_).
+
+La risposta architetturale è collocarli in uno strato intermedio: il **Middleware**.
+
+---
+
+1. La Definizione Formale: RFC 2768
+
+La **RFC 2768** fornisce una definizione fondamentale che racchiude tre considerazioni chiave:
+
+>[!quote] Definizione della RFC 2768 _"Generally, in advanced networks,_ **middleware consists of services and other resources located between** _both the applications and the underlying packet forwarding and routing infrastructure, although_ **no consensus currently exists on the precise lines of demarcation** _that would define those domains..._ _The middleware of yesterday (e.g., Domain Name Service, Public Key Infrastructure, and Event Services) may become the fundamental network infrastructure of tomorrow._ _Application environment users and programmers see_ **everything below the API as middleware**_. Networking gurus see_ **anything above IP as middleware**_. Those working between these two extremes see it as somewhere between TCP and the API..."_
+
+##### Le Tre Lezioni Chiave della Definizione
+
+1. **Dov'è il middleware:** Si colloca tra le applicazioni e l'infrastruttura di inoltro e instradamento; **il confine non è rigidamente concordato**.
+2. **Il confine si sposta nel tempo ("Il middleware che funziona scompare"):** Servizi che nel 2000 erano considerati middleware innovativo (come il **DNS**, le **PKI** o i servizi di eventi) oggi sono considerati **infrastruttura di base data per scontata**. Smettono di essere una scelta di progetto e diventano un presupposto.
+3. **Dipende dal punto di vista dell'osservatore:**
+    - Per lo sviluppatore applicativo: **tutto ciò che sta sotto l'API** è middleware.
+    - Per l'ingegnere di rete: **tutto ciò che sta sopra IP** è middleware.
+    - Per chi progetta sistemi distribuiti: è l'insieme di astrazioni compreso tra il livello di trasporto (TCP/UDP) e l'interfaccia applicativa (API).
+
+![[architettura_middleware_livelli_rfc2768.jpg]]
+
+---
+
+#### 2. Funzioni Principali e Requisiti di un Middleware
+
+Un middleware si definisce per i **bisogni che soddisfa** e per i **servizi riusabili che offre** a supporto delle applicazioni distribuite:
+
+##### Le Quattro Funzioni Fondamentali
+
+1. **Nascondere la distribuzione (Trasparenza di Distribuzione):** Rendere trasparente la collocazione fisica e l'allocazione dei componenti in esecuzione su macchine disgiunte.
+2. **Nascondere l'eterogeneità (Trasparenza di Eterogeneità):** Mascherare le differenze tra architetture hardware, sistemi operativi, linguaggi di programmazione e protocolli sottostanti.
+3. **Fornire i principali servizi di base:** Mettere a disposizione un ampio ventaglio di funzioni comuni (naming, sicurezza, transazioni, logging) per massimizzare la produttività ed evitare duplicazioni.
+4. **Fornire interfacce comuni e standard:** Garantire specifiche **complete** (dicono tutto ciò che serve per implementarle) e **neutre** (indipendenti dal singolo vendor o linguaggio), favorendo l'interoperabilità e l'integrazione di componenti _legacy_.
+
+##### Requisiti Funzionali vs Non Funzionali
+
+- **Requisiti Funzionali:** Nomi e risoluzione, modelli di comunicazione (sincrona a richiesta/risposta vs asincrona a messaggi), rappresentazione dei dati (marshalling/unmarshalling), gestione del ciclo di vita delle risorse, e **dichiarazione esplicita della semantica in caso di guasto** (_at-least-once_, _at-most-once_, ecc.).
+- **Requisiti Non Funzionali:** Prestazioni, scalabilità, latenza e overhead (il middleware aggiunge istruzioni a ogni interazione), sicurezza, osservabilità e supporto all'evoluzione delle interfacce (retrocompatibilità tra versioni differenti).
+
+---
+
+#### 3. Dove Risiede Fisicamente il Middleware? Le Tre Forme
+
+La collocazione del codice del middleware incide radicalmente sui vincoli di manutenzione e sull'impatto dei guasti:
+
+| Forma Architetturale                  | Dove Risiede il Codice                                                                              | Esempi Reali                                                            | Impatto del Guasto e della Manutenzione                                                                                                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Libreria (In-Process)**             | Collegata staticamente o dinamicamente **all'interno del processo** applicativo.                    | Socket BSD, **MPI**, stub RPC, gRPC library.                            | **Prezzo:** Per aggiornare il middleware occorre ricompilare o riavviare l'applicazione. Il guasto è isolato al singolo processo.                                                                                                                 |
+| **Broker (Out-of-Process Condiviso)** | Un componente/processo autonomo interposto, **condiviso da tutte le applicazioni**.                 | Message Broker MOM (**RabbitMQ**, **Apache Kafka**, IBM MQ), ORB CORBA. | **Prezzo:** È un componente infrastrutturale separato da amministrare; **se il broker si arresta, si ferma l'intera comunicazione del sistema**.                                                                                                  |
+| **Sidecar (Service Mesh)**            | Un processo proxy dedicato che **affianca ogni singola istanza applicativa** nello stesso host/pod. | **Envoy** (governato dal control plane di **Istio** o Linkerd).         | **Prezzo:** L'applicazione non cambia una riga di codice; il proxy intercetta il traffico, cifra con mTLS, bilancia e ritenta. Per cambiare il middleware basta **aggiornare la configurazione del sidecar** senza toccare il codice applicativo. |
+
+![[forme_middleware_libreria_broker_sidecar.jpg]]
+
+---
+
+#### 4. Tassonomia dei Middleware in Base al Paradigma di Comunicazione
+
+I middleware si classificano primariamente in base alla **forma di comunicazione** che offrono alle applicazioni:
+
+![[tipi_di_middleware_comunicazione.jpg]]
+
+1. **Scambio Diretto di Messaggi:** Socket BSD (modello transiente e punto-a-punto su TCP/UDP) e **MPI** (per supercalcolo ed elaborazione scientifica parallela).
+2. **Invocazione Remota di Procedure e Oggetti:** Il chiamante invoca un metodo come se fosse locale; il middleware maschera la rete tramite stub/skeleton (RPC, gRPC, Java RMI, CORBA).
+3. **Comunicazione Indiretta e Asincrona:** Disaccoppiamento spaziale e temporale mediante code persistenti o canali publish/subscribe (Message-Oriented Middleware come RabbitMQ e Kafka).
+
+---
+
+#### 5. MPI (Message Passing Interface) per il Calcolo ad Alte Prestazioni
+
+Nelle reti geografiche tradizionali, le socket su TCP/IP garantiscono affidabilità e controllo di congestione a fronte di un overhead sensibile. Nel calcolo ad alte prestazioni (**HPC - High Performance Computing**) e nei cluster computazionali, tuttavia, le applicazioni scientifiche richiedono **scambi frequentissimi di dati, coordinamento stretto tra migliaia di nodi, latenza bassissima e overhead minimo**. Per evitare protocolli proprietari nacque uno standard universale: **MPI**.
+
+Caratteristiche dello Standard
+
+- Standard aperto gestito dall'**MPI Forum** (prima specifica nel 1994, fino a **MPI-5.0** nel 2025).
+- Fornisce API standard e portabili principalmente per **C** e **Fortran** (con binding esterni come _mpi4py_ per Python).
+- Implementazioni open-source di riferimento: **Open MPI** e **MPICH**.
+- Modello di comunicazione: **diretta e transiente**.
+
+>[!important] Il Ruolo dei Buffer di Libreria in MPI MPI introduce esplicitamente dei **buffer di libreria** sia nello spazio del processo mittente sia in quello del destinatario. La domanda cardine per il programmatore parallelo è: **«Quando posso considerare riutilizzabile o modificabile il mio buffer applicativo di invio?»** e **«A quale condizione la chiamata ritorna?»** Le primitive di MPI differiscono esattamente per il modo in cui rispondono a questo quesito.
+
+![[buffer_memoria_mpi_send_recv.jpg]]
+
+---
+
+#### 6. Matrice delle Primitive di Invio Punto-a-Punto in MPI
+
+Le 8 varianti di `send` in MPI scaturiscono dalla combinazione di due scelte ortogonali:
+
+1. **Modalità di Ritorno:** **Bloccante** (ritorna solo quando la condizione di sicurezza è soddisfatta) vs **Non Bloccante** (ritorna immediatamente, prefisso **I** per _Immediate_, restituendo un `request handle` monitorabile con `MPI_Wait` o `MPI_Test`).
+2. **Modalità di Trasferimento:** Standard (_Generic_), Sincrona (_Synchronous_), Bufferizzata (_Buffered_), o Pronta (_Ready_).
+
+| Modalità di Invio           | Primitiva Bloccante | Primitiva Non Bloccante | Condizione di Sblocco / Significato Operativo                                                                                                                                                                                                                    |
+| --------------------------- | ------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Standard (Generic)**      | `MPI_Send`          | `MPI_Isend`             | Si sblocca quando il buffer applicativo può essere riusato (il dato è stato copiato in un buffer MPI o è già in transito). **La scelta è demandata all'implementazione**: tipicamente asincrona/bufferizzata per messaggi piccoli, sincrona per messaggi grandi. |
+| **Sincrona (Synchronous)**  | `MPI_Ssend`         | `MPI_Issend`            | **Sincronizzazione stretta:** ritorna solo quando la ricezione sull'altro capo è stata effettivamente avviata (`rendez-vous`).                                                                                                                                   |
+| **Bufferizzata (Buffered)** | `MPI_Bsend`         | `MPI_Ibsend`            | Il mittente alloca esplicitamente una memoria di libreria con `MPI_Buffer_attach`; la chiamata ritorna non appena il dato è copiato in tale buffer locale. È pienamente **asincrona**.                                                                           |
+| **Pronta (Ready)**          | `MPI_Rsend`         | `MPI_Irsend`            | Può essere chiamata **solo se il ricevente ha già eseguito la corrispondente receive**. Permette al protocollo sottostante di saltare l'handshake risparmiando latenza (se il ricevente non è pronto, il comportamento è indefinito o genera errore).            |
+
+##### Primitive di Ricezione
+
+- **MPI_Recv:** Ricezione bloccante; sospende il processo finché un messaggio corrispondente non è stato completamente depositato nel buffer applicativo.
+- **MPI_Irecv:** Ricezione non bloccante; registra la richiesta e ritorna all'istante, permettendo di sovrapporre il calcolo al trasferimento di rete. Il completamento effettivo si attende con `MPI_Wait` o si interroga con `MPI_Test`.
+- **MPI_Iprobe:** Ispezione non bloccante; controlla se ci sono messaggi in arrivo senza estrarli.
+
+---
+
+#### 7. Operazioni Collettive e il Caso Moderno dell'Addestramento AI
+
+Accanto alle comunicazioni punto-a-punto tra coppie di processi, MPI offre un insieme fondamentale di **operazioni collettive**, che coinvolgono simultaneamente tutti i processi appartenenti a un gruppo (_Communicator_, come `MPI_COMM_WORLD`):
+
+| Operazione Collettiva | Nome Funzione   | Meccanismo Operativo                                                                                                                                                                          |
+| --------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Broadcast**         | `MPI_Bcast`     | Un singolo processo radice (_root_) invia la medesima copia di un dato a **tutti i processi del gruppo**.                                                                                     |
+| **Scatter**           | `MPI_Scatter`   | Il processo radice divide un array in partizioni distinte e ne distribuisce **una porzione diversa a ciascun processo**.                                                                      |
+| **Gather**            | `MPI_Gather`    | Operazione inversa: il processo radice raccoglie i singoli blocchi calcolati da tutti i processi assemblandoli in un unico vettore ordinato.                                                  |
+| **Reduce**            | `MPI_Reduce`    | Raccoglie i dati da tutti i processi, li combina mediante un'operazione associativa e commutativa (es. somma, massimo, prodotto) e deposita il risultato finale **solo sul processo radice**. |
+| **All-Reduce**        | `MPI_Allreduce` | Esegue la riduzione logico-aritmetica combinando i contributi di tutti, ma distribuisce il **risultato finale a tutti i processi del gruppo**.                                                |
+| **Barriera**          | `MPI_Barrier`   | Sincronizzazione globale temporale: nessun processo può superare la barriera finché tutti i nodi non l'hanno raggiunta.                                                                       |
+
+![[operazioni_collettive_mpi_ai_training.jpg]]
+
+---
+
+#### 8. L'HPC Incontra l'Intelligenza Artificiale: Addestramento di Grandi Modelli (LLM)
+
+Oggi il principale campo di applicazione su scala planetaria delle operazioni collettive è l'**addestramento distribuito dei Large Language Models (LLM)** e delle reti neurali profonde:
+
+![[all_reduce_ai_training_gpu.jpg]]
+
+1. **Parallelismo Dati:** Un dataset enorme viene suddiviso tra migliaia di acceleratori grafici (GPU).
+2. Ciascuna GPU esegue la propagazione in avanti (_forward pass_) e all'indietro (_backpropagation_) calcolando i propri **gradienti locali** rispetto a un sottoinsieme di dati4.
+3. Tramite una primitiva collettiva di **All-Reduce**, i gradienti vengono sommati e mediati ad altissima velocità su tutta la rete di interconnessione (InfiniBand/RoCE), consentendo a tutte le GPU di aggiornare i pesi del modello in modo identico e coerente prima del passo successivo.
+4. **Implementazioni Moderne:** **NCCL** (_NVIDIA Collective Communications Library_) implementa lo stesso modello algoritmico di MPI, ottimizzandolo a livello hardware per comunicazioni dirette memoria-memoria (NVLink/InfiniBand) all'interno di framework come **PyTorch**.
+
+##### Il Cambio di Paradigma sulla Tolleranza ai Guasti
+
+Storicamente, i cluster MPI non implementavano tolleranza ai guasti interna: l'assunto era che la rete locale fosse ultra-affidabile e che la priorità assoluta fossero le prestazioni pure (se un nodo moriva, l'intero job computazionale veniva interrotto e rilanciato). 
+Con l'esplosione dei cluster per l'addestramento dell'Intelligenza Artificiale, questo approccio non è più sostenibile:
+
+- La probabilità che **almeno un nodo fallisca cresce esponenzialmente con il numero** $N$ **di macchine**.
+
+>[!example] Caso di Studio Reale: L'Addestramento di LLaMA 3 (Meta) Per addestrare il modello **LLaMA 3**, Meta ha impiegato **16.384 GPU per 54 giorni continuativi**:
+>
+>- Si sono verificate **419 interruzioni inattese** (guasti hardware, memorie HBM corrotte, cadute di link di rete), pari a una media di **un guasto ogni 3 ore circa**.
+>- Il lavoro non è andato perso grazie a un'infrastruttura massiva di **checkpointing periodico e ripartenze automatiche del cluster**, preservando oltre il **90% di tempo di calcolo utile effettivo**.
+>- **Conclusione ingegneristica:** Nei moderni cluster distribuiti, _il guasto non è più un'eccezione remota da ignorare, ma un evento ordinario che il sistema deve saper gestire continuativamente_.
+
+# **RPC e Indirect Communication**
+
+I modelli di comunicazione a scambio esplicito di messaggi (come le socket BSD) operano a un **livello di astrazione molto basso**. Caricano l'intero onere sul programmatore: definire i protocolli a livello applicativo, costruire manualmente i pacchetti, superare le differenze di rappresentazione dei dati (endianness) e gestire i canali di connessione. Per superare queste complessità emergono due grandi famiglie architetturali di middleware:
+
+1. **Remote Procedure Call (RPC):** Far sembrare un'invocazione di rete una comune chiamata a funzione locale.
+2. **Indirect Communication (Comunicazione Indiretta):** Disaccoppiare le entità comunicanti nello spazio e nel tempo mediante intermediari.
+
+---
+
+### **1. Remote Procedure Call (RPC): Principi Fondamentali**
+
+Tutti i linguaggi di programmazione imperativi e orientati agli oggetti possiedono il concetto nativo di **chiamata a procedura o funzione**. L'obiettivo cardine di RPC è **uniformare la programmazione distribuita a quella locale**, mascherando i dettagli di basso livello della rete.
+
+> [!important] L'Origine Storica: Birrell e Nelson (1984) L'idea formale e la prima implementazione completa si devono a **Andrew Birrell e Bruce Nelson** (Xerox PARC, 1984). Introdussero i concetti fondamentali di **stub** e di **binding** dinamico su cui si fondano tutti i middleware RPC moderni.
+
+#### **I Passi di una Chiamata RPC**
+
+In una chiamata RPC, i parametri dell'invocazione viaggiano impacchettati in un messaggio di **richiesta** e il valore di ritorno in un messaggio di **risposta**:
+
+![[architettura_rpc_client_server_passi.jpg]]
+
+1. **Passo 1 (Chiamata locale):** Il processo client invoca localmente la procedura (es. `k = add(i, j)`) credendo di chiamare una funzione ordinaria.
+2. **Passo 2 (Marshalling):** Il **Client Stub** intercetta la chiamata, raccoglie i parametri, converte i formati dati e li impacchetta in un messaggio binario auto-descrittivo.
+3. **Passo 3 (Trasmissione):** Il sistema operativo del client trasmette il pacchetto attraverso la rete verso l'host remoto.
+4. **Passo 4 (Ricezione):** Il sistema operativo del server riceve il pacchetto e lo consegna al **Server Stub** (o _Skeleton_) in ascolto.
+5. **Passo 5 (Unmarshalling):** Il Server Stub estrae i parametri dal messaggio, riconvertendoli nelle strutture dati native della macchina server.
+6. **Passo 6 (Esecuzione reale):** Lo stub del server effettua una vera chiamata locale alla funzione `add()` implementata dal processo server, raccoglie il valore calcolato e ripercorre l'intera trafila a ritroso per restituire il risultato `k` al client.
+
+> [!tip] IDL (Interface Definition Language) Gli stub del client e del server **non si scrivono a mano**: vengono generati automaticamente da un compilatore apposito a partire da un file di testo che descrive l'interfaccia, scritto in un **Interface Definition Language (IDL)**.
+
+![[rpc_passi_chiamata_architettura.jpg]]
+
+---
+
+### **2. Le Differenze Invalicabili tra Chiamata Locale e Remota**
+
+Nonostante l'astrazione, una chiamata remota **non potrà mai essere identica a una chiamata locale**. 
+Esistono profonde differenze semantiche:
+
+| Dimensione Critica              | Chiamata a Procedura Locale                                                                                         | Chiamata RPC Remota                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Spazio di Memoria**           | I parametri possono essere passati **per riferimento (puntatori)** condividendo la memoria comune dello stack/heap. | **Spazi di indirizzamento disgiunti**: i puntatori non hanno senso; il passaggio deve avvenire **per valore (copia fisica dei dati)**.                   |
+| **Latenza di Esecuzione**       | Ordine dei **nanosecondi** (accesso diretto a registri e cache CPU).                                                | Ordine da **centinaia di microsecondi a millisecondi**: da **1.000 a 1.000.000 di volte più lenta** a causa della rete.                                  |
+| **Concorrenza e Ciclo di Vita** | Chiamante e procedura appartengono allo stesso processo; condividono la medesima sorte.                             | I processi hanno vita separata su macchine eterogenee; il server esegue in **piena concorrenza** servendo più client simultaneamente.                    |
+| **Tipologia di Guasto**         | **Tutto o niente:** o la procedura calcola il risultato, oppure l'intero processo crasha.                           | **Guasto parziale:** la rete può perdere la richiesta o la risposta; il server può morire a metà calcolo creando **processi orfani** e stati incoerenti. |
+
+#### **Il Dibattito Storico: «A Note on Distributed Computing» (1994)**
+
+Nel 1994 Waldo, Wyant, Wollrath e Kendall (Sun Microsystems Laboratories) pubblicarono un articolo celebre contestando alla radice l'illusione di RPC:
+
+> *«Gli oggetti che interagiscono in un sistema distribuito devono essere trattati in modi intrinsecamente differenti rispetto a quelli che condividono un unico spazio di memoria.»*
+
+Nascondere la rete non la elimina: **la rende invisibile finché il sistema è piccolo e ingestibile appena cresce**. Per questo i moderni framework RPC (come **gRPC**) hanno smesso di nascondere la rete: richiedono di specificare una **scadenza temporale esplicita (** **deadline** **)** per ogni chiamata e restituiscono codici di errore nativi di rete come `UNAVAILABLE` o `DEADLINE_EXCEEDED`.
+
+---
+
+### **3. Sincronizzazione in RPC: Le Quattro Forme**
+
+A seconda di **cosa attende il client**, i modelli di sincronizzazione RPC si classificano in quattro varianti operative:
+
+![[rpc_modelli_sincronizzazione_confronto.jpg]]
+
+| Forma di Sincronizzazione       | Che Cosa Attende il Client                                                       | Comportamento Operativo                                                                                                                                     | Scenario Ideale                                                                                           |
+| ------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **1. RPC Sincrona**             | **La risposta finale del server**.                                               | È la sincronizzazione più estesa. Il thread chiamante rimane **completamente bloccato** per l'intera durata del transito e dell'elaborazione remota.        | Operazioni in cui il risultato serve immediatamente per proseguire. Poco efficiente se la latenza è alta. |
+| **2. Sincrona con la Consegna** | **La conferma di ricezione (ACK)** da parte del server.                          | Il client si sblocca non appena il server ha accettato il messaggio, senza attendere che la procedura termini il calcolo.                                   | Operazioni senza valore di ritorno che richiedono garanzia di presa in carico.                            |
+| **3. Sincrona Differita**       | **La presa in carico immediata**, ricevendo un token (**Future** o **Promise**). | Il thread del client prosegue subito; il risultato finale verrà raccolto in un secondo momento tramite **polling**, **callback** o costrutti `async/await`. | Operazioni a lunga durata computazionale o per lanciare molte chiamate parallele.                         |
+| **4. RPC Asincrona (One-Way)**  | **Nulla** (nemmeno la consegna).                                                 | Il client effettua una trasmissione _"fire-and-forget"_; non vi è alcun blocco né conferma di recapito.                                                     | Notifiche ad alta frequenza, telemetria e log dove la perdita occasionale è tollerabile.                  |
+
+![[rpc_forme_di_sincronizzazione.jpg]]
+
+---
+
+### **4. Panorama dei Middleware RPC: Dal Passato al Presente**
+
+L'evoluzione dei middleware RPC riflette il passaggio dai grandi sistemi monolitici ai microservizi nel cloud:
+
+| Middleware            | Origine e Specifiche                         | Formato Dati e Trasporto                                    | Ambiti di Utilizzo Oggi                                                                                                                     |
+| --------------------- | -------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ONC RPC (Sun RPC)** | Sun Microsystems, anni '80 (RFC 5531).       | Codifica binaria **XDR** su protocolli UDP o TCP.           | Base storica del file system distribuito **NFS** e di NIS.                                                                                  |
+| **DCE RPC / MS-RPC**  | Open Software Foundation (1990) / Microsoft. | Codifica binaria **NDR** su TCP/UDP.                        | Cuore del networking Windows: **Active Directory**, DCOM, SMB.                                                                              |
+| **Java RMI**          | Sun Microsystems (1997).                     | Serializzazione nativa di oggetti Java su stream TCP.       | Comunicazione tra JVM eterogenee (orientata a oggetti).                                                                                     |
+| **CORBA**             | Object Management Group - OMG (1991).        | Protocollo binario **IIOP** su TCP; neutrale tramite IDL.   | Sistemi critici legacy, apparati bancari e telecomunicazioni.                                                                               |
+| **gRPC**              | Google (2015, open source).                  | **Protocol Buffers (Protobuf)** su canale **HTTP/2**.       | **Standard dominante nel Cloud, Kubernetes, Microservizi e backend moderni**.                                                               |
+| **JSON-RPC 2.0**      | Specifiche aperte (2010).                    | Payload testuale **JSON** su qualsiasi canale di trasporto. | Protocollo **LSP** (Language Server Protocol) negli editor di codice, integrazioni Web3 e assistenti AI (**MCP - Model Context Protocol**). |
+
+---
+
+### **5. Comunicazione Indiretta (Indirect Communication)**
+
+Mentre RPC richiede uno **stretto accoppiamento** (client e server devono essere attivi contemporaneamente e conoscersi reciprocamente tramite un'interfaccia pattuita), la **comunicazione indiretta** interpone un componente terzo:
+
+![[disaccoppiamento_spaziale_temporale_comunicazione_indiretta.jpg]]
+
+- **Disaccoppiamento Spaziale:** Il mittente deposita il messaggio verso un gruppo, un topic o una coda; non conosce quanti o quali destinatari lo riceveranno. Richiede un livello intermedio che **instrada**.
+- **Disaccoppiamento Temporale:** Il mittente può spedire un dato e terminare la propria esecuzione; il destinatario può accendersi ore dopo e prelevarlo intatto. Richiede un livello intermedio che **memorizza in modo persistente**.
+
+> [!quote] Il Teorema Fondamentale dell'Informatica sull'Indirezione Celebre massima attribuita a **David Wheeler** e diffusa da Butler Lampson: *«Tutti i problemi dell'informatica possono essere risolti con un ulteriore livello di indirezione... eccetto il problema di avere troppi livelli di indirezione.»* A cui fa da corollario sul piano dell'efficienza: *«Non c'è problema di prestazioni che non possa essere risolto eliminando un livello di indirezione.»* Ogni livello apporta flessibilità architetturale ma **costa latenza, risorse di memoria e un componente in più soggetto a guasti**.
+
+---
+
+### **6. Le Famiglie di Comunicazione Indiretta**
+
+#### **A. Group Communication (Multicast di Gruppo)**
+
+Permette di recapitare un messaggio a un **gruppo di processi** identificato da un unico indirizzo o nome logico, senza che il mittente conosca la composizione del gruppo:
+
+- **Gestione dei Gruppi:** Servizi per creare/distruggere gruppi, gestire il _join_ e il _leave_ dinamico dei membri e notificarne le variazioni.
+- **Gestione dei Guasti:** Rilevamento continuo del crash o dell'irraggiungibilità dei membri.
+- **Ordinamento dei Messaggi (** **Ordered Multicast** **):** FIFO (ordine sorgente), causale, o **Total Order Multicast (Ordinamento Totale)**. L'ordinamento totale è formalmente equivalente al problema del **consenso distribuito**, alla base di sistemi come **ZooKeeper** ed **etcd**.
+- _Piattaforme di riferimento:_ JGroups, Spread Toolkit, Isis.
+
+#### **B. Sistemi Publish / Subscribe**
+
+Modello intrinsecamente **1 a N** basato su due ruoli distinti:
+
+- **Publisher:** Generano e pubblicano eventi senza indirizzarli a nodi specifici.
+- **Subscriber:** Registrano manifestazioni di interesse (**sottoscrizioni**).
+- Il middleware valuta gli eventi in arrivo e li recapita a tutti i sottoscrittori compatibili.
+
+La sottoscrizione si distingue in:
+
+1. **Per Argomento (** **Topic-based** **):** Il messaggio viene inviato a un canale nominato gerarchicamente (es. `meteo/ferrara`). È lo schema adottato da **MQTT** (il protocollo principe dell'IoT) e Google Cloud Pub/Sub.
+2. **Per Contenuto (** **Content-based** **):** La sottoscrizione esprime un predicato booleano sui dati dell'evento (es. `temperatura &gt; 30 AND citta == 'Ferrara'`). Estremamente espressivo ma computazionalmente più oneroso da valutare per il broker.
+
+---
+
+### **7. Message-Oriented Middleware (MOM) e Code di Messaggi**
+
+I **Message-Oriented Middleware (MOM)** nascono storicamente secondo uno schema punto-a-punto (**1 a 1**), basato sul **modello Produttore/Consumatore** mediato da una **Coda (Queue)**:
+
+![[architettura_mom_code_messaggi_broker.jpg]]
+
+- **Disaccoppiamento e Persistenza:** Le code poggiano su dischi o database; se il consumatore è spento, i messaggi restano memorizzati.
+- **Tre modalità di prelievo (Receive):**
+    1. _Bloccante:_ Il consumatore si sospende in attesa che un messaggio sia disponibile nella coda.
+    2. _Non bloccante (Poll):_ Interroga la coda e riceve subito il dato oppure un codice di coda vuota.
+    3. _Guidata da eventi (Notify):_ Il broker invoca un callback asincrono verso il consumatore non appena deposita un nuovo messaggio.
+- **Semantica di Consegna e Idempotenza:** I MOM garantiscono tipicamente la consegna **at-least-once**. Se un consumatore crasha dopo aver elaborato un messaggio ma prima di aver inviato la conferma di rimozione (_ACK_), il messaggio verrà riproposto da un altro worker. Il codice del consumatore deve perciò essere **idempotente** o implementare una tabella di deduplicazione.
+
+---
+
+### **8. Cambio di Paradigma: Code Tradizionali vs Log Distribuito (Apache Kafka)**
+
+Negli ultimi anni, l'elaborazione dati su larga scala ha contrapposto il modello tradizionale delle code al modello a **log distribuito di eventi**:
+
+| Dimensione Architetturale     | Code di Messaggi Tradizionali (RabbitMQ, IBM MQ)                                                                 | Log Distribuito di Eventi (Apache Kafka)                                                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ciclo di Vita del Dato**    | **Distruttivo:** Non appena un consumatore preleva e conferma il messaggio, **esso viene eliminato dalla coda**. | **Persistente e Immutabile:** Gli eventi vengono appesi in un log immutabile e **vi rimangono per giorni o mesi**, anche dopo essere stati letti.                       |
+| **Stato di Lettura**          | Mantenuto centralmente dal **Broker**.                                                                           | Mantenuto in modo indipendente dal **Consumatore tramite un indice di lettura (** **Offset** **)**.                                                                     |
+| **Rilettura Storica**         | **Impossibile:** ciò che è consumato scompare per sempre.                                                        | **Nativa:** Più consumatori leggono a velocità diverse; un servizio nuovo può **riavvolgere l'offset a zero** e ricostruire il proprio stato dalla storia degli eventi. |
+| **Scalabilità e Ordinamento** | La coda può diventare un collo di bottiglia per accessi concorrenti.                                             | I topic sono suddivisi in **Partizioni** parallele replicate; **l'ordinamento temporale è garantito rigorosamente solo all'interno della singola partizione**.          |
+| **Ripartizione del Carico**   | Più worker estraggono messaggi dalla stessa coda concorrentemente.                                               | **Consumer Groups:** Le partizioni del topic vengono assegnate in modo esclusivo ai membri del gruppo, realizzando un bilanciamento ad altissimo throughput.            |
+
+![[confronto_coda_mom_vs_log_kafka.jpg]]
+
+---
+
+### **9. Caso di Studio Industriale: IBM MQ**
+
+Introdotto nel 1993, **IBM MQ** rappresenta il punto di riferimento storico per le transazioni mission-critical in ambito bancario e finanziario:
+
+- **Architettura a Queue Manager:** Ciascuna applicazione si interfaccia localmente con un demone **Queue Manager**, demandando ad esso l'instradamento affidabile e la persistenza dei messaggi verso i Queue Manager delle altre macchine.
+- **Integrazione Eterogenea:** Le applicazioni dialogano con il Queue Manager tramite librerie native (MQI), standard aperti (**JMS**, Jakarta Messaging), protocolli IoT (**MQTT**) o interfacce web **REST su HTTP**.
+- **Topologie Distribuite:**
+    - _Hub-and-Spoke:_ Un Queue Manager locale in ciascuna filiale (_branch_), interconnesso a stella verso il Queue Manager centrale della sede istituzionale.
+    - _MQ Cluster:_ Più Queue Manager offrono la medesima coda virtuale, ripartendo i messaggi in ingresso per garantire scalabilità e tolleranza ai guasti.
+
+
+> [!info] Integrazioni di Dettaglio - Dispensa 13
+
+#### A. Binding e Semantiche di Guasto in RPC (Lucido 251) - **Binding Dinamico (`rpcbind`):**
+ 
+  Il client non ha la porta cablata nel codice: interroga il demone `rpcbind` (o `portmapper`) sull'host server per scoprire su quale porta effimera sia registrato il servizio cercato. - **Semantiche dichiarate in caso di guasto:** - `at-least-once`: In caso di mancato ACK, il client ritrasmette la richiesta finché non ottiene risposta. Sicuro solo per operazioni *idempotenti*. - `at-most-once`: Il server riconosce i messaggi duplicati e non riesegue la procedura due volte (essenziale per operazioni con effetti collaterali non idempotenti). 
+  
+#### B. La Quarta Categoria:
+Spazi di Tuple e DSM (Lucido 257) - Accanto a Group Communication, Pub/Sub e MOM, le slide includono i **Sistemi a memoria condivisa distribuita e spazi di tuple** (modello *Linda* / *JavaSpaces*), dove le entità comunicano scambiandosi tuple associative in uno spazio globale condiviso. 
+  
+#### C. Proprietà Avanzate dei MOM e IBM MQ (Lucidi 263, 265, 267) - **Politiche di Coda:**
+Supporto a **code con priorità** e selezione selettiva tramite **filtri su metadati/attributi**. - **Supporto Transazionale e Schema Registry:** I MOM coordinano commit transazionali tra consumo di messaggi e aggiornamento database; usano *Schema Registry* (Avro, Protobuf, JSON Schema) per trasformare i formati dati al volo. - **IBM MQ - Dettagli Architetturali:** - Garantisce la persistenza e il commit solo **tra Queue Manager**, non tra applicazione locale e Queue Manager. - Supporta la semantica di consegna **`exactly-once`**. - **Advanced Message Security:** Cifra e firma i messaggi mantenendoli protetti anche mentre riposano memorizzati nelle code su disco.
