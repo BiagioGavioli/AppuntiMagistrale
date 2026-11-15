@@ -1,199 +1,309 @@
-![[Pasted image 20260922151329.png]]
+### 1. Motivazioni e Ambiti Applicativi
 
-### **I Sistemi Distribuiti: importanti considerazioni**
+Le due motivazioni principali alla base dei sistemi distribuiti sono la **condivisione delle risorse** e il **supporto alla collaborazione tra le persone** (sia per lavoro sia per svago).
 
-Importanti conseguenze e problemi discendono direttamente dalle
-precedenti definizioni:
-- **Concorrenza:** In un qualunque momento moltissime attività (gruppi di processi) possono essere in esecuzione, anche in diverse località, e tentare di accedere a risorse condivise.
-    
-- **Nessun tempo globale:** Non è possibile una perfetta sincronizzazione degli orologi di una moltitudine di macchine in rete.
-    
->[!warning] Attenzione In assenza di limiti temporali noti sui ritardi, un nodo guasto e un nodo o una rete lenti sono indistinguibili dall'esterno.
-    
-- **Fallimenti indipendenti:** Ci sono molte cause di fallimento, tra cui crash di macchine e possibili problemi di rete. Una macchina isolata dalla rete potrebbe peraltro continuare la computazione.
+| Ambito Applicativo                       | Esempi Principali                                                                                    |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Finanza e commercio**                  | eCommerce (Amazon, eBay), pagamenti online, banking e trading.                                       |
+| **Società dell'informazione**            | Web e motori di ricerca (Google), ebook, Wikipedia, social networking (Meta, Instagram).             |
+| **Industrie creative e intrattenimento** | Giochi online (MMOG), streaming di musica e film, contenuti generati dagli utenti (YouTube, TikTok). |
+| **Sanità (Healthcare)**                  | E-Health, cartelle cliniche online, monitoraggio dei pazienti.                                       |
+| **Istruzione (Education)**               | E-learning, ambienti di apprendimento virtuali, didattica a distanza.                                |
+| **Trasporti e logistica**                | Sistemi GPS per il calcolo dei percorsi, servizi cartografici (Google Maps, Earth).                  |
+| **Scienza**                              | Grid HPC come tecnologia abilitante per la collaborazione tra scienziati.                            |
+| **Gestione ambientale**                  | Sensori per il monitoraggio ambientale (terremoti, alluvioni, tsunami).                              |
+| **Industria 4.0 (e 5.0)**                | Tecnologie ICT come innovazione digitale per la manifattura.                                         |
 
-### Importanti considerazioni
+---
 
-##### • Concorrenza.
-  In un qualunque momento moltissime attività (gruppi di processi) possono essere in esecuzione (anche in diverse località) e tentare di accedere a risorse condivise.
-##### • Nessun tempo globale.
-Non è possibile una perfetta sincronizzazione degli orologi di una moltitudine di macchine in rete (Lamport).
-##### • Fallimenti indipendenti.
-Molte cause di fallimento, oltre a crash di macchine, possibili anche problemi di rete. Una macchina isolata dalla rete potrebbe peraltro continuare la computazione ...
+### 2. Centralizzazione, Decentralizzazione e Distribuzione
 
-### Risoluzione Problema Concorrenza
+Confrontando le tre topologie organizzative si distinguono chiaramente i rispettivi vincoli:
 
-Ogni processo Pi definisce e mantiene il proprio tempo logico, un contatore locale Ci (qui C1, C2, C3), inizializzato a 0. Non esiste alcun tempo-contatore globale: 1. prima di ogni evento locale (incluso invio messaggio), Pi fa: Ci := Ci + 1 2. il messaggio inviato porta con sé il valore del contatore del mittente: t = Ci 3. alla ricezione, il destinatario Pj fa: Cj := max(Cj , t) + 1
+- **Sistema centralizzato:** non rappresenta necessariamente una cattiva scelta architetturale, poiché risulta intrinsecamente più semplice da realizzare e da gestire.
+- **Sistema decentralizzato:** le risorse e i processi si trovano **necessariamente** su nodi separati.
+- **Sistema distribuito:** le risorse e i processi sono **sufficientemente** distribuiti su nodi separati.
 
-![[Pasted image 20261002114943.png]]
+![[centralizzato_decentralizzato_distribuito.jpg]]
 
-Proprietà: a → b ⟹ C(a) < C(b). Non vale il contrario: C2 (c)=1 < C1 (b)=2 ma c e b sono concorrenti. Gli orologi di Lamport non garantiscono un ordine totale: per esempio gli eventi a, c, f si sono verificati tutti a un tempo 1. Se fosse necessario indicare un ordine tra i 3 eventi si può usare l’id del processo in aggiunta al contatore, per rompere la “parità”. La regola di ordinamento degli id dei processi deve essere condivisa tra tutti i processi.
-### Middleware
-il middleware (Distributed system layer) è quello strato che ci permette di supportare le operazioni tra il SO e l'applicazione
-Nel middlware ci vanno i servizi che servono a tutte le applicazioni (come si può vedere dall'immagine, può essere condiviso tra varie applicazioni)
-![[Pasted image 20260923155339.png|425]]
-### Obiettivi 
-Principali obiettivi di progetto di un sistema distribuito:
+---
 
-| Condivisione di risorse              | fisiche o logiche, supporto alla collaborazione tra utenti.                                                                                             |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apertura (Open)                      | Un sistema aperto è composto di componenti che possono essere facilmente usati da altri o integrati in altri sistemi.                                   |
-| Trasparenza                          | Facilitare il lavoro degli utenti nascondendo la complessità (astrazione).                                                                              |
-| Scalabilità                          | Un sistema capace di crescere, che si adatta alla crescita                                                                                              |
-| Favorire accessibilità delle risorse | Le risorse remote devono essere accessibili in modo semplice ed efficiente.                                                                             |
-| Garantire sicurezza                  | Garantire sicurezza in tutte le sue forme (autenticazione, autorizzazione, integrità, privacy, disponibilità, paternità (inteso come firma digitale) ). |
-| Supportare mobilità                  | La mobilità, in tutte le sue forme e accezioni, è ormai una caratteristica irrinunciabile. Mobilità di: utenti, terminali, applicazioni.                |
-| Nascondere eterogeneità              | La grande varietà hardware e software non deve impedire la cooperazione e la comunicazione nel sistema.                                                 |
+3. Le Tre Definizioni Classiche di Sistema Distribuito
 
-### Obiettivo "Openness" (Apertura)
+La letteratura propone tre prospettive complementari:
 
-Un sistema aperto (open) è composto da componenti che possono essere facilmente utilizzati da altri, oppure integrati in altri sistemi. Questo favorisce tre concetti chiave: **interoperabilità**, **composizione** ed **estensibilità**.
+1. **Definizione 1 — Tanenbaum, van Steen:** _"Un sistema distribuito è un gruppo di computer autonomi e indipendenti che appare ai propri utenti come un singolo sistema coerente."_
+2. **Definizione 2 — Coulouris, et al.:** _"In a distributed system hardware or software components located at networked computers communicate and coordinate their actions only by passing messages."_ — definizione che tuttavia descrive in generale una rete di calcolatori.
+3. **Definizione 3 — Leslie Lamport:** _"A distributed system is one in which the failure of a computer you didn’t even know existed, can render your own computer unusable."_
 
-Per raggiungere questo obiettivo, si devono definire degli **standard** a cui il sistema aperto fa riferimento. Gli standard specificano la sintassi e la semantica del servizio offerto dal componente.
+---
 
-- **IDL (Interface Definition Language):** Viene utilizzato per la specifica dell'interfaccia del servizio. Permette di avere una specifica di interfaccia completa e **neutrale**, ovvero che non si lega a una specifica tecnologia sottostante.
-    
-- L'uso combinato di standard e IDL porta come risultato finale alla reale **interoperabilità** e **portabilità**.
-    
+### 4. Conseguenze e Problemi Fondamentali
 
-### Obiettivo Trasparenza
+Dalle definizioni precedenti discendono direttamente tre problemi strutturali:
 
-La trasparenza fa sì che un sistema distribuito venga percepito come un **unico sistema di elaborazione**. L'obiettivo è nascondere i vari componenti separati e distribuiti a utenti e programmatori, facilitandone l'uso e la programmazione attraverso l'**astrazione**.
+- **Concorrenza:** in ogni istante moltissime attività (gruppi di processi) possono trovarsi in esecuzione simultanea, anche in località differenti, tentando di accedere a risorse condivise5.
+- **Nessun tempo globale:** non è possibile ottenere una sincronizzazione perfetta degli orologi di una moltitudine di macchine connesse in rete (Lamport).
+- **Fallimenti indipendenti:** oltre al crash delle singole macchine, possono verificarsi guasti di rete; inoltre, una macchina isolata dalla rete può continuare a eseguire la propria computazione localmente5. In assenza di limiti temporali noti sui ritardi di comunicazione, **un nodo guasto e un nodo (o una rete) lento risultano indistinguibili dall'esterno**.
 
-**Varie forme di trasparenza:**
+---
 
-- **Accesso:** l'accesso a risorse locali oppure remote avviene esattamente con le stesse operazioni.
-    
-- **Locazione:** le risorse vengono accedute senza il bisogno di sapere dove si trovino fisicamente.
-    
-- **Concorrenza:** molti processi vengono eseguiti senza interferenze, anche se utilizzano risorse condivise.
-    
-- **Replicazione:** le risorse vengono replicate senza che l'utente ne abbia conoscenza.
-    
-- **Guasti:** si nascondono alcuni guasti per evitare interruzioni visibili all'utente.
-    
-- **Mobilità:** lo spostamento di risorse o utenti avviene senza alterare la fruizione del servizio.
-    
-- **Performance:** è possibile potenziare il sistema per ottenere prestazioni migliori in modo trasparente.
-    
-- **Scalabilità:** il sistema scala all'aumentare del carico senza dover cambiare la struttura e gli algoritmi.
-    
+### 5. L'Assenza di Tempo Globale: Il Caso del Database Replicato
 
-> [!question] Quale grado di trasparenza offrire? È sempre da perseguire? La trasparenza **non** è un valore sempre positivo o da ricercare in modo assoluto. Da valutare caso per caso. In alcuni casi, esporre all'applicazione o all'utente un qualche grado di distribuzione può essere preferibile.
-> 
-> **Casi in cui è meglio NON essere trasparenti:**
-> 
-> - **Servizi location aware:** come trovare amici o risorse a noi vicini.
->     
-> - **Time Zone:** quando dobbiamo interagire con utenti situati in fusi orari differenti.
->     
-> - **Feedback all'utente:** per far capire all'utente cosa sta succedendo e che azioni compiere (per esempio, se un server remoto non risponde per molto tempo è meglio notificarlo piuttosto che far sembrare il programma bloccato).
->
+Per garantire tolleranza ai guasti e bassa latenza ai clienti, un conto corrente con saldo iniziale di **1000 €** viene replicato su due sedi (San Francisco e New York) che devono restare identiche6. Avvengono quasi simultaneamente due operazioni:
 
-### Obiettivo Scalabilità
+- **Operazione A (da San Francisco):** il cliente versa **100 €**.
+- **Operazione B (da New York):** la banca accredita l'**1% di interessi**.
 
-La scalabilità è la capacità di un sistema di adattarsi alla crescita. Può essere analizzata su diverse direzioni.
+Ciascuna sede applica subito l'operazione locale e la propaga all'altra, ma i ritardi di propagazione in rete sono differenti:
 
-#### 1. Scalabilità Dimensionale
+| Replica                       | Ordine di Ricezione     | Calcolo Applicato     | Saldo Finale |
+| ----------------------------- | ----------------------- | --------------------- | ------------ |
+| **Replica 1 — San Francisco** | Riceve **A**, poi **B** | `(1000 + 100) × 1,01` | **1111 €**   |
+| **Replica 2 — New York**      | Riceve **B**, poi **A** | `1000 × 1,01 + 100`   | **1110 €**   |
 
-Si verifica quando si possono aggiungere utenti e/o risorse al sistema senza una perdita significativa di prestazioni. Molti problemi e ostacoli possono compromettere la capacità di un sistema di scalare dimensionalmente. Il nemico principale in questo caso è la **centralizzazione**, che introduce inevitabili colli di bottiglia.
+![[divergenza_database_replicato_senza_tempo_globale.jpg]]
 
-|**Concetto**|**Esempio**|
-|---|---|
-|**Servizi centralizzati**|Un singolo server per tutti gli utenti (es. il server di una Banca).|
-|**Dati centralizzati**|Un unico database per tutti (es. Elenco telefonico, DNS?).|
-|**Algoritmi centralizzati**|Sistemi di routing: è utile conoscere il carico di traffico su tutti i canali di comunicazione per instradare i messaggi con la massima efficienza?|
+- **Effetto critico:** le due copie **divergono in modo permanente**, pur senza alcun errore locale di calcolo o segnalazione di guasto, perché ciascuna replica ha eseguito le operazioni nell'ordine di arrivo.
+- **Requisito reale:** non occorre stabilire un ordine "vero" assoluto (che in un sistema distribuito non è neppure definito), ma garantire che **tutte le repliche applichino le operazioni esattamente nello stesso ordine** (_multicast totalmente ordinato_).
 
-> [!info] Perché i sistemi vengono centralizzati? I punti di centralizzazione in un sistema distribuito possono essere presenti per molte ragioni: l'evoluzione storica del software, una maggiore semplicità realizzativa, o un'efficienza migliore iniziale (se in fase di progetto non si pensava che il sistema dovesse scalare).
+---
 
-**I problemi degli algoritmi centralizzati:**
+### 6. I Limiti degli Orologi Fisici
 
-- Le informazioni da elaborare devono convergere nell'unico punto dove si trova l'algoritmo.
-    
-- La rete potrebbe essere (o diventare) sovraccarica.
-    
-- Nel tempo in cui l'informazione viaggia, potrebbe perdere di validità, oppure qualche nodo potrebbe guastarsi nel frattempo.
-    
-- Non si può assumere una sincronizzazione dei clock in un sistema distribuito (come dimostrato da Lamport).
-    
+Ogni nodo dispone di un proprio orologio hardware basato su un oscillatore al quarzo, caratterizzato da due grandezze8:
 
-_Conclusione:_ In molti casi, nei sistemi distribuiti si possono adottare solo soluzioni **decentralizzate** in cui la conoscenza è limitata ai nodi "vicini".
+- **Scarto (****skew****):** la differenza istantanea fra le letture di due orologi, $C_1(t) - C_2(t)$.
+- **Deriva (****drift****):** la differenza tra le rispettive velocità di avanzamento; per il quarzo vale circa $10^{-6}$ ($\approx 0,1\text{ s}$ al giorno), rappresentando la causa che fa crescere progressivamente lo scarto.
 
-#### 2. Scalabilità Geografica
+I protocolli di sincronizzazione attenuano il fenomeno ma non lo eliminano:
 
-Si ha quando utenti e risorse si possono trovare in zone diverse e lontane del mondo, ma i diversi tempi (e ritardi) di comunicazione non causano problemi.
+- **NTP (Network Time Protocol):** stima l'offset sfruttando il _Round-Trip Time_ (RTT) del messaggio e assumendo percorsi simmetrici tra andata e ritorno, ipotesi violata su WAN asimmetriche; l'errore tipico è di alcuni millisecondi in LAN e decine di millisecondi su Internet8.
+- **PTP (**Precision Time Protocol):** esegue la marcatura temporale direttamente nell'hardware di rete raggiungendo precisioni nell'ordine dei microsecondi, ma è applicabile solo in ambito locale con infrastruttura dedicata.
 
-> [!danger] L'errore critico di progettazione (LAN vs. WAN) Un errore diffuso nella progettazione di un sistema distribuito è quello di realizzarlo e testarlo su una rete locale (LAN) e poi portarlo a operare su una rete geografica (WAN). Purtroppo gli scenari LAN e WAN sono molto diversi tra loro, specialmente se si pensa all'ordine di grandezza delle latenze:
-> 
-> - **Accesso in RAM:** circa 100 ns
->     
-> - **SSD:** circa 100 μs
->     
-> - **RTT dentro un datacenter:** meno di 1 ms
->     
-> - **Ferrara–USA:** circa 90 ms (con il limite invalicabile dato dalla velocità della luce nella fibra)
->     
+>[!important] Incertezza Irriducibile Per calcolare l'offset esatto occorrerebbe conoscere il ritardo esatto del singolo messaggio, cosa impossibile; con un solo scambio l'offset resta confinato in un intervallo ampio quanto l'RTT. Di conseguenza, **una marca temporale fisica non consente di stabilire con certezza quale di due eventi su nodi diversi sia avvenuto prima**. Per ordinare gli eventi di un sistema distribuito il tempo fisico non serve (Lamport, 1978).
 
-**Aspetti a cui porre particolare attenzione nel passaggio a WAN:**
+---
 
-- **Primitive di comunicazione sincrone:** Sono molto usate in ambiente LAN dove i tempi di latenza della comunicazione sono bassi, ma diventano un problema critico su scala geografica.
-    
-- **Affidabilità della comunicazione:** È molto alta in LAN, mentre in WAN si possono facilmente perdere messaggi o avere failure improvvise di host e router.
-    
-- **Schemi di comunicazione broadcast:** Sono molto convenienti in ambiente LAN (es. il protocollo ARP), ma risultano totalmente impraticabili in quello WAN. _Questo pone un grosso problema architetturale: come posso quindi fare il lookup di servizi su scala geografica?_
-#### • Scalabilità Amministrativa
+### 7. La Relazione "Accaduto Prima" (_Happened-Before_, Lamport 1978)
 
-Si ottiene quando la gestione del sistema si mantiene facile anche se vengono coinvolte differenti e indipendenti organizzazioni. I nemici più difficili di questo tipo di scalabilità sono proprio gli aspetti amministrativi e organizzativi:
+Ciò che conta in un sistema distribuito non è _quando_ accade un evento, ma **quali eventi possono averne influenzati altri**10. La relazione $\rightarrow$ (_happened-before_) è definita da tre regole10:
 
-- **Ostacoli tecnologici:** un'organizzazione può decidere di legarsi a specifiche tecnologie hardware o software che possono non favorire la scalabilità amministrativa.
-    
-- **Ostacoli organizzativi:** le policy aziendali (ad esempio per la sicurezza) impongono spesso limiti ferrei alla scalabilità amministrativa.
-    
-- **Soluzioni:** per favorire questo tipo di scalabilità si adottano spesso i concetti di **dominio amministrativo** e di **relazioni di fiducia** tra enti.
-    
+1. Se $\alpha$ e $\beta$ appartengono allo stesso processo e $\alpha$ precede $\beta$ nell'esecuzione locale, allora $\alpha \rightarrow \beta$10.
+2. Se $\alpha$ è l'invio di un messaggio e $\beta$ è la sua ricezione, allora $\alpha \rightarrow \beta$.
+3. **Proprietà transitiva:** se $\alpha \rightarrow \beta$ e $\beta \rightarrow \gamma$, allora $\alpha \rightarrow \gamma$.
 
-### Come migliorare la scalabilità in fase di progetto?
+Se non vale né $\alpha \rightarrow \beta$ né $\beta \rightarrow \alpha$, i due eventi sono **concorrenti (**$\alpha \parallel \beta$**)** e nessuno dei due può aver influenzato l'altro10. La relazione $\rightarrow$ definisce pertanto un **ordinamento parziale** e non totale, poiché non tutte le coppie di eventi sono confrontabili.
 
-Una primissima soluzione, seppur limitata, è semplicemente quella di potenziare le macchine (CPU, Storage, Network). Tuttavia, a livello di progettazione, un sistema risulta predisposto alla scalabilità se adotta alcune specifiche soluzioni architetturali o sistemistiche:
+---
 
-1. **Evitare punti di centralizzazione:** laddove sia possibile.
-    
-2. **Nascondere la latenza nella comunicazione:**
-    
-    - Utilizzando schemi di comunicazione **asincrona**.
-        
-    - Utilizzando modelli **fat-client** (per esempio spostando logica lato client con Ajax - Javascript).
-        
-3. **Partizionamento e distribuzione:** invece di un singolo componente centralizzato, bisogna scomporlo e dividerlo in parti da allocare poi su nodi diversi (esempi classici sono il DNS o l'architettura stessa del Web).
-    
-4. **Replica:** replicare un componente (o dei dati) e allocarne copie su nodi diversi. Questo porta a migliorare le prestazioni e fornisce un'ottima tolleranza ai guasti.
-    
-    - _Nota sulla consistenza:_ Bisogna scegliere tra il _caching_ dei dati oppure la _replica_ dei dati, affrontando in entrambi i casi i problemi legati al garantire la consistenza delle informazioni distribuite.
+### 8. Orologi Logici di Lamport
 
-![[Pasted image 20260929115158.png]]
+Ogni processo $P_i$ mantiene un contatore logico locale $C_i$ inizializzato a $0$, senza alcun contatore globale:
 
-> [!bug] Tipiche assunzioni errate (Le "Fallacies" del calcolo distribuito) Nel progetto di sistemi e applicazioni distribuite bisogna assolutamente evitare gli errori più comuni. Queste assunzioni derivano spesso dal portare nel mondo distribuito le conoscenze e le abitudini sviluppate in un ambito puramente locale. Le tipiche assunzioni errate sono:
-> 
-> - La rete è affidabile.
->     
-> - La rete è sicura.
->     
-> - La rete e i sistemi sono omogenei.
->     
-> - La topologia non cambia.
->     
-> - La latenza è zero.
->     
-> - L'ampiezza di banda è infinita.
->     
-> - Il costo di trasporto è zero.
->     
-> - C'è un solo amministratore.
->     
-> - Il Cloud è sempre disponibile.
->     
-> - Le dipendenze del sistema sono solo quelle che vedo.
->     
+1. Prima di ogni evento locale (incluso l'invio di un messaggio), $P_i$ incrementa: $C_i := C_i + 1$.
+2. Ogni messaggio inviato trasporta con sé il valore corrente del contatore del mittente: $t = C_i$.
+3. Alla ricezione di un messaggio con marca $t$, il destinatario $P_j$ aggiorna il proprio contatore: $C_j := \max(C_j, t) + 1$.
+
+![[orologi_logici_lamport_happened_before.jpg]]
+
+- **Proprietà fondamentale:** vale sempre $a \rightarrow b \implies C(a) < C(b)$, ma **non vale il viceversa** (ad esempio $C_2(c) = 1 < C_1(b) = 2$, eppure $c$ e $b$ sono concorrenti).
+- **Ordine totale tramite ID di processo:** poiché gli orologi di Lamport non impediscono valori identici su processi distinti (come gli eventi $a, c, f$ tutti a tempo $1$), per imporre un ordine totale si affianca al contatore l'identificatore univoco del processo, $(C_i, P_i)$, secondo una regola di ordinamento condivisa da tutti i processi.
+
+---
+
+### 9. Applicazioni Pratiche delle Marche Logiche
+
+#### A. Multicast Totalmente Ordinato (Database Bancario)
+
+Per far sì che tutte le repliche applichino le operazioni non commutative nello stesso identico ordine usando solo marche logiche:
+
+1. Ogni operazione viene inviata in **multicast** a tutte le repliche (mittente incluso), marcata con $(C_i, P_i)$ dell'evento di invio.
+2. Chi riceve l'operazione la inserisce in una **coda locale ordinata per marca crescente** e invia a tutti un riscontro (`ACK`), anch'esso marcato.
+3. Un'operazione viene eseguita solo quando raggiunge la **testa della coda** ed è stata confermata (`ACK`) da **tutte** le altre repliche.
+
+Nel caso di parità sul contatore — ad esempio **A** con marca `(3, P1)` e **B** con marca `(3, P2)` — il confronto sugli ID stabilisce `(3, P1) < (3, P2)` su **entrambe** le repliche, che applicheranno prima A e poi B ottenendo entrambe `1111 €`.
+
+- **Ipotesi e limiti:** richiede canali affidabili con consegna ordinata (FIFO) tra ogni coppia di nodi e **nessun nodo guasto**; se una replica smette di rispondere gli `ACK` non arrivano e l'intero sistema si blocca (privilegia la **consistenza** a scapito della disponibilità). L'ordinamento totale è necessario solo per operazioni **non commutative** (con sole somme l'ordine sarebbe irrilevante).
+
+#### B. Mutua Esclusione Distribuita
+
+Più nodi si contendono l'accesso esclusivo a una risorsa condivisa senza alcun arbitro centrale, mantenendo ciascuno una coda locale ordinata per $(C_i, P_i)$:
+
+1. **Richiesta:** $P_i$ incrementa $C_i$, inserisce `REQUEST(Ci, Pi)` nella propria coda e la invia a tutti16.
+2. **Ricezione:** ogni altro nodo inserisce la richiesta nella propria coda secondo la marca e risponde con `REPLY`.
+3. **Ingresso:** un nodo entra nella sezione critica quando la propria richiesta è in testa alla coda **e** ha ricevuto la `REPLY` da tutti gli altri nodi.
+4. **Uscita:** rimuove la richiesta dalla propria coda e invia `RELEASE` a tutti affinché la rimuovano dalle loro code.
+5. **Proprietà:** garantisce mutua esclusione, assenza di deadlock e assenza di attesa indefinita17.
+6. **Costi e limiti:** richiede $3(N - 1)$ **messaggi** per ogni accesso critico, la conoscenza globale di tutti i nodi, canali affidabili e ordinati, e **non tollera guasti** (un singolo nodo bloccato che non invia la propria `REPLY` blocca tutti i partecipanti).
+
+## Obiettivi
+### **1. Dal Sistema Fisico all'Astrazione Logica e Ruolo del Middleware**
+
+Per gestire efficacemente l'eterogeneità e la complessità delle infrastrutture reali, si passa dalla visione del **sistema fisico** (macchine e reti diverse) a una sua modellazione e **astrazione logica**.
+
+- **Il ruolo del Middleware:** lo strato di _middleware_ si estende trasversalmente su molte macchine (anche eterogenee, ciascuna con il proprio hardware e sistema operativo locale) e presenta alle applicazioni **un'unica interfaccia uniforme**.
+- **Analogia fondamentale:** il middleware svolge nei sistemi distribuiti **lo stesso ruolo che il sistema operativo svolge nei singoli calcolatori**.
+
+#### **Funzioni Svolte dal Middleware**
+
+Portare le funzionalità trasversali nello strato di middleware semplifica notevolmente lo sviluppo delle applicazioni:
+
+- Gestione delle risorse.
+- Supporto alla comunicazione tra i processi (_IPC_).
+- Fornitura di servizi per la sicurezza.
+- Servizi di _accounting_.
+- Gestione (o mascheramento) dei guasti e ripristino dai guasti.
+
+![[astrazione_middleware_sistema_distribuito.jpg]]
+
+---
+
+### **2. Quadro Generale degli Obiettivi di Progetto**
+
+Un sistema distribuito viene progettato perseguendo otto obiettivi principali:
+
+| Obiettivo Principale              | Descrizione Sintetica                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Condivisione di risorse**       | Condividere risorse fisiche o logiche e supportare la collaborazione tra utenti.                           |
+| **Apertura (** **Openness** **)** | Comporre il sistema con componenti facilmente riutilizzabili o integrabili in altri sistemi.               |
+| **Trasparenza**                   | Facilitare il lavoro di utenti e programmatori nascondendo la complessità distributiva tramite astrazione. |
+| **Scalabilità**                   | Permettere al sistema di crescere e adattarsi all'aumento di scala senza degrado.                          |
+| **Accessibilità delle risorse**   | Rendere le risorse remote accessibili in modo semplice ed efficiente.                                      |
+| **Sicurezza**                     | Garantire autenticazione, autorizzazione, integrità, privacy, disponibilità e paternità (_non ripudio_).   |
+| **Mobilità**                      | Supportare la mobilità in tutte le sue forme: di **utenti**, di **terminali** e di **applicazioni**.       |
+| **Nascondere l'eterogeneità**     | Evitare che la grande varietà hardware e software impedisca la cooperazione e la comunicazione.            |
+
+---
+
+### **3. Obiettivo Apertura (_Openness_)**
+
+Un sistema si dice **aperto** quando i suoi componenti possono essere utilizzati facilmente da terzi o integrati in altri sistemi, abilitando **interoperabilità**, **composizione** ed **estensibilità**.
+
+- **Standard condivisi:** per raggiungere l'apertura occorre definire standard che fissino con precisione la **sintassi** e la **semantica** del servizio offerto da ogni componente.
+- **IDL (** **Interface Definition Language** **):** la specifica dell'interfaccia di servizio tramite IDL deve possedere due proprietà essenziali:
+    1. **Completa:** ogni aspetto necessario all'utilizzo deve essere specificato chiaramente.
+    2. **Neutrale:** non deve vincolarsi a una singola tecnologia, linguaggio o fornitore.
+- **Risultato architetturale:** specifiche complete e neutrali garantiscono **interoperabilità** e **portabilità**.
+
+---
+
+### **4. Obiettivo Trasparenza: Forme e Limiti**
+
+Un sistema distribuito appare agli utenti come un unico sistema di elaborazione coerente perché maschera la separazione fisica dei propri componenti.
+
+#### **Le 8 Forme di Trasparenza**
+
+| Tipo di Trasparenza | Che Cosa Nasconde                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Accesso**         | Consente di accedere a risorse locali o remote usando esattamente le stesse operazioni.                 |
+| **Locazione**       | Permette di utilizzare le risorse senza dover sapere dove risiedano fisicamente.                        |
+| **Concorrenza**     | Permette a più processi di operare senza interferenze reciproche anche accedendo a risorse condivise.   |
+| **Replicazione**    | Nasconde all'utente l'esistenza di più copie replicate della stessa risorsa.                            |
+| **Guasti**          | Maschera all'utente e alle applicazioni il verificarsi di determinati guasti.                           |
+| **Mobilità**        | Consente lo spostamento di risorse o utenti senza alterare la fruizione del servizio.                   |
+| **Performance**     | Consente di potenziare o riconfigurare il sistema per migliorare le prestazioni in modo invisibile.     |
+| **Scalabilità**     | Permette al sistema di espandersi in scala senza dover modificare la propria struttura o gli algoritmi. |
+
+> [!warning] La Trasparenza Totale Va Sempre Perseguita? **No, va valutata caso per caso.** In diversi contesti è preferibile **esporre** all'applicazione o all'utente un certo grado di distribuzione[7]:
+
+- **Servizi** **location-aware** **:** ad esempio per individuare amici o risorse fisicamente vicine.
+- **Fusi orari diversi (** **Time Zone** **):** quando si interagisce con utenti distribuiti geograficamente.
+- **Feedback su guasti o ritardi:** per far comprendere all'utente cosa sta accadendo e quali azioni compiere (ad esempio quando un server remoto non risponde per molto tempo).
+
+![[trasparenza_tipi_e_limiti_distribuiti.jpg]]
+
+---
+
+### **5. Obiettivo Scalabilità: Le 3 Direzioni**
+
+Un sistema distribuito deve poter scalare lungo almeno **tre dimensioni distinte**:
+
+#### **A. Scalabilità Dimensionale**
+
+Capacità di aggiungere utenti e risorse al sistema senza subire perdite significative di prestazioni.
+
+- **Il nemico principale è la centralizzazione**, che introduce colli di bottiglia in tre ambiti:
+    - **Servizi centralizzati:** un unico server per tutti gli utenti (es. server bancario).
+    - **Dati centralizzati:** un solo database globale (es. elenco telefonico unico).
+    - **Algoritmi centralizzati:** ad esempio un algoritmo di routing che pretenda di conoscere il carico di tutti i link della rete per decidere ogni percorso.
+- **Perché esistono punti di centralizzazione:** spesso derivano da evoluzione storica, semplicità realizzativa o maggiore efficienza iniziale (quando non si prevedeva che il sistema crescesse).
+- **Problemi specifici degli algoritmi centralizzati:** tutte le informazioni devono convergere in un unico punto, rischiando di sovraccaricare la rete; inoltre durante il tragitto i dati possono perdere validità o alcuni nodi possono guastarsi, e non è possibile assumere una sincronizzazione globale dei clock (Lamport). Per questo nei sistemi distribuiti si adottano spesso soluzioni **decentralizzate** basate sulla conoscenza limitata ai nodi vicini.
+
+#### **B. Scalabilità Geografica**
+
+Capacità di far cooperare utenti e risorse situati in aree lontane del mondo senza che i tempi di comunicazione causino malfunzionamenti.
+
+- **L'errore tipico di progettazione:** sviluppare e testare un sistema in **LAN** e portarlo poi a operare su **WAN**.
+
+```
+  Ordini di grandezza delle latenze:
+  Accesso in RAM:     ~ 100 ns
+  Accesso su SSD:     ~ 100 µs
+  RTT in Datacenter:  &lt; 1 ms
+  RTT Ferrara – USA:  ~ 90 ms  (limite fisico invalicabile: velocità della luce nella fibra)
+```
+
+_(Valori indicativi di riferimento dai lucidi_*)*
+
+| Aspetto di Rete            | Scenario LAN                            | Scenario WAN                                                          |
+| -------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| **Comunicazione sincrona** | Molto usata grazie alle latenze minime. | Problematica per gli elevati tempi di attesa.                         |
+| **Affidabilità**           | Molto alta.                             | Possibili perdite di messaggi e guasti di host o router.              |
+| **Schemi Broadcast**       | Convenienti (es. protocollo ARP).       | Impraticabili su larga scala (pone il problema del _service lookup_). |
+
+#### **C. Scalabilità Amministrativa**
+
+Capacità di mantenere gestibile il sistema anche quando coinvolge organizzazioni differenti e indipendenti.
+
+- Gli aspetti amministrativi e organizzativi rappresentano **i nemici più difficili della scalabilità**.
+- **Ostacoli principali:** vincoli **tecnologici** (scelta di tecnologie chiuse da parte di un'organizzazione) e vincoli **organizzativi** (soprattutto legati alle politiche di sicurezza).
+- **Soluzioni adottate:** introduzione di **domini amministrativi** e **relazioni di fiducia** (_trust_).
+
+---
+
+### **6. Tecniche per Migliorare la Scalabilità**
+
+Oltre al semplice potenziamento hardware di CPU, memoria e rete (soluzione intrinsecamente limitata), la progettazione prevede quattro strategie architetturali:
+
+1. **Evitare punti di centralizzazione** ovunque possibile.
+2. **Nascondere la latenza di comunicazione:**
+
+- Adottare schemi di **comunicazione asincrona**.
+- Impiegare modelli **fat-client** che spostano elaborazione lato client (es. applicazioni Web con Ajax / JavaScript).
+
+1. **Partizionamento e distribuzione:** scomporre un singolo componente centralizzato dividendone le parti su più nodi distinti (come nel caso del **DNS** o del **Web**).
+2. **Replica (e Caching):** allocare copie di componenti o dati su più nodi per incrementare prestazioni e tolleranza ai guasti. _Problema risultante:_ la replica e il caching introducono la complessità di dover **garantire la consistenza** tra le copie.
+
+![[scalabilita_tre_direzioni_tecniche_v2.jpg]]
+
+---
+
+### **7. Evoluzione dei Sistemi Distribuiti ed Errori Comuni**
+
+#### **Evoluzione Storica delle Sfide Progettuali**
+
+| Caratteristica                 | Sistemi Iniziali (_Early_)                       | Scala Internet (_Internet-scale_)                           | Sistemi Contemporanei (_Contemporary_)                                            |
+| ------------------------------ | ------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Scala**                      | Piccola                                          | Grande                                                      | Ultra-grande                                                                      |
+| **Eterogeneità**               | Limitata (configurazioni relativamente omogenee) | Significativa (piattaforme, linguaggi e middleware diversi) | Nuove dimensioni incluse, con stili architetturali radicalmente diversi           |
+| **Apertura**                   | Non prioritaria                                  | Priorità rilevante, con introduzione di molti standard      | Sfida di ricerca aperta: gli standard esistenti non bastano per sistemi complessi |
+| **Qualità del Servizio (QoS)** | Agli esordi                                      | Priorità rilevante, con ampia gamma di servizi              | Sfida di ricerca aperta: i servizi esistenti non coprono sistemi così complessi   |
+
+#### **Errori Comuni da Evitare (Assunzioni Errate)**
+
+Trasportare nel mondo distribuito le assunzioni valide in ambito locale porta a errori gravi di progettazione. 
+È errato assumere che:
+- La rete sia affidabile.
+- La rete sia sicura.
+- La rete e i sistemi siano omogenei.
+- La topologia non cambi.
+- La latenza sia zero.
+- L'ampiezza di banda sia infinita.
+- Il costo di trasporto sia zero.
+- Ci sia un solo amministratore.
+- Il Cloud sia sempre disponibile.
+- Le dipendenze siano solo quelle visibili.
 ## Tipi di Sistemi Distribuiti
 
 Ci sono moltissimi tipi di sistemi distribuiti, progettati per rispondere alle esigenze di scenari anche molto differenti tra di loro. I gruppi principali sono:
@@ -994,7 +1104,7 @@ La qualità di uno stream non si esprime con "affidabile / non affidabile", ma m
     - _Streaming video on-demand (Netflix, YouTube):_ Non essendo interattivo, può accumulare molti secondi di dati in buffer senza alcun degrado percepito, eliminando i glitch visivi.
 3. **"Un pacchetto in ritardo vale meno di un pacchetto perso":** Nei flussi isocroni in tempo reale, ritrasmettere un pacchetto perso (come farebbe TCP) è controproducente: il pacchetto ritrasmesso arriverebbe **dopo** che il frame è già stato visualizzato, risultando inutile e sottraendo banda preziosa. Per questo motivo si impiegano protocolli senza ritrasmissione (**UDP**, **RTP**), inviando ridondanza in anticipo (**FEC - Forward Error Correction**) o mascherando l'errore per **interpolazione**.
 
-### Tolleranza ai Guasti
+# Tolleranza ai Guasti
 
 Nei **sistemi NON distribuiti**, un guasto è quasi sempre **totale**: o l'intera macchina funziona, oppure si arresta del tutto. Nei **sistemi distribuiti**, invece, la caratteristica cardine è la presenza del **guasto parziale**: un componente (nodo, processo, switch o collegamento di rete) si blocca o fallisce, mentre il resto del sistema continua ad essere attivo ed operativo.
 
@@ -1146,7 +1256,7 @@ Le formule sopra descritte sono valide solo sotto l'assunto teorico di **guasti 
 
 >[!quote] Regola Aurea _"Aggiungere repliche fornisce tolleranza ai guasti indipendenti; contro un errore di progettazione non serve, perché viene replicato anch'esso."_
 
-### Nomi e Servizi di Nomi
+# Nomi e Servizi di Nomi
 
 In qualunque sistema informatico (concentrato o distribuito) sussiste la necessità di **identificare e ritrovare** le entità e le risorse condivise: utenti, processi, file, macchine host, servizi web. Nei sistemi distribuiti il problema concettuale non cambia, ma cambia radicalmente la sua realizzazione tecnologica a causa dell'assenza di memoria centrale e dell'eterogeneità di rete.
 
@@ -1372,7 +1482,7 @@ dig +trace www.berkeley.edu
 >4. **Passo 4 (Iterativo):** `dns.unife.it` contatta `ns.berkeley.edu`, che detiene la zona master e risponde con la risposta autorevole: `www.berkeley.edu A 128.32.x.x`.
 >5. **Passo 5:** `dns.unife.it` memorizza in cache i server di `.edu` e `berkeley.edu` e restituisce l'IP finale al client. _(Una successiva richiesta per un altro host dello stesso dominio, es._ _ftp.berkeley.edu__, salterà direttamente i primi passaggi attingendo dalla cache locale)_
 
-### Directory e Discovery
+# Directory e Discovery
 
 Un **servizio di nomi** (come il DNS) effettua il percorso dal **nome all'indirizzo**: presuppone che l'utente o il client conosca già a priori l'identificativo esatto della risorsa12. Nel mondo reale, tuttavia, molto spesso **non si conosce il nome** dell'entità, ma se ne conoscono le proprietà desiderate:
 
@@ -1597,7 +1707,7 @@ Interroga i record `SRV` e `TXT` dell'istanza selezionata, estraendo porta, para
 
 ---
 
-### Comunicazione, Routing e Rappresentazione dei Dati
+# Comunicazione, Routing e Rappresentazione dei Dati
 
 Dopo aver analizzato i paradigmi di comunicazione ad alto livello applicativo (Socket, RPC/RMI, Messaggistica), la domanda architetturale di fondo diventa: **come vengono effettivamente instradati e consegnati i messaggi dal sistema di comunicazione sottostante?** Inoltre, una volta che i bit giungono a destinazione attraverso la rete, **come fanno due macchine con architetture hardware ed endianness differenti a interpretare correttamente le medesime strutture dati?**
 
@@ -1753,7 +1863,7 @@ Nel tempo si sono affermati diversi standard _de jure_ o _de facto_:
     - **JSON:** Formato testuale compatto, standard di fatto per le architetture REST, Web 2.0 e microservizi moderni per via dell'immediata integrabilità con i browser e il linguaggio JavaScript.
 
 ---
-### Middleware e MPI
+# Middleware e MPI
 
 Siamo abituati a ragionare a livelli, a partire dallo stack OSI e in TCP/IP (dove i livelli di sessione e presentazione non compaiono come protocolli autonomi). Ma **dove si collocano i servizi di interesse generale**, quelli necessari a moltissime applicazioni eterogenee (autenticazione distribuita, autorizzazione, commit a due fasi, locking, RPC, streaming, multicast)?
 

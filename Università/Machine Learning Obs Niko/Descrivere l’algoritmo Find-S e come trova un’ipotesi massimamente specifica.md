@@ -1,0 +1,4 @@
+L'*apprendimento dei concetti* è un sottocampo dell'apprendimento induttivo che si occupa di *associare un concetto* o una definizione a *ciascun esempio* a *partire dalle relazioni* presenti nei dati, tramite la scoperta di una funzione target.
+L'algoritmo *Find-S riduce lo spazio delle ipotesi* (esempi potenzialmente coerenti con i dati di training), *trovando un ipotesi massimamente specifica* che rappresenti il concetto target.
+Find-S comincia inizializzando il confine (S) come massimamente specifico, e per ogni esempio *generalizza il confine* fino a quando non trova un ipotesi massimamente specifica coerente con i dati di training.
+L'algoritmo nel suo funzionamento *considera solo esempi positivi*, e assume che *non vi siano errori nei dati*, qualora questo non fosse vero non avremmo nessuna garanzia della correttezza dei risultati ottenuti.
