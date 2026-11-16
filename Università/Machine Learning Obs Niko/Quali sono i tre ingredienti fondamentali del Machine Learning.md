@@ -14,4 +14,5 @@ I tre ingredienti principali del *Machine Learning* sono:
 	2) **Intere**
 	3) **Booleane**
 	4) **Categoriali**
-	 Le features non sono necessariamente già disponibili nei dati grezzi, possono dover essere costruite o trasformate.
+	 Le features non sono necessariamente già disponibili nei dati grezzi, possono dover essere costruite o trasformate. 
+	 Le feature possono interagire tra di loro, un esempio di interazione è la *correlazione*, che rappresenta il grado con cui le variabili cambiano insieme. Una correlazione positiva indica che, all'aumentare di una variabile, aumenta anche l'altra. Una correlazione negativa indica che, all'aumentare di una variabile, l'altra cala. La correlazione non implica causalità, due variabili posso variare insieme in un modo o nell'altro perché influenzate da una terza variabile non nota.

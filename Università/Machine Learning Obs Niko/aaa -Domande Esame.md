@@ -15,7 +15,7 @@
 1) [[Cos’è la cross-validation e perché è importante]] !
 2) [[Dare la definizione di bias]] !
 3) [[Dare la definizione di varianza]] !
-4) Spiegare generalizzazione, underfitting e overfitting
+4) [[Spiegare generalizzazione, underfitting e overfitting]]
 
 #### PDF 3 – Linear models
 1) [[Quali formule descrivono i modelli a regressione lineare, logistica e polinomiale]] **DA FINIRE** !
@@ -23,7 +23,7 @@
 3) [[Cos’è il MSE]]
 
 #### PDF 4 – Learning protocols
-1) Descrivere batch learning, online learning e active learning
+1) [[Descrivere batch learning, online learning e active learning]]
 
 #### PDF 5 – Concept learning
 1) [[Dare la definizione di concept learning e fare un esempio in un dominio di propria invenzione]] !
