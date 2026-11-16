@@ -28,3 +28,12 @@ $$S(w_0, w_1) = \sum_{i=1}^{n} \left[ y_i - (w_0 + w_1 x_i) \right]^2$$
 Modello che stima la percentuale di persone con malattie cardiache in funzione delle percentuali di persone che vanno al lavoro in bicicletta e che fumano:
 $$\overline{\text{heartdisease}} = 15 - 0{,}2 \cdot \text{biking} + 0{,}178 \cdot \text{smoking}$$
 E' una regressione lineare multipla perché combina due features per prevedere un unico valore numerico. A parità dell'altra feature, il coefficiente di *biking* è negativo, mentre quello di *smoking* è positivo.
+
+#### Risposta sintetica
+Il modello di *regressione lineare* assume una *relazione lineare tra i dati*, nel piano viene rappresentata come una retta la cui distanza dai punti rappresenta l'errore di predizione.
+La formula di regressione lineare è: $$y = w_0 + w_1x_1$$
+Il modello di *regressione polinomiale* invece assume una *relazione non lineare tra i dati* e si rappresenta nel grafico come una curva che varia in base al grado del polinomio.
+La formula di regressione polinomiale è: $$y=w_0 + w_1x + w_2x^2 + \ldots + w_kx^k$$
+La *regressione logistica* invece utilizza una *funzione sigmoide* per la predizione in cui ciascun valore è compreso nell'intervallo 0 e 1 e appartiene ad una classe se supera una certa soglia, solitamente 0.5.
+La formula di regressione logistica è: $$y=\sigma(w^Tx)$$
+dove $\sigma$ rappresenta la funzione sigmoide ovvero: $$\sigma = \frac{1}{1+e^{-x}}$$ 

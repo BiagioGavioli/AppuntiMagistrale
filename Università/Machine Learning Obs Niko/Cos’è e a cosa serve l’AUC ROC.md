@@ -47,3 +47,12 @@ La curva Precision-Recall (PR) mette la recall sull'asse $x$ e la precisione sul
 Con dati molto sbilanciati la ROC può sembrare ottima. Il FPR ha al denominatore un gran numero di veri negativi, quindi molti falsi positivi spostano poco la curva. La PR non usa i veri negativi e si concentra sulla classe minoritaria.
 
 Per un classificatore casuale l'AUC ROC resta $0{,}5$, mentre la linea di base PR dipende dalla proporzione di positivi. Le ROC vanno usate con classi circa bilanciate e le PR con sbilanciamento da moderato a forte.
+
+#### Risposta sintetica
+ROC è una metrica di valutazione per algoritmi di classificazione che *misura la capacità del modello di distinguere correttamente tra positivi e negativi*.
+Utilizza le misure *TPR* e *FPR* per definire le coordinate di ciascun punto nel grafico, generando una curva che parte dall'origine e termina nell'angolo in alto a destra.
+Per ottenere un *valore numerico si calcola l'area sotto la curva* AUC-ROC, il cui risultato può essere interpretato come segue:
+- un valore *AUC=1* indica che il modello distingue perfettamente tra le classi e la curva si trova nell'angolo in alto a sinistra
+- un valore *1 < AUC < 0.5* indica che il modello commette degli errori, e più si avvicina a 1 e migliori sono le prestazioni
+- un valore *AUC <= 0.5* indica delle performance pessime del modello in quanto la distinzione tra le classi avviene in maniera casuale
+- un valore *AUC = 0* indica un caso particolare in cui il modello distingue perfettamente tra le classi ma ne inverte le etichette

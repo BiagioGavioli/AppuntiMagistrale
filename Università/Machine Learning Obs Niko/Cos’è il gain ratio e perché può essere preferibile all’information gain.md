@@ -1,0 +1,2 @@
+Il gain ration rappresenta una *variante normalizzata* dell'information gain, ricavata dal rapporto tra information gain e split information
+E' una misura che *penalizza gli attributi che generano suddivisioni in tanti piccoli gruppi*, questo perchè generalmente questo tipo di attributi sono ritenuti *meno significativi* anche se hanno un alto information gain, e possono portare ad *overfitting*.

@@ -1,6 +1,6 @@
 **Rappresentazione Geometrica**
 Un insieme di dati appartenenti a due classi si dice linearmente separabile se esiste una retta che divide completamente le due classi: tutti i punti di una classe si trovano in un semipiano e tutti quelli dell'altra classe nel semipiano opposto, senza errori di classificazione. In $\mathbb{R}^2$, ogni esempio è un punto $x$ = ($x_1$, $x_2$), le cui coordinate rappresentano le due features.
-![[Pasted image 20261016170244.png]]
+![[Pasted image 20261016170244.png|682]]
 La retta è il **separatore**, cioè il confine decisionale tra le due classi. Se non esiste alcuna retta capace di separarle completamente, i dati non sono linearmente separabili nello spazio delle features considerato.
 
 In due dimensioni l'equazione generale è: 

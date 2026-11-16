@@ -42,3 +42,20 @@ I due obiettivi di data mining sono clustering, che scopre i sottogruppi di dati
 **Esempio**
 Un'azienda vuole contrastare l'infedeltà dei clienti in un mercato competitivo. Con un database di scelte e profili dei clienti, si analizzano i comportamenti degli ex clienti per individuare le caratteristiche di chi cambia prodotto e di chi resta fedele. Poi si identificano i clienti attuali a rischio, per riservare loro un trattamento speciale.
 
+#### Risposta sintetica
+KDD (Knowledge Extraction in Databases) è il processo di estrarre e trovare pattern, relazioni e regole contenute nei dati che siano nuove, valide, comprensibili e utili.
+- *nuove*: ciascuna regola non doveva essere conosciuta in precedenza
+- *valide*: le regole devono poter essere applicate a nuovi dati 
+- *comprensibili*: le regole devono essere chiare e comprensibili
+- *utili*: le regole devono poter essere impiegate per ottenere dei vantaggi
+
+Il processo di KDD si divide in varie fasi:
+1. *comprensione del dominio*: è necessario studiare e comprendere il dominio del problema a cui fanno riferimento i dati
+2. *consolidamento dei dati*: unificare e consolidare i dati in un unica collezione
+3. *preprocessing dei dati*: se necessario i dati devono essere sottoposti a fasi come scaling, encoding ecc.
+4. *scelta del task di Data Mining*: ad esempio Clustering ecc.
+5. *scelta dell'algoritmo di Data Mining*; ad esempio Apriori ecc.
+6. *applicazione dell'algoritmo di Data Mining*: applicazione dell'algoritmo nei dati a disposizione
+7. *valutazione dei risultati*: valutare con metriche opportune le regole e i risultati ottenuti
+8. *applicazione delle regole*: le regole trovare possono essere applicate
+- se necessario è possibile ripetere ciascuno degli step sopracitati.

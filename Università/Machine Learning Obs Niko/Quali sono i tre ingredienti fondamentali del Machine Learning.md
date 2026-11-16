@@ -1,3 +1,6 @@
+
+#### Quali sono i tre ingredienti fondamentali del Machine Learning?
+
 I tre ingredienti principali del *Machine Learning* sono:
 1) **Task**: problema che vogliamo risolvere mediante machine learning, ossia l'obiettivo dell'applicazione. Possono essere di due tipi:
 	1) **Task Predittivi**: prevedono una variabile obiettivo, detta target, a partire dalle features (es. classificazione di un oggetto o previsione di un valore numerico)

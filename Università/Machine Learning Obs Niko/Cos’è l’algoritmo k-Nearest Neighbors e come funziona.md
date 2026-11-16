@@ -31,3 +31,10 @@ Una singola iterazione non può mai aumentare lo scatter intra-cluster. Per ques
 - Una cattiva inizializzazione dei centroidi può dare soluzioni sub-ottimali. E' consigliabile eseguire l'algoritmo più volte e di scegliere la soluzione con lo scatter intra-cluster minore.
 - Molte dimensioni o dataset grandi aumentano la complessità. Il risultato dipende dalla misura di distanza scelta, che a volte va definita a mano.
 - Il vantaggio è la semplicità di implementazione.
+
+#### Risposta sintetica
+KNN è un algoritmo di apprendimento *supervisionato* utilizzabile per task di *classificazione* e *regressione*, fa parte dei *modelli geometrici*.
+L'obiettivo di KNN è quello *predire l'etichetta* di un nuovo dato sulla base delle *etichette dei suoi $k$ vicini* più vicini nello spazio, i vicini vengono calcolati con l'uso di varie misure di distanza.
+KNN è un algoritmo detto "*lazy*" perchè *memorizza le etichette* di ciascun elemento, e per questo risulta *efficace quando la funzione target è particolarmente complessa*, tuttavia può essere *computazionalmente costoso*.
+In caso di *valori discreti* l'etichetta del nuovo dato viene decisa in base alla *frequenza dei valori* dei suoi $k$ vicini.
+Per *valori numerici* invece di effettua la *media dei valori* dei vicini e si assegna poi la nuova etichetta.

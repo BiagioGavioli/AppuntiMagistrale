@@ -40,3 +40,10 @@ L'utente fissa un support minimo (*minisup*) e una confidence minima (*miniconf*
 Per il secondo passo, dato un itemset frequente A, si considerano i suoi sottoinsiemi non vuoti $X_i$ e si genera $X_i \Rightarrow (A-X_i)$ solo se la confidence è almeno *miniconf*. Con $A = \{1,3\}: \{1\} \Rightarrow \{3\}$ ha confidence $2/3 \approx 0,66$ e $\{3\} \Rightarrow \{1\}$ ha confidence $2/2 = 1$; con *minconf* $=0,5$ entrambe sono valide.
 
 Il suppor ha una proprietà usata da APRIORI. Se $X_2 \subset X_1$, allora $\text{support}(X_1) \le \text{support}(X_2)$: se un itemset non è frequente, nessun suo sovrainsieme lo è. Il contrario non vale, perché un itemset può avere tutti i sottoinsiemi frequenti senza essere frequente.
+
+#### Risposta sintetica
+Support e Confidence sono due *metriche per la valutazione* di regole associative.
+Il supporto misura l'*importanza di una regola sul totale delle transazioni*, è calcolata come segue $$support = \frac{freq(A,B)}{N}$$
+La fiducia misura la *forza della relazione tra due elementi di una regola*, è calcolata come segue $$confidence = \frac{freq(A,B)}{freq(A)}$$
+Entrambe queste misure vengono spesso confrontate con un *valore di soglia minimo* determinato in precedenza, al di sotto del quale *le regole che non superano la soglia vengono scartate*.
+Il valore di soglia è determinato in base a quante regole vogliamo ottenere e all'importanza delle stesse.

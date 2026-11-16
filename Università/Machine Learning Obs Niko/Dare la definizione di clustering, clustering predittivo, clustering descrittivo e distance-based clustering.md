@@ -44,8 +44,21 @@ Il k-means è presentato come clustering predictive esclusivo. Impara un modello
 
 La qualità si valuta con la SSE (*Sum of Squared Error*), la somma dei quadrati delle differenze tra ogni osservazione e la media del suo cluster. Una SSE più bassa indica quanti punti vicini ai centroidi, quindi un buon clustering.
 
-#### Risposta sintetica da esame
-**Il clustering è un apprendimento non supervisionato che impara una nuova etichettatura da dati senza etichette: un clusterer è una mappa $g:\mathcal X\to C$ verso nuove etichette, i cluster. È predictive se il dominio è l'intero spazio delle istanze e quindi generalizza a istanze nuove; è descriptive se il dominio è solo il dataset $D$, cioè una partizione dei dati dati. Il distance-based clustering usa la distanza (per esempio euclidea) per mettere istanze simili nello stesso cluster, cercando una partizione che minimizzi il within-cluster scatter rispetto a un centro o esemplare. Il problema ha una soluzione banale con $K=|D|$ ed è NP-hard per $K$ fissato, quindi si usano euristiche come il k-means, che minimizza la somma dei quadrati entro i cluster, oppure il soft clustering.**
+#### Risposta sintetica 1
+Il clustering è un apprendimento non supervisionato che impara una nuova etichettatura da dati senza etichette: un clusterer è una mappa $g:\mathcal X\to C$ verso nuove etichette, i cluster. È predictive se il dominio è l'intero spazio delle istanze e quindi generalizza a istanze nuove; è descriptive se il dominio è solo il dataset $D$, cioè una partizione dei dati dati. Il distance-based clustering usa la distanza (per esempio euclidea) per mettere istanze simili nello stesso cluster, cercando una partizione che minimizzi il within-cluster scatter rispetto a un centro o esemplare. Il problema ha una soluzione banale con $K=|D|$ ed è NP-hard per $K$ fissato, quindi si usano euristiche come il k-means, che minimizza la somma dei quadrati entro i cluster, oppure il soft clustering.
 
+#### Risposta sintetica 2
+Il distance-based clustering è un tipo di clustering in cui il principio di raggruppamento si basa sull'idea che *punti vicini nello spazio siano simili*.
+In questo tipo di algoritmi il raggruppamento avviene mediante l'utilizzo di varie *misure di distanza*, la più comune è la distanza euclidea.
+I punti all'interno di un cluster si chiamano *scatter* e la *distanza intra-cluster* è la misura calcolata a partire dal centroide al cofine del cluster, *indica la compattezza* del raggruppamento.
+Il clustering deve gestire due problemi principali:
+- *Scelta per il numero di $k$ cluster*, generalmente è sufficiente una educated guess penalizzando valori di $k$ alti che possono portare ad overfitting.
+- Generare *raggruppamenti che possono funzionare anche per dataset a grandi dimensioni*, in questo caso possiamo decidere di avere una certa tolleranza agli errori, o fare in modo che più punti possano appartenere a più cluster.
+
+Tra i vari algoritmi troviamo k-means (exclusive clustering), fuzzy C-means (overlapping clustering), agglomerative clustering e divisive clustering (hierarchical clustering), GMM (probabilistic clustering).
+Essendo una tecnica di apprendimento non supervisionata per valutare la qualità dei raggruppamenti esistono delle misure apposite:
+- *misurare la compattezza dei singoli cluster*, cluster più compatti indicano un raggruppamento migliore
+- *misurare la distanza tra i singoli cluster*, maggiore è la distanza e migliore è il raggruppamento
+- *misurare la similarità tra i cluster*, più i cluster sono dissimili tra loro e migliori saranno
 
 

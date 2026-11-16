@@ -27,5 +27,10 @@ Il passaggio dai dati osservati alle serate nuove si basa sull'*assunzione di ap
 
 Poiché i soli esempi non bastano a determinare $h$, serve un bias induttivo, cioè delle assunzioni sulla forma delle ipotesi in $H$. Con $L$ algoritmo di apprendimento, la classificazione di una nuova serata $x_i$ è $L(x_i, D_c)$.
 
-#### Risposta sintetica
+#### Risposta sintetica 1
 I dati sono serate descritte da attributi (per esempio giorno, meteo, orario, presenza di amici), ciascuna con l'etichetta che indica se Luca ha guardato la TV: sì per gli esempi positivi, no per i negativi. La funzione target è $c : \mathcal{X} \rightarrow \{0,1\}$, con $c(x) = 1$ se in quella serata Luca guarda la TV. Il problema è un **concept learning induttivo**: dati $D= \{\langle x, c(x) \rangle\}$ e uno spazio di ipotesi $H$, cercare $h \in H$ con $h(x) = c(x)$ sugli esempi di training, cioè completa e consistente, nell'assunzione che approssimi bene $c$ anche sulle serate non osservate.
+
+#### Risposta sintetica 2
+L'apprendimento di concetti è un sottocampo dell'apprendimento induttivo, il cui obiettivo è quello di trovare una *funzione target* appresa dai dati di input con la quale *associare un concetto a ciascun esempio*.
+es. se un paziente con problemi respiratori è un fumatore e ha più di 80 anni allora ha il cancro.
+Nell'esempio il concetto è rappresentato dal fatto che il paziente abbia o meno il cancro.

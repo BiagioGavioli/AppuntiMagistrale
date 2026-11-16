@@ -75,6 +75,15 @@ La costruzione si ferma quando:
 - tutti gli attributi sono già stati usati lungo il percorso corrente
 - oppure tutti gli esempi associati alla foglia hanno lo stesso valore del target, cioè l'entropia è 0
 
+#### Risposta sintetica
+L'entropia è una *misura di impurità* di un attributo (nodo negli alberi decisionali), indica quanto i valori in un nodo siano distribuiti in maniera uniforme.
+Un *alto valore* di entropia suggerisce un alto disordine o impurità, indica che i *valori appartengono a più classi*. 
+Un *basso valore* di entropia suggerisce una bassa impurità, i *valori appartengono per lo più ad una classe*.
+Il valore di entropia è compreso nell'intervallo 0 e 1 ma nel caso multiclasse può anche essere maggiore di 1.
+L'entropia negli alberi decisionali viene utilizzata assieme all'*information gain*, che *misura la riduzione dell'imputità* per un determinato test su un nodo.
+L'obiettivo è quello di *massimizzare il guadagno* e di porre i nodi con l'information gain maggiori in cima all'albero.
+Esistono varie misure di impurità le principali sono *Entropia* e *Gini Index*.
+
 
 
 

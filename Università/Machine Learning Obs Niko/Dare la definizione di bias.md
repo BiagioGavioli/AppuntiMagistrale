@@ -37,3 +37,10 @@ C4.5 può generalizzare grazie al suo bias di ricerca, pur non escludendo concet
 | Ipotesi rappresentabili | Soltanto una parte dei concetti possibili.     | Tutti i concetti del dominio considerato.                            |
 | Presenza del target     | Non è garantita.                               | Il target è rappresentabile.                                         |
 | Bias dell’algoritmo     | Può derivare dalla restrizione del linguaggio. | Può comunque derivare dalle preferenze e dalla strategia di ricerca. |
+#### Risposta sintetica
+Il *bias* è un tipo di errore sistematico che rappresenta la *tendenza del modello a favorire un certo tipo di risultati*, e si misura come la differenza tra i valori predetti e quelli reali.
+Un *alto bias* indica che il modello commette *molti errori* ed è generalmente inaccurato, mentre un *basso bias* indica una certa accuratezza del modello in quanto commette *pochi errori*.
+Idealmente vorremo sempre che il bias avesse un valore basso, tuttavia questa misura è spesso in conflitto con il concetto di varianza ed è pertanto necessario trovare un compromesso tra le due.
+Alto bias ed alta varianza suggeriscono delle pessime performance e che il modello è inaccurato e generalmente inconsistente.
+Un alto bias ed una bassa varianza possono portare ad una condizione di underfitting.
+Un basso bias ed alta varianza possono portare ad una condizione di overfitting.

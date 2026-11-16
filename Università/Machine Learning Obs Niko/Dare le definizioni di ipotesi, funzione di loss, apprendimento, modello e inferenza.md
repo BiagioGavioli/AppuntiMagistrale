@@ -1,3 +1,5 @@
+#### Dare le definizioni di ipotesi, funzione di loss, apprendimento, modello e inferenza
+
 - Un *ipotesi* è una *combinazione di valori degli attributi* che può potenzialmente rappresentare il concetto target.
 - Una *funzione di loss* è una *misura degli errori che commette il modello*, è generalmente rappresentata come la differenza tra i valori di $y$ reali e i valori di $y$ predetti.
 - L'*apprendimento* è un processo in cui il *modello "impara"*, analizzando relazioni e pattern contenute nei dati, che gli consentono di generalizzare a nuovi dati.
