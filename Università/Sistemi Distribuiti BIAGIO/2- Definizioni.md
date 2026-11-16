@@ -126,6 +126,7 @@ Nel caso di parità sul contatore — ad esempio **A** con marca `(3, P1)` e **B
 
 - **Ipotesi e limiti:** richiede canali affidabili con consegna ordinata (FIFO) tra ogni coppia di nodi e **nessun nodo guasto**; se una replica smette di rispondere gli `ACK` non arrivano e l'intero sistema si blocca (privilegia la **consistenza** a scapito della disponibilità). L'ordinamento totale è necessario solo per operazioni **non commutative** (con sole somme l'ordine sarebbe irrilevante).
 
+![[multicast_totalmente_ordinato_database_bancario 1.jpg]]
 #### B. Mutua Esclusione Distribuita
 
 Più nodi si contendono l'accesso esclusivo a una risorsa condivisa senza alcun arbitro centrale, mantenendo ciascuno una coda locale ordinata per $(C_i, P_i)$:
@@ -135,4 +136,4 @@ Più nodi si contendono l'accesso esclusivo a una risorsa condivisa senza alcun 
 3. **Ingresso:** un nodo entra nella sezione critica quando la propria richiesta è in testa alla coda **e** ha ricevuto la `REPLY` da tutti gli altri nodi.
 4. **Uscita:** rimuove la richiesta dalla propria coda e invia `RELEASE` a tutti affinché la rimuovano dalle loro code.
 5. **Proprietà:** garantisce mutua esclusione, assenza di deadlock e assenza di attesa indefinita.
-6. **Costi e limiti:** richiede $3(N - 1)$ **messaggi** per ogni accesso critico, la conoscenza globale di tutti i nodi, canali affidabili e ordinati, e **non tollera guasti** (un singolo nodo bloccato che non invia la propria `REPLY` blocca tutti i partecipanti).
+6. **Costi e limiti:** richiede $3(N - 1)$ **messaggi** per ogni accesso critico, la conoscenza globale di tutti i nodi, canali affidabili e ordinati, e **non tollera guasti** (un singolo nodo bloccato che non invia la propria `REPLY` blocca tutti i partecipanti).![[mutua_esclusione_distribuita_lamport.jpg]]

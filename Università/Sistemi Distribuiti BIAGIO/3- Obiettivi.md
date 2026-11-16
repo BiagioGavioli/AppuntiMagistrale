@@ -23,16 +23,16 @@ Portare le funzionalità trasversali nello strato di middleware semplifica notev
 
 Un sistema distribuito viene progettato perseguendo otto obiettivi principali:
 
-| Obiettivo Principale              | Descrizione Sintetica                                                                                      |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Condivisione di risorse**       | Condividere risorse fisiche o logiche e supportare la collaborazione tra utenti.                           |
-| **Apertura (** **Openness** **)** | Comporre il sistema con componenti facilmente riutilizzabili o integrabili in altri sistemi.               |
-| **Trasparenza**                   | Facilitare il lavoro di utenti e programmatori nascondendo la complessità distributiva tramite astrazione. |
-| **Scalabilità**                   | Permettere al sistema di crescere e adattarsi all'aumento di scala senza degrado.                          |
-| **Accessibilità delle risorse**   | Rendere le risorse remote accessibili in modo semplice ed efficiente.                                      |
-| **Sicurezza**                     | Garantire autenticazione, autorizzazione, integrità, privacy, disponibilità e paternità (_non ripudio_).   |
-| **Mobilità**                      | Supportare la mobilità in tutte le sue forme: di **utenti**, di **terminali** e di **applicazioni**.       |
-| **Nascondere l'eterogeneità**     | Evitare che la grande varietà hardware e software impedisca la cooperazione e la comunicazione.            |
+| Obiettivo Principale            | Descrizione Sintetica                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Condivisione di risorse**     | Condividere risorse fisiche o logiche e supportare la collaborazione tra utenti.                           |
+| **Apertura (Openness)**         | Comporre il sistema con componenti facilmente riutilizzabili o integrabili in altri sistemi.               |
+| **Trasparenza**                 | Facilitare il lavoro di utenti e programmatori nascondendo la complessità distributiva tramite astrazione. |
+| **Scalabilità**                 | Permettere al sistema di crescere e adattarsi all'aumento di scala senza degrado.                          |
+| **Accessibilità delle risorse** | Rendere le risorse remote accessibili in modo semplice ed efficiente.                                      |
+| **Sicurezza**                   | Garantire autenticazione, autorizzazione, integrità, privacy, disponibilità e paternità (_non ripudio_).   |
+| **Mobilità**                    | Supportare la mobilità in tutte le sue forme: di **utenti**, di **terminali** e di **applicazioni**.       |
+| **Nascondere l'eterogeneità**   | Evitare che la grande varietà hardware e software impedisca la cooperazione e la comunicazione.            |
 
 ---
 
@@ -65,7 +65,7 @@ Un sistema distribuito appare agli utenti come un unico sistema di elaborazione 
 | **Performance**     | Consente di potenziare o riconfigurare il sistema per migliorare le prestazioni in modo invisibile.     |
 | **Scalabilità**     | Permette al sistema di espandersi in scala senza dover modificare la propria struttura o gli algoritmi. |
 
-> [!warning] La Trasparenza Totale Va Sempre Perseguita? **No, va valutata caso per caso.** In diversi contesti è preferibile **esporre** all'applicazione o all'utente un certo grado di distribuzione[7]:
+> [!warning] La Trasparenza Totale Va Sempre Perseguita? **No, va valutata caso per caso.** In diversi contesti è preferibile **esporre** all'applicazione o all'utente un certo grado di distribuzione:
 
 - **Servizi** **location-aware** **:** ad esempio per individuare amici o risorse fisicamente vicine.
 - **Fusi orari diversi (** **Time Zone** **):** quando si interagisce con utenti distribuiti geograficamente.
