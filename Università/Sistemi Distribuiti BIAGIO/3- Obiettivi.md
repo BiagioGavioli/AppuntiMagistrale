@@ -68,7 +68,7 @@ Un sistema distribuito appare agli utenti come un unico sistema di elaborazione 
 > [!warning] La Trasparenza Totale Va Sempre Perseguita? **No, va valutata caso per caso.** In diversi contesti è preferibile **esporre** all'applicazione o all'utente un certo grado di distribuzione:
 
 - **Servizi** **location-aware** **:** ad esempio per individuare amici o risorse fisicamente vicine.
-- **Fusi orari diversi (** **Time Zone** **):** quando si interagisce con utenti distribuiti geograficamente.
+- **Fusi orari diversi (Time Zone):** quando si interagisce con utenti distribuiti geograficamente.
 - **Feedback su guasti o ritardi:** per far comprendere all'utente cosa sta accadendo e quali azioni compiere (ad esempio quando un server remoto non risponde per molto tempo).
 
 ![[trasparenza_tipi_e_limiti_distribuiti.jpg]]
