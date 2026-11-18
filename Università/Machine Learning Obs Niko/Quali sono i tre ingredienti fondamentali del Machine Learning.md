@@ -1,4 +1,3 @@
-
 #### Quali sono i tre ingredienti fondamentali del Machine Learning?
 
 I tre ingredienti principali del *Machine Learning* sono:

@@ -65,7 +65,7 @@
 1) [[Dare la definizione di clustering, clustering predittivo, clustering descrittivo e distance-based clustering]] !
 2) [[Qual è lo scopo di k-means. Qual è la formula della funzione obiettivo. Come si scelgono i centri iniziali]]
 3) [[Descrivi il clustering k-means e spiega come funziona l’algoritmo]] !
-4) Quali sono pro e contro di k-means e qual è la metrica di bontà dell’algoritmo
+4) [[Quali sono pro e contro di k-means e qual è la metrica di bontà dell’algoritmo]]
 5) [[Descrivi il clustering gerarchico e spiega come funziona l’algoritmo]] !
 6) [[Descrivi GMM e spiega come funziona l’algoritmo]] !
 
