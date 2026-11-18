@@ -1,24 +1,25 @@
 
 1) Spiegare l'algoritmo Find-S, soluzioni, limiti, vantaggi e svantaggi
 2) [[Descrivi il clustering Fuzzy C-means e spiega come funziona l'algoritmo.]] !
-
+3) Candidate-Elimination
+4) [[Descrivere l’algoritmo Find-S e come trova un’ipotesi massimamente specifica]] !
+5) [[Spazio delle ipotesi biased]]
+6) [[Dare le definizioni di ipotesi, funzione di loss, apprendimento, modello e inferenza]] !
+7) [[Dare una rappresentazione geometrica in R^2 del concetto di separabilità lineare dei dati. Specificare e descrivere la formula del separatore]]
+8) [[Cosa sono le matrici predictive-descrittive e supervised-unsupervised]]
+9) [[Quali sono gli usi pratici dell’apprendimento supervisionato e non supervisionato]]
 ---
 #### PDF 1 – Introduction to Machine Learning
-1) [[Cos’è l’apprendimento automatico e quali sono i diversi tipi di apprendimento]]
-2) [[Quali sono i tre ingredienti fondamentali del Machine Learning]]
-3) [[Dare le definizioni di ipotesi, funzione di loss, apprendimento, modello e inferenza]] !
-4) [[Dare una rappresentazione geometrica in R^2 del concetto di separabilità lineare dei dati. Specificare e descrivere la formula del separatore]]
-5) [[Cosa sono le matrici predictive-descrittive e supervised-unsupervised]]
-6) [[Quali sono gli usi pratici dell’apprendimento supervisionato e non supervisionato]]
-
+1) [[Quali sono i tre ingredienti fondamentali del Machine Learning]]
+2) [[Cos’è l’apprendimento automatico e quali sono i diversi tipi di apprendimento]]
 #### PDF 2 – Use of data in Machine Learning
-1) [[Cos’è la cross-validation e perché è importante]] !
-2) [[Dare la definizione di bias]] !
-3) [[Dare la definizione di varianza]] !
-4) [[Spiegare generalizzazione, underfitting e overfitting]]
+1) [[Cos’è la cross-validation e perché è importante]]
+2) [[Spiegare generalizzazione, underfitting e overfitting]]
+3) [[Dare la definizione di bias]]
+4) [[Dare la definizione di varianza]]
 
 #### PDF 3 – Linear models
-1) [[Quali formule descrivono i modelli a regressione lineare, logistica e polinomiale]] **DA FINIRE** !
+1) [[Quali formule descrivono i modelli a regressione lineare, logistica e polinomiale]]
 2) [[Descrivere la regressione polinomiale a 1, 6 e 11 parametri; scrivere le formule, disegnare il grafico e usarlo per spiegare underfitting e overfitting]]
 3) [[Cos’è il MSE]]
 
@@ -26,12 +27,9 @@
 1) [[Descrivere batch learning, online learning e active learning]]
 
 #### PDF 5 – Concept learning
-1) [[Dare la definizione di concept learning e fare un esempio in un dominio di propria invenzione]] !
-2) Descrivere l’algoritmo Candidate-Elimination e applicarlo agli esempi forniti
-3) [[Descrivere l’algoritmo Find-S e come trova un’ipotesi massimamente specifica]] !
-4) Quali sono soluzione e limiti di Find-S
-5) Cos’è il bias induttivo? Descrivere lo spazio delle ipotesi biased e unbiased
-6) Cos’è un algoritmo di apprendimento induttivo [[Algoritmo induttivo e bias induttivo]]
+1) [[Deduzione, Induzione e Abduzione]]
+2) [[Dare la definizione di concept learning e fare un esempio in un dominio di propria invenzione]]
+3) [[Algoritmo induttivo e bias induttivo]]
 
 #### PDF 6 – Decision trees
 1) [[Cosa sono gli alberi decisionali e come funzionano]]

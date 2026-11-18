@@ -1,4 +1,3 @@
-**PDF 3**
 Un regressore lineare è un modello di apprendimento supervisionato che prevede un valore target numerico a partire da una o più caratteristiche dell'istanza, assumendo una relazione lineare tra gli input e gli output. L'apprendimento parte da esempi $(x_i, y_i)$, nei quali sono noti sia le caratteristiche, sia il valore target, e cerca una funzione $g$ che ne approssimi la relazione. 
 
 Lo scopo non è necessariamente passare esattamente per tutti i punti di training: i dati possono contenere rumore e il modello deve catturare l'andamento generale del fenomeno.

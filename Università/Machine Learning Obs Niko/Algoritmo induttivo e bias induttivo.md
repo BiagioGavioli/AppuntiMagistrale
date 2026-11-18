@@ -1,5 +1,5 @@
 **Che cos’è un algoritmo di apprendimento induttivo**
-Un algoritmo di apprendimento induttivo parte da esempi particolari di training per ricavare un'ipotesi generale, utilizzabile anche su istanze mai osservate. Il passaggio è quindi:$$\text{esempi particolati} \longrightarrow \text{ipotesi generale}$$L'induzione procede dal particolare al generale, cioè $bottom-up$. A differenza della deduzione, le sue conclusioni non sono logicamente certe: nuove osservazioni possono portare a modificarle.
+Un algoritmo di apprendimento induttivo parte da esempi particolari di training per ricavare un'ipotesi generale, utilizzabile anche su istanze mai osservate. Il passaggio è quindi:$$\text{esempi particolari} \longrightarrow \text{ipotesi generale}$$L'induzione procede dal particolare al generale, cioè $bottom-up$. A differenza della deduzione, le sue conclusioni non sono logicamente certe: nuove osservazioni possono portare a modificarle.
 
 Nel caso dell'apprendimento di concetti:
 - Si dispone di un insieme di esempi positivi e negativi
@@ -9,7 +9,7 @@ Nel caso dell'apprendimento di concetti:
 
 Per esempio, nel problema $EnjoySport$, si osservano giornate per le quali è noto se ad Aldo è piaciuto fare sport e si cerca una definizione generale delle giornate che gli piacciono.
 
-**L’assunzione di apprendimento induttivo**
+**L’assunzione dell'apprendimento induttivo è**
 L'assunzione secondo cui un'ipotesi che approssima correttamente la funzione target su un'insieme sufficientemente grande di esempi approssimerà bene la funzione target anche sugli esempi non osservati. E' un'assunzione alla base della generalizzazione, non una garanzia derivante dai soli dati di training.
 
 **Che cos'è il bias induttivo**
@@ -19,14 +19,6 @@ Serve perché gli stessi esempi possono essere compatibili con più ipotesi, che
 
 Il bias orienta quindi l'apprendimento, stabilendo quali ipotesi considerare o quali preferire. Non è necessariamente un difetto: rende possibile il "salto induttivo" dai dati osservati ai casi non osservati. Se però le assunzioni sono inadeguate al problema, possono compromettere la generalizzazione.
 
-**Tipi di bias induttivo**
-Esistono due modalità principali:
-
-| Tipo | Significato | Esempio dalle slide |
-| :--- | :--- | :--- |
-| Bias di restrizione<br>(restriction bias) | Limita l’insieme delle ipotesi che l’algoritmo può considerare. | La regressione lineare considera relazioni lineari tra le variabili. |
-| Bias di preferenza<br>(preference bias) | Favorisce alcune ipotesi rispetto ad altre. | ID3 preferisce alberi decisionali più corti rispetto ad alberi più lunghi. |
-
 **Formalizzazione**
 - $L$: l'algoritmo di apprendimento
 - $D_c$: gli esempi di training relativi al concetto target $c$
@@ -34,6 +26,15 @@ Esistono due modalità principali:
 - $L(x_i,D_c)$: la classificazione prodotta dall'algoritmo
 - $B$: le assunzioni che costituiscono il bias induttivo
 
-Con la relazione seguente:
+Il bias induttivo di un algoritmo di apprendimento $L$ è un **qualsiasi insieme minimo di asserzioni** B tale che, per ogni concetto target $c$, per il corrispondente insieme di esempi di addestramento $D_c$ e per tutte le nuove istanze $x_i$, valga:
 $$(B \wedge D_c \wedge x_i) \vdash L(x_i, D_c)$$
 Dove il simbolo $\vdash$ significa "è deducibile logicamente". Il senso è che i soli dati e la descrizione della nuova istanza non bastano, in generale, a giustificare la previsione: aggiungendo le assunzioni $B$, la conclusione dell'algoritmo può essere giustificata deduttivamente. Ciò non rende automaticamente vere le assunzioni sul fenomeno reale.
+
+**Alcuni esempi di bias induttivo**
+**Bias di restrizione (restriction bias):** Limita l’insieme delle ipotesi che l’algoritmo può considerare.
+**Bias di preferenza (preference bias):** Favorisce alcune ipotesi rispetto ad altre.
+
+**Vantaggi del bias induttivo:**
+1) Apprendere da dataset limitati: permette la generalizzazione
+2) Guidare l'apprendimento: tra innumerevoli ipotesi che possono adattarsi a un dataset permette di scegliere quella più plausibile
+3) Prevenzione dell'overfitting: senza assunzioni il modello potrebbe adattarsi troppo ai dati di training; il bias gli permette di preferire modelli più semplici
