@@ -23,7 +23,8 @@ La progettazione si articola su due scelte fondamentali e **indipendenti** tra l
 | **Architettura Software**   | _Come è organizzato il software?_        | Definisce quali sono le entità e come interagiscono. Scelta per **integrazione, manutenzione ed evoluzione**.                                             | Layered, Object-based, ReST, Publish-Subscribe.         |
 | **Architettura di Sistema** | _Dove lo collochiamo e con quali ruoli?_ | Definisce i ruoli dei processi e il loro posizionamento (_placement_) sui nodi fisici. Scelta per **prestazioni, affidabilità, scalabilità e sicurezza**. | Client/Server (2-tier, 3-tier, Thin/Fat), Peer-to-Peer. |
 
-> [!note] Indipendenza delle Scelte Si sceglie _una_ architettura software e *un'*architettura di sistema; non si tratta di un'alternativa mutualmente esclusiva. La scelta dell'architettura di sistema comporta compensazioni (_trade-off_) in termini di latenza di rete, consumo di banda e tolleranza ai guasti.
+> [!note] Indipendenza delle Scelte
+> Si sceglie _una_ architettura software e *un'*architettura di sistema; non si tratta di un'alternativa mutualmente esclusiva. La scelta dell'architettura di sistema comporta compensazioni (_trade-off_) in termini di latenza di rete, consumo di banda e tolleranza ai guasti.
 
 ---
 
@@ -84,7 +85,7 @@ Il modello **Client/Server** è un'architettura asimmetrica (molti-a-1) in cui i
 
 A seconda di dove risiede la logica applicativa si distinguono:
 
-- **Thin Client:** La macchina client esegue unicamente l'interfaccia utente, lasciando logica ed elborazione dati al server.
+- **Thin Client:** La macchina client esegue unicamente l'interfaccia utente, lasciando logica ed elaborazione dati al server.
 - **Fat Client:** Il client si fa carico anche della logica applicativa e di parte dell'elaborazione. Le _Rich Internet Applications (RIA)_ usano il modello Fat Client per migliorare l'interattività e mascherare la latenza di rete.
 ![[Pasted image 20261009142312.png]]
 #### **Decomposizione a Tier e Distribuzione**
@@ -93,7 +94,8 @@ L'architettura **2-tier** è la forma classica di partizionamento Client/Server 
 - **Client:** Esegue l'interfaccia utente (e facoltativamente parte della logica applicativa).
 - **Server:** Esegue la gestione dei dati ed eventualmente la logica applicativa residua.
 
->[!info] Varianti di 2-Tier Un'architettura 2-tier può variare lungo tutto lo spettro da Thin a Fat Client a seconda di dove viene tracciata la linea di separazione:
+>[!info] Varianti di 2-Tier
+> Un'architettura 2-tier può variare lungo tutto lo spettro da Thin a Fat Client a seconda di dove viene tracciata la linea di separazione:
 
 - _2-tier Thin:_ Client (GUI) $\leftrightarrow$ Server (App + DB).
 - _2-tier Fat:_ Client (GUI + App Logic) $\leftrightarrow$ Server (DB Management)

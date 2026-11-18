@@ -10,7 +10,7 @@ Le primitive di comunicazione si collocano a vari livelli di astrazione: dalle *
 
 #### 1. Dimensioni Fondamentali di Classificazione
 
-I modelli di comunicazione si classificano analizzando due dimensioni ortogonali tra loro3:
+I modelli di comunicazione si classificano analizzando due dimensioni ortogonali tra loro:
 
 1. **Designazione dei processi comunicanti:** Come mittente e destinatario si identificano e si associano.
 2. **Tipo di sincronizzazione:** Quali vincoli temporali e semantici legano le azioni di mittente e destinatario.
@@ -22,28 +22,29 @@ I modelli di comunicazione si classificano analizzando due dimensioni ortogonali
 
 #### A. Schemi Diretti Simmetrici
 
-Mittente e destinatario devono **conoscersi reciprocamente per nome/identificativo**3:
+Mittente e destinatario devono **conoscersi reciprocamente per nome/identificativo**:
 
 - Mittente: `send(ProcessoDestinatario, messaggio)`
 - Destinatario: `receive(ProcessoMittente, messaggio)`
 
->[!example] Esempio Unix: Scambio messaggi tramite Pipe anonima Due processi condividono per via gerarchica (ereditata con la `fork`) un canale di comunicazione nel kernel. Entrambi sanno con chi stanno parlando grazie alla parentela del processo:
-
-```
+>[!example] Esempio Unix: Scambio messaggi tramite Pipe anonima 
+>Due processi condividono per via gerarchica (ereditata con la `fork`) un canale di comunicazione nel kernel. Entrambi sanno con chi stanno parlando grazie alla parentela del processo:
+>
+>```
 int fd[2];
 if (pipe(fd) < 0) { exit(1); }
-
-if ((pid = fork()) == 0) { /* Processo Figlio */
-    close(fd); /* Chiude lettura */
-    write(fd[1], buffer, length); /* Scrive verso il padre */
-    exit(0);
-} else { /* Processo Padre */
-    close(fd[1]); /* Chiude scrittura */
-    read(fd, buffer, length); /* Legge dal figlio */
-    exit(0);
-}
-```
-
+>
+>if ((pid = fork()) == 0) { /* Processo Figlio */
+>    close(fd); /* Chiude lettura */
+>    write(fd[1], buffer, length); /* Scrive verso il padre */
+>    exit(0);
+>} else { /* Processo Padre */
+>    close(fd[1]); /* Chiude scrittura */
+>    read(fd, buffer, length); /* Legge dal figlio */
+>    exit(0);
+>}
+>```
+>
 #### B. Schemi Diretti Asimmetrici
 
 Il mittente conosce esplicitamente l'identità del destinatario, ma il destinatario riceve messaggi da **chiunque**:
@@ -94,9 +95,10 @@ Il Passo Minimo: Confronto tra Pipe, FIFO e Mailbox
 | Accoppiati nello Spazio    | RPC, Socket TCP, Pipe anonima, Telefonata classica                                                           | Mailbox proprietaria, Posta Elettronica (Email)           |
 | Disaccoppiati nello Spazio | Multicast IP, Bus di Eventi, FIFO (Pipe con nome) (Chi non è in ascolto in quell'istante perde il messaggio) | Publish/Subscribe con persistenza, Spazi di Tuple (Linda) |
 
->[!example] Esempio di Sistema Indiretto: Lo Spazio di Tuple (Tuple Space) Introdotto dal linguaggio **Linda** (e ripreso da _JavaSpaces_), è un'astrazione di memoria condivisa distribuita basata su relazioni associative:
+>[!example] Esempio di Sistema Indiretto:
+> Lo Spazio di Tuple (Tuple Space) Introdotto dal linguaggio **Linda** (e ripreso da _JavaSpaces_), è un'astrazione di memoria condivisa distribuita basata su relazioni associative:
 
-- Una tupla è un insieme strutturato di attributi e valori: `{mittente, destinatario, corpo}`, es. `{"Antonio", "Cesare", "msg1"}`1213.
+- Una tupla è un insieme strutturato di attributi e valori: `{mittente, destinatario, corpo}`, es. `{"Antonio", "Cesare", "msg1"}`.
 - **Primitive:**
     - `Out(tupla)`: Inserisce una nuova tupla nello spazio.
     - `Read(pattern)`: Cerca e legge una tupla corrispondente al pattern senza rimuoverla.
@@ -113,7 +115,8 @@ Il Passo Minimo: Confronto tra Pipe, FIFO e Mailbox
     - _Sincronizzazione estesa (Rendez-vous):_ Il mittente attende fino al **completamento del servizio** e alla ricezione della risposta (tipico di RPC/RMI o CSP).
 - **Comunicazione Asincrona:** Il mittente affida il messaggio al middleware e **riprende immediatamente l'esecuzione** senza attendere alcun riscontro dal destinatario né aspettare un risultato.
 
->[!example] Esempio Unix: Socket Asincrone Guidate dai Segnali Rendere asincrona la comunicazione a basso livello introduce grande complessità applicativa1516:
+>[!example] Esempio Unix: Socket Asincrone Guidate dai Segnali 
+>Rendere asincrona la comunicazione a basso livello introduce grande complessità applicativa:
 
 ```
 signal(SIGIO, io_handler); /* Installa l'handler per I/O asincrono */
@@ -141,7 +144,7 @@ void io_handler() {
 
 ### 5. Sincronicità vs Blocco: Le 4 Combinazioni
 
-Spesso si confondono "sincrono" e "bloccante". Si tratta invece di concetti distinti17:
+Spesso si confondono "sincrono" e "bloccante". Si tratta invece di concetti distinti:
 
 - **Sincronicità (Proprietà Semantica di Sistema):** Quando l'operazione di invio termina, il mittente sa qualcosa sullo stato del destinatario?
 - **Blocco (Decisione Locale di Processo):** La funzione restituisce il controllo subito o sospende il thread finché il buffer applicativo non è riutilizzabile?
@@ -153,7 +156,8 @@ Spesso si confondono "sincrono" e "bloccante". Si tratta invece di concetti dist
 | **Asincrona Non Bloccante** | Invio immediato senza attesa e senza alcuna informazione sul recapito.                                                 | **Imbucare una lettera ordinaria:** imbucata nella cassetta, nessuna attesa e nessuna notizia.                                                | `sendto()` su **UDP**, socket configurate con flag non-bloccante, `MPI_Isend`.                                              |
 | **Asincrona Bloccante**     | Il processo si sospende localmente per consegnare i dati al middleware, ma ignora se e quando il destinatario leggerà. | **Portare un pacco allo sportello postale:** faccio la fila e aspetto allo sportello, ma so solo che l'impiegato ha preso in carico il pacco. | **write()** **su socket TCP bloccante**.                                                                                    |
 
->[!warning] La Trappola della `write()` su Socket TCP Quando una chiamata `write()` o `send()` su socket TCP si sblocca e ritorna con successo, **i byte sono stati semplicemente copiati nel buffer del kernel/middleware locale**! Non significa che i dati siano partiti sul cavo, né che siano arrivati a destinazione, né che l'applicazione remota abbia eseguito la propria `read()`. Per questo motivo è una **asincrona bloccante**.
+>[!warning] La Trappola della `write()` su Socket TCP
+> Quando una chiamata `write()` o `send()` su socket TCP si sblocca e ritorna con successo, **i byte sono stati semplicemente copiati nel buffer del kernel/middleware locale**! Non significa che i dati siano partiti sul cavo, né che siano arrivati a destinazione, né che l'applicazione remota abbia eseguito la propria `read()`. Per questo motivo è una **asincrona bloccante**.
 
 ---
 
@@ -182,7 +186,7 @@ La classificazione riguarda il ciclo di vita del messaggio all'interno del middl
 
 - **Comunicazione Transiente (Transitoria):** Il messaggio viene conservato in memoria solo finché mittente e destinatario sono contemporaneamente attivi e connessi. Se il destinatario è spento o la rete si interrompe, il messaggio viene scartato.
     - _Esempi:_ Socket TCP/UDP, chiamate RPC/RMI convenzionali.
-- **Comunicazione Persistente:** Il messaggio viene depositato dal middleware su memoria stabile finché non può essere consegnato con certezza26. Il mittente può completare il lavoro e terminare; il destinatario può non essere ancora stato avviato al momento dell'invio.
+- **Comunicazione Persistente:** Il messaggio viene depositato dal middleware su memoria stabile finché non può essere consegnato con certezza. Il mittente può completare il lavoro e terminare; il destinatario può non essere ancora stato avviato al momento dell'invio.
     - _Esempi:_ Server di posta elettronica SMTP/IMAP, Message-Oriented Middleware (RabbitMQ, Apache Kafka).
 
 ![[comunicazione_persistente_vs_transiente.jpg]]
@@ -191,8 +195,8 @@ La classificazione riguarda il ciclo di vita del messaggio all'interno del middl
 
 ### 8. Comunicazione di Gruppo: Broadcast e Multicast
 
-- **Broadcast (1 : Tutti):** Invio indiscriminato a tutti i nodi dell'ambiente27. Semplice a livello LAN ma distruttivo su larga scala (tempeste di broadcast)27.
-- **Multicast (1 : Molti):** Invio controllato a un gruppo selezionato di destinatari27.
+- **Broadcast (1 : Tutti):** Invio indiscriminato a tutti i nodi dell'ambiente. Semplice a livello LAN ma distruttivo su larga scala (tempeste di broadcast).
+- **Multicast (1 : Molti):** Invio controllato a un gruppo selezionato di destinatari.
     - Ampiamente supportato a livello di rete (IP Multicast), ma difficile da implementare in modo trasparente a livello applicativo, dove richiede **reti di overlay** dedicate.
 
 >[!question] Come gestire le risposte a un messaggio di gruppo? Un'operazione di multicast pone delicati problemi di sincronizzazione sulla risposta:
@@ -217,7 +221,8 @@ Nei sistemi distribuiti reali i messaggi possono andare persi, arrivare duplicat
 | **At-Most-Once**             | Se arriva, arriva **al più una volta**; niente duplicati eseguiti.                                           | **Client + Server cooperativi:** il client ritrasmette su timeout; il server è **stateful** e memorizza la tabella delle richieste già eseguite per filtrare i duplicati senza rieseguire l'azione. | Adatta anche a operazioni **NON IDEMPOTENTI**33 (es. `bonifico_100_euro()`, `append()`). | **TCP**, invocazioni RPC avanzate.                            |
 | **Exactly-Once (Atomicità)** | Il messaggio è trattato **esattamente una volta** ed entrambe le parti concordano sul medesimo esito finale. | Non è ottenibile con il solo canale di rete: richiede un protocollo applicativo di accordo atomico transazionale.                                                                                   | Operazioni critiche che richiedono la proprietà "tutto o niente".                        | **Two-Phase Commit (2PC)**, transazioni bancarie distribuite. |
 
->[!danger] L'Illusione del Canale Affidabile Anche un canale perfettamente affidabile (come TCP) **non garantisce la semantica Exactly-Once applicativa**! Se il server riceve il pacchetto, aggiorna il database e va in crash prima di inviare l'Ack applicativo, il client non sa se l'azione è avvenuta o meno e deve intervenire un protocollo di recupero a livello transazionale.
+>[!danger] L'Illusione del Canale Affidabile
+> Anche un canale perfettamente affidabile (come TCP) **non garantisce la semantica Exactly-Once applicativa**! Se il server riceve il pacchetto, aggiorna il database e va in crash prima di inviare l'Ack applicativo, il client non sa se l'azione è avvenuta o meno e deve intervenire un protocollo di recupero a livello transazionale.
 
 ---
 
@@ -233,7 +238,8 @@ Fino ad ora il **messaggio** è stato trattato come un'unità discreta e indipen
 | **Sincrono**      | Ritardo massimo fissato su ogni elemento preso singolarmente.                   | Ogni pacchetto deve pervenire entro una scadenza definita.                                                        | Flussi di telemetria, controllo di processo industriale. |
 | **Isocrono**      | Ritardo massimo e minimo vincolati sulla **distanza tra elementi consecutivi**. | Non conta solo il ritardo del singolo pacchetto, ma la costanza di emissione (un elemento ogni $T$ millisecondi). | Flussi audio e video in tempo reale, VoIP.               |
 
->[!note] Perché lo Stream Isocrono è Diverso In uno stream sincrono ogni frame video potrebbe arrivare entro la scadenza massima consentita, ma con intervalli irregolari che renderebbero la riproduzione scattosa e inascoltabile36. Il riproduttore esige la regolarità isocrona: **un frame ogni** $T$36. Quando si hanno flussi paralleli (es. audio e video di una videochiamata), occorre inoltre garantire il **Lip-Sync** (allineamento reciproco tra i due flussi entro poche decine di millisecondi)37.
+>[!note] Perché lo Stream Isocrono è Diverso
+> In uno stream sincrono ogni frame video potrebbe arrivare entro la scadenza massima consentita, ma con intervalli irregolari che renderebbero la riproduzione scattosa e inascoltabile. Il riproduttore esige la regolarità isocrona: **un frame ogni** $T$. Quando si hanno flussi paralleli (es. audio e video di una videochiamata), occorre inoltre garantire il **Lip-Sync** (allineamento reciproco tra i due flussi entro poche decine di millisecondi).
 
 #### Parametri di Qualità di Servizio (QoS)
 

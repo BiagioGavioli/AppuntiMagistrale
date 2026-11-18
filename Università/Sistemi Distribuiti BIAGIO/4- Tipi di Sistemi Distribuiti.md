@@ -24,7 +24,8 @@ I due pilastri dell'HPC moderno sono:
 
 Gli esempi tradizionali di questa evoluzione del supercalcolo sono il **Cluster Computing** e il **Grid Computing**, a cui oggi si uniscono le **AI Factory**.
 
-> [!note] L'era Exascale e il problema energetico Oggi l'HPC ha superato la soglia _Exascale_ ($10^{18}$ operazioni in virgola mobile al secondo). Il vincolo principale nella progettazione di queste macchine è diventata l'**energia**: per l'efficienza e la dissipazione si usa sempre più spesso il raffreddamento a liquido.
+> [!note] L'era Exascale e il problema energetico
+>  Oggi l'HPC ha superato la soglia _Exascale_ ($10^{18}$ operazioni in virgola mobile al secondo). Il vincolo principale nella progettazione di queste macchine è diventata l'**energia**: per l'efficienza e la dissipazione si usa sempre più spesso il raffreddamento a liquido.
 
 #### Cluster Computing per HPC
 
@@ -52,9 +53,12 @@ Un sistema Grid è un sistema complesso in cui diverse risorse di calcolo sono f
 - **Il Ruolo del Middleware:** Un Middleware Grid deve essere in grado di gestire piattaforme di elaborazione fortemente **eterogenee**.
     
 
-> [!info] Obiettivo Centrale del Middleware Grid Lo scopo primario del middleware Grid è fornire astrazioni di alto livello per offrire all'utente una piattaforma di elaborazione **uniforme e omogenea**, nascondendo completamente il fatto che si basi su risorse fisiche eterogenee e lontane geograficamente.
+> [!info] Obiettivo Centrale del Middleware Grid
+>  Lo scopo primario del middleware Grid è fornire astrazioni di alto livello per offrire all'utente una piattaforma di elaborazione **uniforme e omogenea**, nascondendo completamente il fatto che si basi su risorse fisiche eterogenee e lontane geograficamente.
 
-**Architettura a livelli di un Middleware Grid** Per gestire questa complessità, l'architettura del middleware è strutturata in livelli (layers):
+#### **Architettura a livelli di un Middleware Grid**
+
+Per gestire questa complessità, l'architettura del middleware è strutturata in livelli (layers):
 
 |**Livello**|**Funzione Principale**|
 |---|---|
@@ -85,13 +89,14 @@ Il termine "Cloud" (nuvola) deriva storicamente dalla metafora visiva con cui si
 
 Il termine indica un ampio spettro di servizi offerti a differenti livelli di astrazione. Storicamente (secondo la definizione del NIST), si dividono in tre categorie principali:
 
-|**Tipologia**|**Descrizione**|**Esempi**|
-|---|---|---|
-|**IaaS (Infrastructure-as-a-Service)**|Un completo sistema di elaborazione hardware disponibile via Internet, tipicamente sotto forma di macchina virtuale.|Amazon EC2, Azure VM.|
-|**PaaS (Platform-as-a-Service)**|Una piattaforma chiavi in mano che fornisce un ambiente di sviluppo e di supporto per l'esecuzione di applicazioni.|Google App Engine, Microsoft Azure App Service, Heroku.|
-|**SaaS (Software-as-a-Service)**|Applicazioni finali complete, accessibili e utilizzabili direttamente via rete dall'utente.|Google Apps, Microsoft Office 365, Salesforce.|
+| **Tipologia**                          | **Descrizione**                                                                                                      | **Esempi**                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **IaaS (Infrastructure-as-a-Service)** | Un completo sistema di elaborazione hardware disponibile via Internet, tipicamente sotto forma di macchina virtuale. | Amazon EC2, Azure VM.                                   |
+| **PaaS (Platform-as-a-Service)**       | Una piattaforma chiavi in mano che fornisce un ambiente di sviluppo e di supporto per l'esecuzione di applicazioni.  | Google App Engine, Microsoft Azure App Service, Heroku. |
+| **SaaS (Software-as-a-Service)**       | Applicazioni finali complete, accessibili e utilizzabili direttamente via rete dall'utente.                          | Google Apps, Microsoft Office 365, Salesforce.          |
 
-> [!note] Il compromesso del controllo (Governance) N.B. Il livello di controllo da parte dell'utente diminuisce man mano che si sale da IaaS verso SaaS. Ogni gradino della piramide sposta una grossa porzione di responsabilità e gestione dell'infrastruttura dall'utente al provider del servizio. Questo spostamento di responsabilità ha ovviamente i suoi pro e i suoi contro (es. comodità contro vendor lock-in e dipendenza).
+> [!note] Il compromesso del controllo (Governance) 
+> N.B. Il livello di controllo da parte dell'utente diminuisce man mano che si sale da IaaS verso SaaS. Ogni gradino della piramide sposta una grossa porzione di responsabilità e gestione dell'infrastruttura dall'utente al provider del servizio. Questo spostamento di responsabilità ha ovviamente i suoi pro e i suoi contro (es. comodità contro vendor lock-in e dipendenza).
 
 ![[Pasted image 20261002121243.png]]
 
@@ -115,14 +120,15 @@ Il termine indica un ampio spettro di servizi offerti a differenti livelli di as
 
 La topologia dell'infrastruttura e la qualità costruttiva dei Data Center è definita in termini di livelli (**Tier**) da **Uptime Institute**. I Tier mettono in evidenza una classificazione dell'affidabilità dell'infrastruttura fisica di un data center.
 
-|**Tier Data Center**|**Caratteristiche Principali**|**Disponibilità**|
-|---|---|---|
-|**Tier I**|Un singolo sistema di alimentazione e raffreddamento con singoli componenti.|Disponibilità di servizio superiore al 99.671%.|
-|**Tier II**|Ridondanza dei componenti (UPS, generatori, raffreddamento).|-|
-|**Tier III**|Manutenzione senza fermarsi: qualsiasi componente dell'infrastruttura può essere sottoposto a manutenzione senza interrompere il funzionamento dell'IT.|-|
-|**Tier IV**|Fault Tolerant (guasto senza fermarsi). Sistema di alimentazione e raffreddamento ridondato.|Disponibilità di servizio superiore al 99.995%.|
+| **Tier Data Center** | **Caratteristiche Principali**                                                                                                                          | **Disponibilità**                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **Tier I**           | Un singolo sistema di alimentazione e raffreddamento con singoli componenti.                                                                            | Disponibilità di servizio superiore al 99.671%. |
+| **Tier II**          | Ridondanza dei componenti (UPS, generatori, raffreddamento).                                                                                            | -                                               |
+| **Tier III**         | Manutenzione senza fermarsi: qualsiasi componente dell'infrastruttura può essere sottoposto a manutenzione senza interrompere il funzionamento dell'IT. | -                                               |
+| **Tier IV**          | Fault Tolerant (guasto senza fermarsi). Sistema di alimentazione e raffreddamento ridondato.                                                            | Disponibilità di servizio superiore al 99.995%. |
 
-> [!warning] Il problema energetico (Sostenibilità) Ovviamente la gestione di queste infrastrutture enormi e ridondate crea grandi problemi a livello di consumi energetici. Per questo motivo vengono create e gestite normative apposite per i Data Center (come la _Energy Efficiency Directive_ europea, che impone limiti e la comunicazione periodica sull'efficienza).
+> [!warning] Il problema energetico (Sostenibilità)
+>  Ovviamente la gestione di queste infrastrutture enormi e ridondate crea grandi problemi a livello di consumi energetici. Per questo motivo vengono create e gestite normative apposite per i Data Center (come la _Energy Efficiency Directive_ europea, che impone limiti e la comunicazione periodica sull'efficienza).
 
 ### Da Cloud Computing verso Edge Computing
 
@@ -143,7 +149,7 @@ Può essere molto conveniente analizzare e lavorare i dati già in periferia (**
 - **Soluzione economica:** Le computazioni pesanti sono eseguite localmente, riducendo drasticamente i costi di trasferimento dati in rete.
 ### Requisiti Progettuali Fondamentali
 
-Nei sistemi pervasivi, le scelte di progettazione cambiano rispetto ai sistemi classici2:
+Nei sistemi pervasivi, le scelte di progettazione cambiano rispetto ai sistemi classici:
 
 - **Capacità di adattamento al contesto (Context Adaptation):** I dispositivi e le applicazioni devono saper reagire autonomamente ai cambiamenti ambientali e di rete (come la perdita della connessione).
 - **Composizione ad hoc:** Facilità di configurazione per consentire l'uso dinamico di dispositivi e sensori da parte di utenti e contesti applicativi differenti.
@@ -154,7 +160,7 @@ Nei sistemi pervasivi, le scelte di progettazione cambiano rispetto ai sistemi c
 
 ### Tipologie di Sistemi Pervasivi
 
-1. Ubiquitous Computing Systems
+#### 1. Ubiquitous Computing Systems
 
 Sistemi in cui l'utente è costantemente immerso nell'infrastruttura e interagisce in modo continuo e trasparente con l'ambiente circostante.
 
@@ -168,7 +174,7 @@ Sistemi in cui l'utente è costantemente immerso nell'infrastruttura e interagis
 - **Autonomia (Self-management):** I dispositivi si auto-gestiscono in modo indipendente dall'intervento umano continuo.
 - **Intelligenza:** Gestione coordinata di una moltitudine di eventi e interazioni.
 
-2. Mobile Computing Systems
+#### 2. Mobile Computing Systems
 
 Sistemi focalizzati sulla mobilità fisica dei nodi. Introducono sfide architetturali specifiche:
 
@@ -177,13 +183,14 @@ Sistemi focalizzati sulla mobilità fisica dei nodi. Introducono sfide architett
 - **Service Discovery:** Meccanismi dinamici per consentire ai nodi mobili di individuare le risorse e i servizi erogati nel dominio in cui si trovano.
 - **Routing dei messaggi:** Algoritmi capaci di garantire la consegna dei dati con una topologia di rete in continuo mutamento.
 
-3. Sensor Networks (WSN)
+#### 3. Sensor Networks (WSN)
 
 Reti composte da decine di migliaia di nodi (sensori ed eventualmente attuatori) nate grazie alla miniaturizzazione dei componenti.
 
->[!warning] Vincoli dei Nodi (Constrained Devices) I nodi delle Sensor Network sono fortemente limitati (_constrained_) in termini di **potenza di calcolo**, **capacità di comunicazione** e **autonomia energetica** (spesso alimentati a batteria). Questo richiede middleware e protocolli progettati ad hoc per massimizzare l'efficienza.
+>[!warning] Vincoli dei Nodi (Constrained Devices)
+>I nodi delle Sensor Network sono fortemente limitati (_constrained_) in termini di **potenza di calcolo**, **capacità di comunicazione** e **autonomia energetica** (spesso alimentati a batteria). Questo richiede middleware e protocolli progettati ad hoc per massimizzare l'efficienza.
 
-4. Internet of Things (IoT) e Continuum Cloud–Edge
+#### 4. Internet of Things (IoT) e Continuum Cloud–Edge
 
 >[!quote] Prima Definizione di IoT (MIT, 1999 - Kevin Ashton) _"Se avessimo computer che sapessero tutto sulle cose — usando dati raccolti in autonomia senza il nostro aiuto — saremmo in grado di tracciare e misurare ogni cosa, riducendo sprechi e costi. Sapremmo quando le cose necessitano di riparazione o sostituzione..."_
 
@@ -210,7 +217,7 @@ I dati di rete mostrano che il **56% delle connessioni** avviene a corto raggio 
 
 I sistemi informativi distribuiti coordinano l'accesso concorrente di più applicazioni e processi a risorse condivise, evitando interferenze reciproche.
 
-Dal Lock alla Transazione Distribuita
+#### Dal Lock alla Transazione Distribuita
 
 - **Mutua Esclusione (Lock):** Risolve la concorrenza su un singolo oggetto locale (es. `synchronized` in Java).
 - **Transazione Distribuita:** Necessaria quando un'operazione coinvolge più oggetti o nodi distinti (es. spostamento di denaro da CC1 a CC2). Garantisce l'atomicità ed evita stati intermedi non validi (come l'addebito su CC1 senza il contestuale accredito su CC2).

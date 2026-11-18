@@ -14,7 +14,7 @@ Nei sistemi distribuiti, l'entità computazionale fondamentale per l'esecuzione 
 | **Modalità di Interazione** | Solo tramite **scambio di messaggi** su canali di comunicazione.  | Tramite **variabili ed oggetti condivisi** in memoria comune.            |
 | **Entità Tipica**           | Processi pesanti Unix/Linux.                                      | **Thread** (processi leggeri) all'interno dello stesso processo.         |
 | **Risorse**                 | Ogni processo ha spazio di indirizzamento e memoria privati.      | Spazio di indirizzamento, codice, dati e file descriptor sono condivisi. |
-| **Scalabilità**             | Scala naturalmente oltre la singola macchina (su cluster e reti). | Limitato alla **singola macchina** (multi-core / multiprocessore)68.     |
+| **Scalabilità**             | Scala naturalmente oltre la singola macchina (su cluster e reti). | Limitato alla **singola macchina** (multi-core / multiprocessore).       |
 
 ---
 
@@ -27,12 +27,12 @@ Ogni thread possiede un proprio **Program Counter**, **registri CPU** e **Stack 
 #### Pro e Contro del Multithreading
 
 - **Vantaggi (+):**
-    - **Context switching rapido:** Il cambio di contesto tra thread non richiede il cambio della tabella delle pagine o dello spazio di memoria6.
+    - **Context switching rapido:** Il cambio di contesto tra thread non richiede il cambio della tabella delle pagine o dello spazio di memoria.
     - **Basso consumo di risorse:** Creare un thread richiede molta meno memoria rispetto a un processo pesante.
     - **Comunicazione immediata:** Scambio dati ad altissima velocità tramite puntatori e memoria condivisa.
-    - **Sfruttamento naturale del multi-core:** Parallelismo hardware effettivo68.
+    - **Sfruttamento naturale del multi-core:** Parallelismo hardware effettivo.
 - **Svantaggi e Sfide (−):**
-    - **Sincronizzazione complessa:** Richiede primitive avanzate (Semafori di Dijkstra, Monitor di Hoare/Hansen) per prevenire race condition ed accessi concorrenti scorretti810.
+    - **Sincronizzazione complessa:** Richiede primitive avanzate (Semafori di Dijkstra, Monitor di Hoare/Hansen) per prevenire race condition ed accessi concorrenti scorretti.
     - **Non scala oltre la singola macchina:** Non può essere esteso nativamente su nodi fisicamente separati.
 
 ![[Pasted image 20261110175036.png]]
@@ -53,7 +53,7 @@ Dato che programmare ad ambiente globale (memoria condivisa) è molto più sempl
 
 #### Le Alternative Moderne
 
-- **Tuple Space (es. Linda, JavaSpaces):** Accesso a dati condivisi tramite operazioni esplicite e ristrette (`read`, `write`, `take`), senza simulare puntatori diretti7.
+- **Tuple Space (es. Linda, JavaSpaces):** Accesso a dati condivisi tramite operazioni esplicite e ristrette (`read`, `write`, `take`), senza simulare puntatori diretti.
 - **RDMA (Remote Direct Memory Access):** Condivisione assistita da hardware ultra-veloce, ma limitata rigorosamente all'interno del singolo **rack** (dove le latenze sono di pochi microsecondi e il dominio di guasto è condiviso).
 - **Filosofia "Shared Nothing":** Al di fuori del rack, il modello vincente nei sistemi distribuiti è che **ogni nodo possiede esclusivamente i propri dati** e comunica unicamente scambiando messaggi.
 
@@ -71,7 +71,7 @@ Nel modello locale non esistono risorse condivise direttamente: o la risorsa è 
 1. **Iterative Server:** Gestisce una sola richiesta alla volta in modo sequenziale.
 2. **Concurrent Server (One-fork-per-client):** Il processo padre accetta la connessione (`accept`) e genera un processo figlio (`fork`) dedicato a servire il client. Garantisce ottimo isolamento ma alto sovraccarico di memoria e CPU.
 3. **Concurrent Server (One-thread-per-client):** Il server alloca un thread per ciascuna connessione. Il codice è lineare e leggibile, ma **non scala con 10.000+ connessioni simultanee**, poiché il collo di bottiglia diventa l'occupazione di memoria dello stack dei thread (problema _C10K_).
-4. **Single-process Concurrent Server (Event-driven):** Un unico thread gestisce migliaia di connessioni concorrenti impiegando **I/O non bloccante** e primitive di notifica del kernel (come `select`, `poll`, `epoll`)12. È il modello reattivo moderno più performante ed efficiente in memoria (es. Node.js, NGINX).
+4. **Single-process Concurrent Server (Event-driven):** Un unico thread gestisce migliaia di connessioni concorrenti impiegando **I/O non bloccante** e primitive di notifica del kernel (come `select`, `poll`, `epoll`). È il modello reattivo moderno più performante ed efficiente in memoria (es. Node.js, NGINX).
 
 ---
 
@@ -93,10 +93,11 @@ Virtualizzare significa dare a ciascun utilizzatore l'illusione di disporre di u
 
 >[!quote] Eseguibile vs Immagine
 >
->- **Eseguibile** $\rightarrow$ **Processo:** Per partire, un eseguibile richiede che l'ambiente host sia già configurato con librerie, percorsi, cartelle e permessi compatibili14.
->- **Immagine** $\rightarrow$ **Container:** L'immagine impacchetta l'applicazione e l'intero ecosistema di dipendenze; il container è semplicemente un processo che si porta dietro il proprio ambiente di esecuzione standardizzato14.
+>- **Eseguibile** $\rightarrow$ **Processo:** Per partire, un eseguibile richiede che l'ambiente host sia già configurato con librerie, percorsi, cartelle e permessi compatibili.
+>- **Immagine** $\rightarrow$ **Container:** L'immagine impacchetta l'applicazione e l'intero ecosistema di dipendenze; il container è semplicemente un processo che si porta dietro il proprio ambiente di esecuzione standardizzato.
 
->[!tip] La Vera Vittoria dei Container I container non si sono imposti primariamente per il vantaggio computazionale/prestazionale rispetto alle VM, ma per la **semplicità e riproducibilità del deployment**: l'ambiente di esecuzione resta identico sul computer dello sviluppatore, nelle fasi di test e nei server di produzione.
+>[!tip] La Vera Vittoria dei Container
+> I container non si sono imposti primariamente per il vantaggio computazionale/prestazionale rispetto alle VM, ma per la **semplicità e riproducibilità del deployment**: l'ambiente di esecuzione resta identico sul computer dello sviluppatore, nelle fasi di test e nei server di produzione.
 
 ---
 
@@ -107,4 +108,5 @@ Il trade-off classico tra l'**isolamento forte (ma pesante) delle VM** e la **ve
 1. **MicroVM (es. AWS Firecracker):** Macchine virtuali minimali, prive di BIOS e dispositivi legacy, capaci di avviarsi in circa **100 ms** pur mantenendo un **kernel indipendente dedicato**.
 2. **Sandbox a livello Kernel (es. Google gVisor):** Container protetti da un kernel applicativo in _user space_ che intercetta tutte le chiamate di sistema (_syscall_), evitando l'esposizione diretta del kernel dell'host.
 
->[!note] Il Fondamento del Serverless (FaaS) Le microVM e i sistemi sandboxed costituiscono l'infrastruttura sottostante dei moderni ambienti **Serverless / Function-as-a-Service (FaaS)**: il cosiddetto _cold start_ di una funzione corrisponde esattamente al loro tempo di avvio istantaneo.
+>[!note] Il Fondamento del Serverless (FaaS)
+> Le microVM e i sistemi sandboxed costituiscono l'infrastruttura sottostante dei moderni ambienti **Serverless / Function-as-a-Service (FaaS)**: il cosiddetto _cold start_ di una funzione corrisponde esattamente al loro tempo di avvio istantaneo.
