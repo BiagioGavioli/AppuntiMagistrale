@@ -1,6 +1,7 @@
 Nei **sistemi NON distribuiti**, un guasto è quasi sempre **totale**: o l'intera macchina funziona, oppure si arresta del tutto. Nei **sistemi distribuiti**, invece, la caratteristica cardine è la presenza del **guasto parziale**: un componente (nodo, processo, switch o collegamento di rete) si blocca o fallisce, mentre il resto del sistema continua ad essere attivo ed operativo.
 
->[!important] L'Obiettivo della Tolleranza ai Guasti Progettare sistemi capaci di continuare a operare in presenza di guasti parziali, provvedendo in modo **automatico al ripristino del corretto funzionamento** (possibilmente senza che l'utente se ne accorga) e mantenendo tempi di risposta accettabili2.
+>[!important] L'Obiettivo della Tolleranza ai Guasti
+> Progettare sistemi capaci di continuare a operare in presenza di guasti parziali, provvedendo in modo **automatico al ripristino del corretto funzionamento** (possibilmente senza che l'utente se ne accorga) e mantenendo tempi di risposta accettabili.
 
 ---
 
@@ -30,9 +31,10 @@ Un sistema tollerante ai guasti è definito **dependable**. La _dependability_ �
 | **99,999 %** (cinque nove - tipico telco) | **5,3 minuti**                         |
 | **99,9999 %** (sei nove)                  | **32 secondi**                         |
 
->[!example] Availability vs Reliability: Il Paradosso del Millisecondo Consideriamo un sistema che smette di funzionare per **1 millisecondo ogni singola ora**:
+>[!example] Availability vs Reliability: Il Paradosso del Millisecondo
+> Consideriamo un sistema che smette di funzionare per **1 millisecondo ogni singola ora**:
 >
->- La sua **disponibilità** è altissima: $\approx 99,99997\%$ (quasi sei nove)4.
+>- La sua **disponibilità** è altissima: $\approx 99,99997\%$ (quasi sei nove).
 >- La sua **affidabilità** è pessima: il suo **MTBF è inferiore a 1 ora** (non garantisce alcuna continuità di calcolo a lungo termine). _(Come termine di paragone, un comune hard disk moderno ha un MTBF dichiarato superiore a 1.000.000 di ore)_.
 
 ---
@@ -43,20 +45,20 @@ I guasti non sono eventi isolati, ma l'origine di una reazione a catena:
 
 ![[catena_propagazione_guasti.jpg]]
 
-1. **Guasto (Fault):** La causa primaria oggettiva (un difetto fisico o software)6.
+1. **Guasto (Fault):** La causa primaria oggettiva (un difetto fisico o software).
 2. **Errore (Error):** Lo stato interno anomalo o scorretto del sistema generato dal guasto (non sempre visibile all'esterno).
 3. **Fallimento (System Failure):** La deviazione del comportamento del sistema rispetto alle specifiche pattuite; il momento in cui il servizio cessa di funzionare correttamente agli occhi dell'utente o dei client.
 
 >[!example] Due Esempi Concreti di Propagazione
 >
-- **Esempio Hardware/Rete:**
-    - _Fault:_ Un cavo Ethernet piegato o con contatti usurati6.
-    - _Error:_ Bit invertiti o pacchetti corrotti nel buffer del driver di rete6.
-    - _Failure:_ Timeout applicativo e caduta della connessione TCP del server6.
-- **Esempio Software:**
-    - _Fault:_ Un bug logico o un mancato controllo nel codice sorgente6.
-    - _Error:_ Un puntatore `null` a runtime o una variabile corrotta in memoria6.
-    - _Failure:_ Eccezione non catturata e crash del processo server6.
+>- **Esempio Hardware/Rete:**
+>    - _Fault:_ Un cavo Ethernet piegato o con contatti usurati.
+>    - _Error:_ Bit invertiti o pacchetti corrotti nel buffer del driver di rete.
+>    - _Failure:_ Timeout applicativo e caduta della connessione TCP del server.
+>- **Esempio Software:**
+ >   - _Fault:_ Un bug logico o un mancato controllo nel codice sorgente.
+ >   - _Error:_ Un puntatore `null` a runtime o una variabile corrotta in memoria.
+ >   - _Failure:_ Eccezione non catturata e crash del processo server.
 
 #### Classificazione Temporale dei Guasti (Faults)
 
@@ -66,7 +68,7 @@ I guasti non sono eventi isolati, ma l'origine di una reazione a catena:
 
 ---
 
-3. Tassonomia dei Fallimenti (Server Failures)
+#### 3. Tassonomia dei Fallimenti (Server Failures)
 
 Quando il sistema fallisce verso l'esterno (_Failure_), il comportamento anomalo viene catalogato in base alla gravità:
 
@@ -85,7 +87,8 @@ Quando il sistema fallisce verso l'esterno (_Failure_), il comportamento anomalo
 
 Perché è così difficile gestire i guasti in un sistema distribuito? Perché distinguere un nodo guasto da un nodo vivo dipende dalle assunzioni temporali sul sistema:
 
->[!danger] Il Teorema di Impossibilità nei Sistemi Asincroni In un sistema asincrono (dove non esiste un limite massimo noto né al tempo di transito dei messaggi, né alla velocità dei processori), **un processo morto e un processo infinitamente lento sono formalmente indistinguibili**.
+>[!danger] Il Teorema di Impossibilità nei Sistemi Asincroni
+> In un sistema asincrono (dove non esiste un limite massimo noto né al tempo di transito dei messaggi, né alla velocità dei processori), **un processo morto e un processo infinitamente lento sono formalmente indistinguibili**.
 
 L'unico strumento ingegneristico a disposizione è il **timeout**, ma il timeout non è una misurazione oggettiva: è una scommessa statistica.
 
