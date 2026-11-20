@@ -19,7 +19,7 @@ Un **nome** è una costruzione linguistica che serve a denotare in modo univoco 
     - _Esempio:_ L'**URL Web** (`[suspicious link removed]`).
     - _Vantaggi e Svantaggi:_ Si risolve molto rapidamente perché l'indirizzo è già cablato nel nome, ma **si rompe appena la risorsa viene spostata** (origine del tipico `Error 404 - Not Found`).
 - **Nome Puro:** È totalmente slegato da dove l'oggetto risiede.
-    - _Esempio:_ Il codice **DOI** (Digital Object Identifier) per le pubblicazioni scientifiche3.
+    - _Esempio:_ Il codice **DOI** (Digital Object Identifier) per le pubblicazioni scientifiche.
     - _Vantaggi e Svantaggi:_ Richiede un passaggio di risoluzione aggiuntivo per localizzare la risorsa, ma **sopravvive in modo trasparente a qualsiasi migrazione o spostamento** della risorsa stessa.
 
 ---
@@ -70,14 +70,14 @@ Uno **spazio dei nomi** è l'insieme di tutti i nomi sintatticamente validi per 
 
 >[!important] Pagine Bianche vs Pagine Gialle
 >
->- **Servizio di Nomi = Pagine Bianche:** Si conosce a priori il nome dell'entità e si vogliono recuperare i suoi attributi (in primis l'indirizzo IP)9.
->- **Servizio di Directory = Pagine Gialle:** Non si conosce il nome; si specifica ciò che serve (_«dove si trova una stampante a colori al secondo piano?»_) e il servizio restituisce i nomi e le posizioni degli oggetti corrispondenti9.
+>- **Servizio di Nomi = Pagine Bianche:** Si conosce a priori il nome dell'entità e si vogliono recuperare i suoi attributi (in primis l'indirizzo IP).
+>- **Servizio di Directory = Pagine Gialle:** Non si conosce il nome; si specifica ciò che serve (_«dove si trova una stampante a colori al secondo piano?»_) e il servizio restituisce i nomi e le posizioni degli oggetti corrispondenti.
 
 ---
 
 #### 5. Il Principio di Scalabilità dei Servizi di Nomi
 
-Perché il DNS è riuscito a scalare a livello planetario su miliardi di dispositivi11? La risposta risiede nell'**enorme asimmetria tra letture e scritture**1127:
+Perché il DNS è riuscito a scalare a livello planetario su miliardi di dispositivi? La risposta risiede nell'**enorme asimmetria tra letture e scritture**:
 
 $$\mathbf{Risoluzioni\ (Letture)} \ggg \mathbf{Registrazioni\ /\ Modifiche\ (Scritture)}$$
 
@@ -142,12 +142,13 @@ L'organizzazione dei server si basa su due pilastri: **la distinzione tra domini
 - Non possiede autorità sui domini esterni, ma si trova vicino ai client (nel router domestico, nel campus universitario o presso l'ISP). Prende in carico le richieste ricorsive dei client, esegue le query iterative verso il mondo esterno e mantiene una **cache** locale con il rispettivo TTL per velocizzare gli accessi futuri.
 #### Domini vs Zone
 
-- **Dominio:** Un sotto-albero concettuale dello spazio dei nomi gerarchico (un nodo con tutto ciò che sta sotto, es. `unife.it` che racchiude `ing.unife.it` e `dmi.unife.it`)13.
+- **Dominio:** Un sotto-albero concettuale dello spazio dei nomi gerarchico (un nodo con tutto ciò che sta sotto, es. `unife.it` che racchiude `ing.unife.it` e `dmi.unife.it`).
 - **Zona (L'Unità di Amministrazione):** L'insieme di nodi e record che un singolo gestore controlla ed amministra direttamente, per cui risponde con **autorità**. Uno stesso dominio può essere suddiviso in più zone autonome.
-- 
+-
 ![[gerarchia_domini_zone_dns.jpg]]
 
->[!note] I Server Appartengono alle Zone, Non ai Domini Un dominio non possiede server: è la **zona** che dispone di server dedicati. Ogni zona dispone obbligatoriamente di un **Server Autorevole Primario** (che detiene la copia master scrivibile) e di **Server Secondari** (repliche in sola lettura su reti geograficamente disgiunte per tolleranza ai guasti).
+>[!note] I Server Appartengono alle Zone, Non ai Domini
+> Un dominio non possiede server: è la **zona** che dispone di server dedicati. Ogni zona dispone obbligatoriamente di un **Server Autorevole Primario** (che detiene la copia master scrivibile) e di **Server Secondari** (repliche in sola lettura su reti geograficamente disgiunte per tolleranza ai guasti).
 
 
 
@@ -170,7 +171,8 @@ Ogni record presente nel database DNS si compone di 5 campi fondamentali: `Nome`
 
 #### Esempi Pratici di Gestione Avanzata (MX e SRV)
 
->[!example] Esempio 1: Priorità e Tolleranza ai Guasti nei Record MX Interrogando i record di posta con il comando shell `dig gmail.com MX`, il DNS restituisce una lista di server ordinati per priorità numerica:
+>[!example] Esempio 1: Priorità e Tolleranza ai Guasti nei Record MX
+> Interrogando i record di posta con il comando shell `dig gmail.com MX`, il DNS restituisce una lista di server ordinati per priorità numerica:
 >
 >- `5 gmail-smtp-in.l.google.com.`
 >- `10 alt1.gmail-smtp-in.l.google.com.`
@@ -178,13 +180,14 @@ Ogni record presente nel database DNS si compone di 5 campi fondamentali: `Nome`
 >
 Il client contatta prima il server a **priorità numerica più bassa (5)**. Se questo non risponde o è in crash, scala automaticamente su quelli a priorità 10 e 20 (ridondanza fisica). Inoltre, il record MX punta a un **nome logico e non a un IP diretto**: in questo modo il gestore può cambiare l'infrastruttura di macchine aggiornando solo i record `A`, senza invalidare le cache mondiali dei record MX.
 
->[!example] Esempio 2: Bilanciamento di Carico nei Record SRV Il record `SRV` struttura il proprio valore in: `priorità`, `peso`, `porta` e `host`:
+>[!example] Esempio 2: Bilanciamento di Carico nei Record SRV
+> Il record `SRV` struttura il proprio valore in: `priorità`, `peso`, `porta` e `host`:
 >```
 _sip._tcp.unife.it. SRV 10 60 5060 sip1.unife.it.
 _sip._tcp.unife.it. SRV 10 40 5060 sip2.unife.it.
 _sip._tcp.unife.it. SRV 20  0 5060 sip-riserva.unife.it.
 >```
->- **Priorità 10:** I primi due host operano a pari livello21. Il client ripartisce le richieste tra loro in proporzione al **peso (60% su** **sip1** **e 40% su** **sip2****)**.
+>- **Priorità 10:** I primi due host operano a pari livello. Il client ripartisce le richieste tra loro in proporzione al **peso (60% su** **sip1** **e 40% su** **sip2****)**.
 >- **Priorità 20:** `sip-riserva` viene interpellato unicamente se entrambi i server di livello 10 sono fuori servizio.
 >- **Porta 5060:** Il client riceve la porta di ascolto direttamente dal DNS, senza doverla conoscere a priori nel codice.
 
