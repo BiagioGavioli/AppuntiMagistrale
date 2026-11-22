@@ -1,4 +1,4 @@
-
+cal
 1) Spiegare l'algoritmo Find-S, soluzioni, limiti, vantaggi e svantaggi
 2) [[Descrivi il clustering Fuzzy C-means e spiega come funziona l'algoritmo.]] !
 3) Candidate-Elimination
@@ -12,6 +12,7 @@
 #### PDF 1 – Introduction to Machine Learning
 1) [[Quali sono i tre ingredienti fondamentali del Machine Learning]]
 2) [[Cos’è l’apprendimento automatico e quali sono i diversi tipi di apprendimento]]
+
 #### PDF 2 – Use of data in Machine Learning
 1) [[Cos’è la cross-validation e perché è importante]]
 2) [[Spiegare generalizzazione, underfitting e overfitting]]

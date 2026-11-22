@@ -19,22 +19,8 @@ Con un solo parametro il modello è costante, quindi il grafico è una retta ori
 **Esempio**
 Per rendere visibile il fenomeno, immaginiamo che l'andamento reale sia:
 $$f(x)=1+2x-x^2$$
-e che le misure osservate siano leggermente disturbate dal rumore. Usiamo questi 11 punti inventati:
-$$
-\begin{align*}
-(x_1, y_1) &= (-1{.}0, -2{.}00) \\
-(x_2, y_2) &= (-0{.}8, -1{.}05) \\
-(x_3, y_3) &= (-0{.}6, -0{.}43) \\
-(x_4, y_4) &= (-0{.}4, 0{.}17) \\
-(x_5, y_5) &= (-0{.}2, 0{.}85) \\
-(x_6, y_6) &= (0{.}0, 0{.}78) \\
-(x_7, y_7) &= (0{.}2, 1{.}25) \\
-(x_8, y_8) &= (0{.}4, 1{.}40) \\
-(x_9, y_9) &= (0{.}6, 1{.}82) \\
-(x_{10}, y_{10}) &= (0{.}8, 2{.}14) \\
-(x_{11}, y_{11}) &= (1{.}0, 2{.}00)
-\end{align*}
-$$
+e che le misure osservate siano leggermente disturbate dal rumore. Usiamo11 punti inventati.
+
 I dati possono essere rumorosi e il modello deve cogliere l'andamento generale, non necessariamente riprodurre ogni oscillazione osservata.
 
 Per ciascun modello si apprendono i coefficienti minimizzando la somma dei residui al quadrato:
@@ -42,14 +28,13 @@ $$S(\mathbf{w}) = \sum_{i=1}^{n} [y_i - g(x_i)]^2$$
 
 **Come interpretare i tre grafici**
 - **Un parametro: underfitting**:
-  Il modello può scegliere soltanto una costante:  $$\hat{y}=w_0$$ Sui punti inventati, il valore appreso è:  $$\hat{y}=0,63$$Il grafico è una retta orizzontale: non riesce a seguire né la crescita né la curvatura dei dati.
+  Il modello può scegliere soltanto una costante:  $$\hat{y}=w_0$$Il grafico è una retta orizzontale: non riesce a seguire né la crescita né la curvatura dei dati.
 
   Questo è un esempio di underfitting: il modello ha la capacità insufficiente e non riesce a ottenere un errore basso neppure sui dati di training. Questa situazione è associata a un modello troppo semplice e a bias elevato
   
 - **Sei parametri: buon compromesso**
   Il modello è un polinomio id grado massimo 5:
 $$\hat{y}=w_0+w_1x+w_2x^2+w_3x^3+w_4x^4+w_5x^5$$
-  Per i nostri dati, la curva appresa è approssimativamente: $$\hat{y}=0,920+1,185x−0,289x^2+2,245x^3−0,614x^4−1,437x^5$$
   Nel grafico segue l'andamento dei punti senza dover passare esattamente per ciascuno di essi. In questo specifico confronto rappresenta un buon compromesso tra adattamento e generalizzazione.
 
 - **Undici parametri: overfitting**

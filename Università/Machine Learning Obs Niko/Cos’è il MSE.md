@@ -8,8 +8,8 @@ dove:
 Il residuo è la differenza tra il valore osservato e quello stimato dal modello. Elevando al quadrato, gli errori positivi e negativi non si compensano e gli errori grandi valgono di più.
 
 **Uso nella regressione lineare**
-Nella regressione lineare, l'algoritmo cerca i pesi che rendono le previsioni più vicine ai valori desiderati. Le slide descrivono questo problema come la minimizzazione della somma dei residui al quadrato:
-$$\text{S} = \sum_{i=1}^{n} (\epsilon_i)^2$$
+Nella regressione lineare, l'algoritmo cerca i pesi che rendono le previsioni più vicine ai valori desiderati (**minimizzazione della somma dei residui al quadrato**):
+$$\text{S} = \sum_{i=1}^{n} (\varepsilon_i)^2$$
 Questa quantità è strettamente collegata all'MSE: l'MSE è la sua media, cioè:
 $$MSE = \frac{S}{n}$$
 Il metodo dei minimi quadrati trova i parametri che minimizzano $S$; pertanto, minimizza anche l'MSE sui dati di training.

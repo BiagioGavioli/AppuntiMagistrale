@@ -1,38 +1,22 @@
-Un regressore lineare è un modello di apprendimento supervisionato che prevede un valore target numerico a partire da una o più caratteristiche dell'istanza, assumendo una relazione lineare tra gli input e gli output. L'apprendimento parte da esempi $(x_i, y_i)$, nei quali sono noti sia le caratteristiche, sia il valore target, e cerca una funzione $g$ che ne approssimi la relazione. 
+##### **Regressione lineare** 
+Un regressore è una funzione f: 𝒳 → ℝ, cioè con target a valori reali. Nel caso semplice (una sola variabile indipendente) il modello è $$\hat{y} = g(x) = w_0 + w_1x.$$
+![[{ECC3FD92-B7F5-4891-A79B-E105350E6908}.png|427]]
+Qui w₁ è la pendenza e w₀ l'intercetta. Nel caso multiplo il modello è $$ŷ = g(x) = w₀ + w₁x₁ + w₂x₂ + … + wₖxₖ.$$Ogni wᵢ è il coefficiente di regressione della variabile i-esima. Un esempio delle slide è $$heartdisease = 15 − 0.2·biking + 0.178·smoking.$$![[{91252FE1-DDDE-42FB-8D76-B76ADA6B9DC0}.png|425]]
+##### **Regressione polinomiale (grado k)**
+Il modello è $$ŷ = wᵀx = w₀ + w₁x + w₂x² + … + wₖxᵏ.$$È un modello non lineare in $x$ ma lineare nei parametri, quindi è un caso speciale di regressione lineare multipla. Permette di catturare le **curve** dei trend tra i dati, aumentando la flessibilità. Ogni potenza $x^j$ è trattata come una nuova feature derivata da $x$. 
+Il caso con $k = 2$ è: $$ŷ = w₀ + w₁x + w₂x².$$
+![[{D1070538-7E74-4BB9-A034-9806C6702F3B}.png|439]]
 
-Lo scopo non è necessariamente passare esattamente per tutti i punti di training: i dati possono contenere rumore e il modello deve catturare l'andamento generale del fenomeno.
+Un polinomio di grado $k$ ha $k+1$ parametri. Per evitare overfitting conviene scegliere un grado il più basso possibile.
 
-**Formula e rappresentazione geometrica**
-- **Regressione lineare semplice**: Quando si utilizza una sola feature $x$, il modello è  $$\hat{y}=g(x)=w_0+w_1x$$  dove:
-	- $\hat{y}$ è il valore previsto
-	- $x$ è il valore della feature
-	- $w_0$ è l'intercetta, cioè il valore previsto quando $x=0$ 
-	- $w_1$ è il coefficiente angolare: indica di quanto cambia la previsione quando $x$ aumenta di un'unità 
-	Geometricamente, il modello è una retta nel piano $(x,y)$. I due parametri $w_0$ e $w_1$ ne determinano rispettivamente la posizione e la pendenza.
+##### **Regressione logistica** 
+Il modello è $$ŷ = σ(wᵀx).$$Si calcola prima $$z = wᵀx + w₀,$$che è un valore continuo. Poi si applica la funzione logistica (sigmoide) $$σ(z) = \frac{1}{(1 + e^{-z})},$$sempre compresa tra 0 e 1. Il risultato si interpreta come probabilità: $$P(y=1|x) = σ(z) \quad \text{ e } \quad P(y=0|x) = 1 − σ(z).$$La classe si ottiene con una soglia, di solito 0.5: $σ ≥ 0.5 \text{ dà la classe 1, altrimenti la classe 0}.$ Nell'esempio sul voto, $z = 4 − 0.08·Salary$ 
 
-**Regressione lineare multipla**
-Se l'istanza è descritta da più features, il modello diventa: $$\hat{y}=g(x)=w_0+w_1x_1+...+w_kx_k$$
-Ogni coefficiente $w_j$ indica la variazione della previsione per un incremento unitario della feature $x_j$ mantenendo costanti le altre. Geometricamente, con due features, il modello è un piano nello spazio $(x_1,x_2,y)$; con più features si generalizza a un iperpiano.
+A differenza della regressione lineare, che predice valori continui, la regressione logistica predice la probabilità che un input appartenga ad una classe specifica.
 
-**Come viene appreso: il metodo dei minimi quadrati**
-L'addestramento consiste nel trovare i pesi che rendono le previsioni il più possibile vicine ai valori osservati. Per ogni esempio di definisce il residuo:
-$$\epsilon_i=y_i-\hat{y_i}$$
-cioè la differenza tra valore reale e valore previsto. Il metodo dei minimi quadrati sceglie i parametri minimizzando la somma dei residui al quadrato:
-$$S(\mathbf{w}) = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
-Nella regressione semplice, questo significa minimizzare:
-$$S(w_0, w_1) = \sum_{i=1}^{n} \left[ y_i - (w_0 + w_1 x_i) \right]^2$$
-*Procedimento (provare a farlo su carta): si calcolano le derivate parziali rispetto ai parametri, si pongono uguali a zero e si risolve il sistema ottenuto. Una volta appresi i pesi, si effettua una previsione sostituendo nella formula le features della nuova istanza.*
+##### **Apprendimento dei pesi**
 
-**Esempio** 
-Modello che stima la percentuale di persone con malattie cardiache in funzione delle percentuali di persone che vanno al lavoro in bicicletta e che fumano:
-$$\overline{\text{heartdisease}} = 15 - 0{,}2 \cdot \text{biking} + 0{,}178 \cdot \text{smoking}$$
-E' una regressione lineare multipla perché combina due features per prevedere un unico valore numerico. A parità dell'altra feature, il coefficiente di *biking* è negativo, mentre quello di *smoking* è positivo.
-
-#### Risposta sintetica
-Il modello di *regressione lineare* assume una *relazione lineare tra i dati*, nel piano viene rappresentata come una retta la cui distanza dai punti rappresenta l'errore di predizione.
-La formula di regressione lineare è: $$y = w_0 + w_1x_1$$
-Il modello di *regressione polinomiale* invece assume una *relazione non lineare tra i dati* e si rappresenta nel grafico come una curva che varia in base al grado del polinomio.
-La formula di regressione polinomiale è: $$y=w_0 + w_1x + w_2x^2 + \ldots + w_kx^k$$
-La *regressione logistica* invece utilizza una *funzione sigmoide* per la predizione in cui ciascun valore è compreso nell'intervallo 0 e 1 e appartiene ad una classe se supera una certa soglia, solitamente 0.5.
-La formula di regressione logistica è: $$y=\sigma(w^Tx)$$
-dove $\sigma$ rappresenta la funzione sigmoide ovvero: $$\sigma = \frac{1}{1+e^{-x}}$$ 
+- **Lineare e polinomiale:** si usano i minimi quadrati. Si minimizza $$S = \sum{\varepsilon_i^2},$$con residui $$\varepsilon_i = y_i − \hat{y}_i.$$
+- **Logistica:** si usa la massima verosimiglianza condizionata. La verosimiglianza è $$L(w) = \prod_{i=1}^n p_i^{y_i} (1−p_i)^{(1−y_i)}.$$ La log-verosimiglianza è $$CLL(w) = \sum[y_iz_i − ln(1+e^{z_i})].$$
+  Il problema dell'apprendimento dei parametri diventa: $$\hat{w}=\text{arg max}_w \text{ CLL}(w).$$
+- **Ottimizzazione della logistica:** non esiste una soluzione in forma chiusa, ma CLL è concava. Si usa quindi la salita del gradiente, o la discesa del gradiente sulla log-verosimiglianza negativa.
