@@ -1,4 +1,4 @@
-Un **servizio di nomi** (come il DNS) effettua il percorso dal **nome all'indirizzo**: presuppone che l'utente o il client conosca già a priori l'identificativo esatto della risorsa12. Nel mondo reale, tuttavia, molto spesso **non si conosce il nome** dell'entità, ma se ne conoscono le proprietà desiderate:
+Un **servizio di nomi** (come il DNS) effettua il percorso dal **nome all'indirizzo**: presuppone che l'utente o il client conosca già a priori l'identificativo esatto della risorsa. Nel mondo reale, tuttavia, molto spesso **non si conosce il nome** dell'entità, ma se ne conoscono le proprietà desiderate:
 
 - _«Dove trovo una stampante a colori nel Dipartimento di Ingegneria?»_
 - _«Chi sono i docenti del corso di laurea in Ingegneria Informatica?»_
@@ -15,11 +15,11 @@ Mentre un nome **denota** una singola entità, un filtro basato su un insieme di
 
 #### Lo Schema: Il Vocabolario Condiviso
 
-Cercare per attributi presuppone che tutti gli attori etichettino le informazioni con la medesima semantica: se un client filtra per `stanza` e il database registra `ufficio`, la ricerca fallisce pur esistendo la risorsa6. **Accordarsi preventivamente sullo schema** (il dizionario degli attributi ammessi e obbligatori) rappresenta il vero problema ingegneristico di una directory.
+Cercare per attributi presuppone che tutti gli attori etichettino le informazioni con la medesima semantica: se un client filtra per `stanza` e il database registra `ufficio`, la ricerca fallisce pur esistendo la risorsa. **Accordarsi preventivamente sullo schema** (il dizionario degli attributi ammessi e obbligatori) rappresenta il vero problema ingegneristico di una directory.
 
 #### Il Profilo di Accesso (La Stessa Asimmetria del DNS)
 
-Analogamente al DNS, una directory presenta una marcatissima asimmetria operativa6: $$\mathbf{Moltissime\ Letture} \ggg \mathbf{Pochissime\ Scritture}$$ Una directory aziendale o di ateneo è **ottimizzata per essere letta, replicata capillarmente e posta in cache** locale, non per sostenere transazioni continue ad alta frequenza di scrittura6. Per questo motivo non si impiega un database relazionale convenzionale (SQL), ma una struttura gerarchica dedicata6.
+Analogamente al DNS, una directory presenta una marcatissima asimmetria operativa: $$\mathbf{Moltissime\ Letture} \ggg \mathbf{Pochissime\ Scritture}$$ Una directory aziendale o di ateneo è **ottimizzata per essere letta, replicata capillarmente e posta in cache** locale, non per sostenere transazioni continue ad alta frequenza di scrittura. Per questo motivo non si impiega un database relazionale convenzionale (SQL), ma una struttura gerarchica dedicata.
 
 ---
 
@@ -39,7 +39,8 @@ cn=F. Jones, ou=Sales, o=ABC Ltd, c=AU
 
 _(dove_ _c_ _= Country,_ _o_ _= Organization,_ _ou_ _= Organizational Unit,_ _cn_ _= Common Name,_ _sn_ _= Surname)_.
 
->[!tip] Differenza Decisiva tra DNS e X.500 / LDAP Nel **DNS**, ogni etichetta del cammino (`www`, `ing`, `unife`, `it`) è una stringa opaca non interpretata semanticamente dal sistema di risoluzione8. In **X.500 / LDAP**, ogni singolo passo lungo l'albero è esplicitamente una **coppia attributo-valore strutturata** (`ou=Ingegneria`, `c=IT`) validata contro lo schema di sistema.
+>[!tip] Differenza Decisiva tra DNS e X.500 / LDAP
+> Nel **DNS**, ogni etichetta del cammino (`www`, `ing`, `unife`, `it`) è una stringa opaca non interpretata semanticamente dal sistema di risoluzione. In **X.500 / LDAP**, ogni singolo passo lungo l'albero è esplicitamente una **coppia attributo-valore strutturata** (`ou=Ingegneria`, `c=IT`) validata contro lo schema di sistema.
 
 #### Architettura Distribuita: DUA e DSA
 
@@ -62,13 +63,13 @@ Le Operazioni Fondamentali: Read vs Search
 
 #### 3. LDAP (Lightweight Directory Access Protocol)
 
-Nato nel 1993 per consentire a client TCP/IP leggeri di interrogare server X.500 senza dover implementare la complessa e pesante pila protocollare OSI, **LDAP ha letteralmente soppiantato X.500**13. Oggi i server LDAP sono diventati la directory stessa.
+Nato nel 1993 per consentire a client TCP/IP leggeri di interrogare server X.500 senza dover implementare la complessa e pesante pila protocollare OSI, **LDAP ha letteralmente soppiantato X.500**. Oggi i server LDAP sono diventati la directory stessa.
 
 ![[evoluzione_x500_vs_ldap.jpg]]
 
 - **Cosa ha ereditato:** L'albero gerarchico (DIT), il concetto di _Distinguished Name_ (`dn`) e lo schema degli attributi.
 - **Cosa ha semplificato:** Ha unificato `read` e `search` in un'unica primitiva, ha adottato direttamente lo stack **TCP/IP** e una codifica dei messaggi estremamente snella.
-- **Il Punto di Saldatura con il DNS:** Lo schema X.500 richiedeva un'autorità centrale mondiale per assegnare i nomi nazionali (`c=IT, o=Unife`), che non è mai nata10. LDAP ha risolto il problema agganciando l'albero al DNS tramite l'attributo **dc** **(Domain Component)**:
+- **Il Punto di Saldatura con il DNS:** Lo schema X.500 richiedeva un'autorità centrale mondiale per assegnare i nomi nazionali (`c=IT, o=Unife`), che non è mai nata. LDAP ha risolto il problema agganciando l'albero al DNS tramite l'attributo **dc** **(Domain Component)**:
 
 ```
 dc=unife, dc=it  <====>  unife.it
@@ -87,11 +88,12 @@ ou: Dipartimento di Ingegneria
 telephoneNumber: +39 0532 974092
 ```
 
-- La prima riga è il **nome distintivo (****dn****)**; tutte le successive sono **attributi**910.
+- La prima riga è il **nome distintivo (dn)**; tutte le successive sono **attributi**.
 - **objectClass:** Dichiara il tipo strutturale della voce (es. `inetOrgPerson`), vincolando quali attributi siano obbligatori e quali facoltativi secondo lo schema condiviso.
 - Un singolo attributo può essere **multivalore** (es. due numeri di telefono o due indirizzi email).
 
->[!example] Come Trovare il Server LDAP? L'Integrazione con i Record SRV del DNS Un client non ha bisogno di conoscere l'IP del server LDAP: interroga il DNS richiedendo il record di servizio `_ldap._tcp.unife.it`. In questo modo il DNS dice **dove risiede il servizio**, mentre la directory risponde **per attributi**. È la base di **Microsoft Active Directory**: un portatile appena avviato trova i domain controller cercando via DNS i record `_ldap._tcp` e `_kerberos._tcp` del proprio dominio, ricevendo le priorità e i pesi ponderati.
+>[!example] Come Trovare il Server LDAP? L'Integrazione con i Record SRV del DNS
+> Un client non ha bisogno di conoscere l'IP del server LDAP: interroga il DNS richiedendo il record di servizio `_ldap._tcp.unife.it`. In questo modo il DNS dice **dove risiede il servizio**, mentre la directory risponde **per attributi**. È la base di **Microsoft Active Directory**: un portatile appena avviato trova i domain controller cercando via DNS i record `_ldap._tcp` e `_kerberos._tcp` del proprio dominio, ricevendo le priorità e i pesi ponderati.
 
 ---
 
@@ -99,7 +101,8 @@ telephoneNumber: +39 0532 974092
 
 Una directory presuppone che **si conosca già l'indirizzo a cui inviare le query** (l'IP del server LDAP). Nel contesto mobile moderno, un dispositivo portatile entra in un ambiente estraneo (una nuova rete Wi-Fi) e deve stampare o proiettare uno schermo: **non sa quali dispositivi esistano, come si chiamino, né quale server gestisca la rete**.
 
->[!important] La Regola Aurea del Discovery Quando non si sa a chi chiedere, **si chiede a tutti: una domanda in multicast/broadcast sulla rete locale**. Il discovery **non è locale per scelta progettuale, è locale perché le trasmissioni in broadcast/multicast non scalano su scala geografica** oltre i router di confine.
+>[!important] La Regola Aurea del Discovery
+> Quando non si sa a chi chiedere, **si chiede a tutti: una domanda in multicast/broadcast sulla rete locale**. Il discovery **non è locale per scelta progettuale, è locale perché le trasmissioni in broadcast/multicast non scalano su scala geografica** oltre i router di confine.
 
 | Proprietà Chiave        | Servizio di Directory (es. LDAP)                            | Servizio di Discovery (es. mDNS, DNS-SD)                                           |
 | ----------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -179,7 +182,7 @@ La soluzione dominante odierna (alla base di Apple Bonjour e Linux Avahi) non ha
 dig @224.0.0.251 -p 5353 MacBook-Air-5.local A
 ```
 
-La domanda raggiunge tutta la LAN; risponde unicamente la macchina che si riconosce in quel nome (`MacBook-Air-5.local. 120 IN A 192.168.1.47`)30. Il valore di **TTL (120 secondi)** funge esattamente da **lease locale**.
+La domanda raggiunge tutta la LAN; risponde unicamente la macchina che si riconosce in quel nome (`MacBook-Air-5.local. 120 IN A 192.168.1.47`). Il valore di **TTL (120 secondi)** funge esattamente da **lease locale**.
 
 #### DNS-SD (DNS Service Discovery - RFC 6763)
 

@@ -9,7 +9,8 @@ I modelli di comunicazione a scambio esplicito di messaggi (come le socket BSD) 
 
 Tutti i linguaggi di programmazione imperativi e orientati agli oggetti possiedono il concetto nativo di **chiamata a procedura o funzione**. L'obiettivo cardine di RPC è **uniformare la programmazione distribuita a quella locale**, mascherando i dettagli di basso livello della rete.
 
-> [!important] L'Origine Storica: Birrell e Nelson (1984) L'idea formale e la prima implementazione completa si devono a **Andrew Birrell e Bruce Nelson** (Xerox PARC, 1984). Introdussero i concetti fondamentali di **stub** e di **binding** dinamico su cui si fondano tutti i middleware RPC moderni.
+> [!important] L'Origine Storica: Birrell e Nelson (1984)
+>  L'idea formale e la prima implementazione completa si devono a **Andrew Birrell e Bruce Nelson** (Xerox PARC, 1984). Introdussero i concetti fondamentali di **stub** e di **binding** dinamico su cui si fondano tutti i middleware RPC moderni.
 
 #### **I Passi di una Chiamata RPC**
 
@@ -24,7 +25,8 @@ In una chiamata RPC, i parametri dell'invocazione viaggiano impacchettati in un 
 5. **Passo 5 (Unmarshalling):** Il Server Stub estrae i parametri dal messaggio, riconvertendoli nelle strutture dati native della macchina server.
 6. **Passo 6 (Esecuzione reale):** Lo stub del server effettua una vera chiamata locale alla funzione `add()` implementata dal processo server, raccoglie il valore calcolato e ripercorre l'intera trafila a ritroso per restituire il risultato `k` al client.
 
-> [!tip] IDL (Interface Definition Language) Gli stub del client e del server **non si scrivono a mano**: vengono generati automaticamente da un compilatore apposito a partire da un file di testo che descrive l'interfaccia, scritto in un **Interface Definition Language (IDL)**.
+> [!tip] IDL (Interface Definition Language)
+>  Gli stub del client e del server **non si scrivono a mano**: vengono generati automaticamente da un compilatore apposito a partire da un file di testo che descrive l'interfaccia, scritto in un **Interface Definition Language (IDL)**.
 
 ![[rpc_passi_chiamata_architettura.jpg]]
 
