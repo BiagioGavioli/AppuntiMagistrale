@@ -252,7 +252,7 @@ The table below provides a training data set containing five examples, a feature
 |    3    |  3  |  3  |
 |    4    |  5  |  2  |
 |    5    |  6  |  1  |
-What is the variance of the target attribute by the linear regression on $x$ if the regression parameter estimates are $_0 = 5$ and $_1 = −1$?
+What is the variance of the target attribute by the linear regression on $x$ if the regression parameter estimates are $w_0 = 5$ and $w_1 = −1$?
 
 Data la funzione target di linear regression $\hat y = w_0 + w_1x$ otteniamo i seguenti valori predetti:
 - $\hat y = 5 + (-1 \times 0) = 5$ 

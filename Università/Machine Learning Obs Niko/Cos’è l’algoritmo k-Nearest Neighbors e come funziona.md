@@ -11,7 +11,6 @@ L'algoritmo alterna due passi:
 1. Partiziona i dati con la regola del centroide più vicino. Ogni istanza va al cluster con il centro più vicino.
 2. Ricalcola i centroidi come media dei punti assegnati a ciascun cluster.
 
-Esempio (guardare l'esempio grafico dalle slide):
 - (a) si scelgono i centri iniziali
 - (b) ogni punto va al cluster con il centro più vicino
 - (c) ogni centro viene ricalcolato come media dei suoi punti

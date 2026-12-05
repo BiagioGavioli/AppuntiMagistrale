@@ -14,7 +14,7 @@ $$
 Gli esempi con $\alpha_i \neq 0$ sono i support vector. Il problema è definito interamente dai prodotti scalari tra coppie di istanze di training. Questo è il punto che rende possibile la generalizzazione ai kernel.
 
 #### **Il caso non lineare**
-Se i dati non separabili da un iperpiano, si può mappare lo spazio di input in uno spazio di feature di dimensione maggiore:
+Se i dati non sono separabili da un iperpiano, si può mappare lo spazio di input in uno spazio di feature di dimensione maggiore:
 $$
 \Phi : \mathbf{x} \rightarrow \varphi(\mathbf{x}).
 $$

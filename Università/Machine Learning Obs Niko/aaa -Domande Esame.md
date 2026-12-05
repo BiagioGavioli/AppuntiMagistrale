@@ -1,4 +1,3 @@
-cal
 1) Spiegare l'algoritmo Find-S, soluzioni, limiti, vantaggi e svantaggi
 2) [[Descrivi il clustering Fuzzy C-means e spiega come funziona l'algoritmo.]] !
 3) Candidate-Elimination
